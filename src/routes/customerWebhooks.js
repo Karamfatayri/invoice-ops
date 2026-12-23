@@ -1,7 +1,8 @@
 const express = require('express');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('crypto');
 const crypto = require('crypto');
 const db = require('../config/database');
+const { webhookUrlError } = require('../utils/publicUrl');
 const AuditService = require('../services/auditService');
 
 const router = express.Router();
@@ -30,11 +31,8 @@ router.post('/', (req, res) => {
   }
 
   // Validate URL
-  try {
-    new URL(url);
-  } catch {
-    return res.status(400).json({ error: 'Invalid URL format' });
-  }
+  const urlError = webhookUrlError(url);
+  if (urlError) return res.status(400).json({ error: urlError });
 
   const id = uuid();
   const secret = `whsec_${crypto.randomBytes(24).toString('hex')}`;
@@ -61,7 +59,8 @@ router.patch('/:id', (req, res) => {
   const vals = [];
 
   if (req.body.url !== undefined) {
-    try { new URL(req.body.url); } catch { return res.status(400).json({ error: 'Invalid URL format' }); }
+    const urlError = webhookUrlError(req.body.url);
+    if (urlError) return res.status(400).json({ error: urlError });
     sets.push('url = ?'); vals.push(req.body.url);
   }
   if (req.body.events !== undefined) {
@@ -79,7 +78,10 @@ router.patch('/:id', (req, res) => {
 
   AuditService.log(req.user.tenantId, req.user.id, 'webhook.updated', 'webhook', req.params.id, req.body, req);
 
-  const updated = db.prepare('SELECT * FROM webhook_endpoints WHERE id = ?').get(req.params.id);
+  const updated = db.prepare(
+    `SELECT id, url, events, is_active, last_triggered_at, failure_count, created_at
+     FROM webhook_endpoints WHERE id = ?`
+  ).get(req.params.id);
   res.json({ ...updated, events: JSON.parse(updated.events || '[]') });
 });
 
@@ -91,7 +93,10 @@ router.delete('/:id', (req, res) => {
 
   if (!endpoint) return res.status(404).json({ error: 'Webhook endpoint not found' });
 
-  db.prepare('DELETE FROM webhook_endpoints WHERE id = ?').run(req.params.id);
+  db.transaction(() => {
+    db.prepare('DELETE FROM webhook_deliveries WHERE endpoint_id = ?').run(req.params.id);
+    db.prepare('DELETE FROM webhook_endpoints WHERE id = ?').run(req.params.id);
+  })();
 
   AuditService.log(req.user.tenantId, req.user.id, 'webhook.deleted', 'webhook', req.params.id, null, req);
 

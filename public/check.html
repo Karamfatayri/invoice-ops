@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification gratuite de facture | Invoice Ops</title>
+<meta name="description" content="Vérifiez gratuitement si votre facture est prête pour la facturation électronique en France.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/check.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">IO</span> Invoice Ops</a>
+  <div class="langs" role="group" aria-label="Langue / Language">
+    <button type="button" data-lang="fr" lang="fr">Français</button>
+    <button type="button" data-lang="en" lang="en">English</button>
+  </div>
+</header>
+
+<main>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+
+  <form id="check-form" class="panel">
+    <label class="drop" id="drop" for="file">
+      <strong id="file-name" data-t="choose"></strong>
+      <span data-t="formats"></span>
+      <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.xml">
+    </label>
+    <p class="small" data-t="privacy"></p>
+    <p class="status" id="check-status" role="status"></p>
+  </form>
+
+  <section id="report" hidden>
+    <h2 id="report-title" tabindex="-1"></h2>
+    <p id="report-format"></p>
+    <div class="panel"><h3 data-t="currentRules"></h3><ul id="current-rules"></ul></div>
+    <div class="panel"><h3 data-t="newRules"></h3><p class="small" data-t="newRulesNote"></p><ul id="new-rules"></ul></div>
+    <p class="small"><span data-t="limits"></span> <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F31808" target="_blank" rel="noopener" data-t="source"></a></p>
+  </section>
+
+  <section class="panel" id="waitlist">
+    <h2 data-t="waitTitle"></h2>
+    <p data-t="waitLead"></p>
+    <form id="waitlist-form">
+      <div class="fields">
+        <div><label for="email" data-t="email"></label><input id="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div><label for="profile" data-t="profile"></label>
+          <select id="profile">
+            <option value="business" data-t="pBusiness"></option>
+            <option value="accountant" data-t="pAccountant"></option>
+            <option value="software" data-t="pSoftware"></option>
+            <option value="association" data-t="pAssociation"></option>
+            <option value="other" data-t="pOther"></option>
+          </select></div>
+        <div id="clients-field" hidden><label for="clients" data-t="clients"></label><input id="clients" type="number" min="0" max="1000000" inputmode="numeric"></div>
+      </div>
+      <button data-t="join"></button>
+      <p class="small" data-t="waitPrivacy"></p>
+    </form>
+    <p class="status" id="wait-status" role="status"></p>
+  </section>
+</main>
+<script src="/check.js"></script>
+</body>
+</html>

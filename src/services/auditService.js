@@ -15,7 +15,7 @@ const AuditService = {
   log(tenantId, userId, action, entityType, entityId, details, req) {
     try {
       const ipAddress = req
-        ? req.headers['x-forwarded-for'] || req.socket?.remoteAddress || null
+        ? req.ip || null
         : null;
       const userAgent = req ? req.headers['user-agent'] || null : null;
       const detailsJson = details ? JSON.stringify(details) : null;

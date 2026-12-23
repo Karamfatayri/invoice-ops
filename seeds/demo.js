@@ -4,6 +4,11 @@ const { Tenant, User, Subscription, Vendor, Invoice, Settings, UsageLog } = requ
 const { hashPassword } = require('../src/utils/hash');
 
 async function seed() {
+  // The demo login is public, so it must never exist where real customers are.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo data cannot be added in production');
+  }
+
   console.log('Seeding database...');
 
   // Create demo tenant
@@ -86,7 +91,6 @@ async function seed() {
         costCenter: `CC-${vendor.category.toUpperCase()}`,
         confidenceScore: Math.round(confidence * 10) / 10,
         source: 'upload',
-        en16931Valid: status === 'processed' ? 1 : 0,
       });
       totalInvoices++;
     }
@@ -95,7 +99,6 @@ async function seed() {
   }
 
   // Update subscription count
-  const sub = Subscription.findByTenant(tenant.id);
   db.prepare('UPDATE subscriptions SET invoice_count_this_period = ? WHERE tenant_id = ?').run(totalInvoices, tenant.id);
 
   console.log(`Created ${totalInvoices} invoices`);
@@ -103,4 +106,7 @@ async function seed() {
   console.log('Login with: demo@invoiceops.com / demo1234');
 }
 
-seed().catch(console.error);
+seed().catch((err) => {
+  console.error(err.message);
+  process.exitCode = 1;
+});

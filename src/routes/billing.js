@@ -8,8 +8,6 @@ router.post('/create-checkout', async (req, res, next) => {
     const { finopsPlan, compliancePlan } = req.body;
     const result = await billingService.createCheckoutSession(req.user.tenantId, {
       finopsPlan, compliancePlan,
-      successUrl: req.body.successUrl,
-      cancelUrl: req.body.cancelUrl,
     });
     res.json(result);
   } catch (err) {

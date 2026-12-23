@@ -1,8 +1,8 @@
 const db = require('../config/database');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('crypto');
 const logger = require('../utils/logger');
+const { webhookUrlError, publicLookup } = require('../utils/publicUrl');
 const https = require('https');
-const http = require('http');
 const crypto = require('crypto');
 
 const WebhookService = {
@@ -46,12 +46,14 @@ const WebhookService = {
       .update(body)
       .digest('hex');
 
+    const urlError = webhookUrlError(endpoint.url);
+    if (urlError) return this._recordFailure(deliveryId, endpoint, event, body, urlError);
     const url = new URL(endpoint.url);
-    const transport = url.protocol === 'https:' ? https : http;
 
     const options = {
       hostname: url.hostname,
-      port: url.port || (url.protocol === 'https:' ? 443 : 80),
+      port: url.port || 443,
+      lookup: publicLookup,
       path: url.pathname + url.search,
       method: 'POST',
       headers: {
@@ -64,9 +66,9 @@ const WebhookService = {
       timeout: 10000,
     };
 
-    const req = transport.request(options, (res) => {
+    const req = https.request(options, (res) => {
       let responseBody = '';
-      res.on('data', (chunk) => { responseBody += chunk; });
+      res.on('data', (chunk) => { if (responseBody.length < 1000) responseBody += chunk; });
       res.on('end', () => {
         // Log delivery
         try {
@@ -84,24 +86,26 @@ const WebhookService = {
       });
     });
 
-    req.on('error', (err) => {
-      try {
-        db.prepare(
-          `INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, response_status, response_body)
-           VALUES (?, ?, ?, ?, ?, ?)`
-        ).run(deliveryId, endpoint.id, event, body, 0, err.message);
-
-        db.prepare(
-          `UPDATE webhook_endpoints SET failure_count = failure_count + 1 WHERE id = ?`
-        ).run(endpoint.id);
-      } catch (dbErr) {
-        logger.error('Webhook delivery error log failed', { error: dbErr.message });
-      }
-    });
+    req.on('error', (err) => this._recordFailure(deliveryId, endpoint, event, body, err.message));
 
     req.on('timeout', () => { req.destroy(); });
     req.write(body);
     req.end();
+  },
+
+  _recordFailure(deliveryId, endpoint, event, body, reason) {
+    try {
+      db.prepare(
+        `INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, response_status, response_body)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      ).run(deliveryId, endpoint.id, event, body, 0, reason);
+
+      db.prepare(
+        `UPDATE webhook_endpoints SET failure_count = failure_count + 1 WHERE id = ?`
+      ).run(endpoint.id);
+    } catch (dbErr) {
+      logger.error('Webhook delivery error log failed', { error: dbErr.message });
+    }
   },
 };
 

@@ -3,7 +3,7 @@ const { Subscription, UsageLog } = require('../models');
 const { PLANS } = require('../config/constants');
 const logger = require('../utils/logger');
 
-async function createCheckoutSession(tenantId, { finopsPlan, compliancePlan, successUrl, cancelUrl }) {
+async function createCheckoutSession(tenantId, { finopsPlan, compliancePlan }) {
   const stripe = getStripe();
   if (!stripe) throw Object.assign(new Error('Stripe not configured'), { statusCode: 503 });
 
@@ -34,8 +34,8 @@ async function createCheckoutSession(tenantId, { finopsPlan, compliancePlan, suc
     mode: 'subscription',
     customer: sub.stripe_customer_id || undefined,
     line_items: lineItems,
-    success_url: successUrl || `${process.env.APP_URL || 'http://localhost:3000'}/?checkout=success`,
-    cancel_url: cancelUrl || `${process.env.APP_URL || 'http://localhost:3000'}/?checkout=canceled`,
+    success_url: `${process.env.APP_URL || 'http://localhost:3000'}/?checkout=success`,
+    cancel_url: `${process.env.APP_URL || 'http://localhost:3000'}/?checkout=canceled`,
     metadata: { tenantId },
   });
 

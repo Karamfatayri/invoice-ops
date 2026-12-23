@@ -1,5 +1,5 @@
 const express = require('express');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('crypto');
 const db = require('../config/database');
 const AuditService = require('../services/auditService');
 
@@ -66,7 +66,10 @@ router.delete('/rules/:id', (req, res) => {
 
   if (!rule) return res.status(404).json({ error: 'Approval rule not found' });
 
-  db.prepare('DELETE FROM approval_rules WHERE id = ?').run(req.params.id);
+  db.transaction(() => {
+    db.prepare('UPDATE approval_requests SET rule_id = NULL WHERE rule_id = ?').run(req.params.id);
+    db.prepare('DELETE FROM approval_rules WHERE id = ?').run(req.params.id);
+  })();
 
   AuditService.log(req.user.tenantId, req.user.id, 'approval_rule.deleted', 'approval_rule', req.params.id, null, req);
 

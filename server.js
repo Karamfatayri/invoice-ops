@@ -9,6 +9,8 @@ const logger = require('./src/utils/logger');
 const db = require('./src/config/database');
 
 const app = express();
+// Number of proxies in front of the app, so visitors are told apart by their own address
+app.set('trust proxy', parseInt(process.env.TRUST_PROXY, 10) || 0);
 const PORT = process.env.PORT || 3000;
 
 // === SECURITY MIDDLEWARE (before everything) ===
@@ -20,7 +22,7 @@ const webhookRoutes = require('./src/routes/webhooks');
 app.use('/api/webhooks', webhookRoutes);
 
 // === GLOBAL MIDDLEWARE ===
-app.use(cors());
+app.use(cors({ origin: process.env.APP_URL || false }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
@@ -37,10 +39,14 @@ const rateLimiter = require('./src/middleware/rateLimiter');
 app.use('/api', rateLimiter({ maxRequests: 100, windowMs: 60000 }));
 
 // === STATIC FILES ===
-app.use(express.static(path.join(__dirname, 'public')));
+app.get('/vendor/chart.js', (req, res) => {
+  res.sendFile(path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.js'));
+});
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 // === API ROUTES ===
 const auth = require('./src/middleware/auth');
+const apiKeyAccess = require('./src/middleware/apiKeyAccess');
 const authRoutes = require('./src/routes/auth');
 const invoiceRoutes = require('./src/routes/invoices');
 const vendorRoutes = require('./src/routes/vendors');
@@ -53,21 +59,27 @@ const customerWebhookRoutes = require('./src/routes/customerWebhooks');
 const auditRoutes = require('./src/routes/audit');
 const approvalRoutes = require('./src/routes/approvals');
 
+app.use('/api', require('./src/routes/publicCheck'));
 app.use('/api/auth', authRoutes);
-app.use('/api/invoices', auth, invoiceRoutes);
-app.use('/api/vendors', auth, vendorRoutes);
-app.use('/api/analytics', auth, analyticsRoutes);
-app.use('/api/compliance', auth, complianceRoutes);
-app.use('/api/settings', auth, settingsRoutes);
-app.use('/api/billing', auth, billingRoutes);
-app.use('/api/api-keys', auth, apiKeyRoutes);
-app.use('/api/customer-webhooks', auth, customerWebhookRoutes);
-app.use('/api/audit', auth, auditRoutes);
-app.use('/api/approvals', auth, approvalRoutes);
+app.use('/api/invoices', auth, apiKeyAccess(), invoiceRoutes);
+app.use('/api/vendors', auth, apiKeyAccess(), vendorRoutes);
+app.use('/api/analytics', auth, apiKeyAccess(), analyticsRoutes);
+app.use('/api/compliance', auth, apiKeyAccess(), complianceRoutes);
+app.use('/api/settings', auth, apiKeyAccess({ write: 'admin' }), settingsRoutes);
+app.use('/api/billing', auth, apiKeyAccess({ write: 'admin' }), billingRoutes);
+app.use('/api/api-keys', auth, apiKeyAccess({ read: 'admin', write: 'admin' }), apiKeyRoutes);
+app.use('/api/customer-webhooks', auth, apiKeyAccess({ write: 'admin' }), customerWebhookRoutes);
+app.use('/api/audit', auth, apiKeyAccess(), auditRoutes);
+app.use('/api/approvals', auth, apiKeyAccess(), approvalRoutes);
 
 // === HEALTH CHECK ===
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '2.0.0', timestamp: new Date().toISOString() });
+});
+
+// Unknown API paths
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found' });
 });
 
 // === SPA FALLBACK ===
@@ -104,21 +116,23 @@ function gracefulShutdown(signal) {
   }
 }
 
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-
-process.on('uncaughtException', (err) => {
-  logger.error('Uncaught exception', { message: err.message, stack: err.stack });
-  gracefulShutdown('uncaughtException');
-});
-
-process.on('unhandledRejection', (reason) => {
-  logger.error('Unhandled rejection', { reason: String(reason) });
-});
-
 // === START SERVER ===
-server = app.listen(PORT, () => {
-  logger.info(`Invoice Ops server running`, { port: PORT, env: process.env.NODE_ENV || 'development', version: '2.0.0' });
-});
+if (require.main === module) {
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+  process.on('uncaughtException', (err) => {
+    logger.error('Uncaught exception', { message: err.message, stack: err.stack });
+    gracefulShutdown('uncaughtException');
+  });
+
+  process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled rejection', { reason: String(reason) });
+  });
+
+  server = app.listen(PORT, () => {
+    logger.info(`Invoice Ops server running`, { port: PORT, env: process.env.NODE_ENV || 'development', version: '2.0.0' });
+  });
+}
 
 module.exports = app;
