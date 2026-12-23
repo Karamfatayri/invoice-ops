@@ -39,6 +39,9 @@ const rateLimiter = require('./src/middleware/rateLimiter');
 app.use('/api', rateLimiter({ maxRequests: 100, windowMs: 60000 }));
 
 // === STATIC FILES ===
+app.get('/vendor/chart.js', (req, res) => {
+  res.sendFile(path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.js'));
+});
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 // === API ROUTES ===
