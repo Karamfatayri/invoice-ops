@@ -31,3 +31,44 @@ td.amount,th.amount{text-align:right}
 .dash-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:14px 20px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);z-index:200;font-size:0.9rem}
 .dash-toast.error{border-color:var(--accent-red)}
 @media(max-width:600px){.dash-form-grid{grid-template-columns:1fr}.dash-topbar .dash-search{display:none}}
+
+/* Making e-invoices */
+#e-editor[hidden],#e-list[hidden],.dialog-actions [hidden]{display:none}
+.e-intro{max-width:70ch;margin-bottom:20px}
+.e-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.e-head h2{font-size:1.25rem;font-weight:600}
+.e-questions,.e-problems{max-width:960px;margin-bottom:24px;padding:20px 24px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius)}
+.e-problems:empty{display:none}
+.e-problems{border-color:var(--accent-red)}
+.e-questions h3{margin:12px 0 8px;font-size:1rem}
+.e-questions ul,.e-problems ul{display:grid;gap:8px;padding-left:18px}
+.e-questions p{color:var(--text-secondary)}
+.e-questions .e-good{color:#6ee7b7}
+.e-go{color:var(--accent-cyan);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.e-questions li .btn{margin-left:8px;padding:4px 12px}
+.settings-section.e-section{max-width:960px;border:1px solid var(--border)}
+.e-section legend{float:left;width:100%;margin-bottom:16px;font-size:1.05rem;font-weight:600}
+.e-section legend+*{clear:both}
+.e-section .dash-form-grid{align-items:start}
+.e-section .wide{grid-column:1/-1}
+.e-section select,.e-section textarea,.e-cell input{width:100%;padding:12px 14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;color:var(--text-primary)}
+.e-section textarea{resize:vertical;min-height:46px}
+.e-section :is(input,select,textarea):focus-visible{outline:2px solid var(--accent-cyan);outline-offset:1px}
+.e-section :is(input,select,textarea):disabled{opacity:0.75}
+.e-section [aria-invalid]{border-color:var(--accent-orange)}
+.e-note{margin-top:6px;font-size:0.8rem;color:var(--accent-orange)}
+.e-note:empty{display:none}
+.e-tick{display:flex;gap:10px;align-items:center;font-size:0.9rem;color:var(--text-secondary);margin:4px 0 12px}
+.e-tick input{width:18px;height:18px;flex-shrink:0}
+.e-line{display:grid;grid-template-columns:minmax(0,3fr) 90px 110px 120px 110px 110px 32px;gap:10px;align-items:start;padding:16px 0;border-bottom:1px solid var(--border)}
+.e-cell label,.e-cell>span{display:block;margin-bottom:6px;font-size:0.78rem;font-weight:600;color:var(--text-secondary)}
+.e-total{text-align:right}
+.e-total output{display:block;padding:12px 0;font-variant-numeric:tabular-nums}
+.e-remove{margin-top:26px;width:32px;height:44px;font-size:1.3rem;color:var(--text-secondary)}
+.e-remove:hover{color:#f87171}
+#e-add{margin:16px 0}
+.e-totals{display:grid;grid-template-columns:1fr auto;gap:6px 24px;max-width:320px;margin:16px 0 0 auto;font-variant-numeric:tabular-nums}
+.e-totals dt{color:var(--text-secondary)}
+.e-totals dd{text-align:right}
+.e-totals :nth-last-child(-n+2){font-weight:700;color:var(--text-primary)}
+@media(max-width:900px){.e-line{grid-template-columns:1fr 1fr}.e-description{grid-column:1/-1}.e-remove{margin-top:0;justify-self:end;grid-column:2}}

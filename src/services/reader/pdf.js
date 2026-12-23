@@ -1,4 +1,5 @@
 const path = require('path');
+const { rowsToText } = require('./rows');
 
 const MAX_PAGES = 10;
 const MAX_OCR_PAGES = 3;
@@ -18,22 +19,23 @@ async function readPdf(data) {
     maxImageSize: 50e6,
   }).promise;
 
-  const pages = [];
+  const rows = [];
   for (let n = 1; n <= Math.min(doc.numPages, MAX_PAGES); n++) {
     const page = await doc.getPage(n);
-    pages.push(toLines((await page.getTextContent()).items));
+    rows.push(...toRows((await page.getTextContent()).items));
   }
-  const text = pages.join('\n');
+  const text = rowsToText(rows);
 
   return {
     xml: await findInvoiceXml(doc),
+    rows,
     text: text.replace(/\s/g, '').length >= MIN_TEXT ? text : null,
     renderPages: () => renderPages(doc),
   };
 }
 
-// Puts the pieces of text back into lines. Two spaces mark a gap between columns.
-function toLines(items) {
+// Puts the pieces of text back into rows of cells. A wide gap starts a new cell.
+function toRows(items) {
   const pieces = items
     .filter((i) => i.str && i.str.trim())
     .map((i) => ({ text: i.str, x: i.transform[4], y: i.transform[5], width: i.width, size: Math.abs(i.height) || 10 }))
@@ -48,19 +50,19 @@ function toLines(items) {
 
   return lines.map(({ pieces: row }) => {
     row.sort((a, b) => a.x - b.x);
-    let out = '';
-    let end = null;
+    const cells = [];
     for (const p of row) {
-      if (end !== null) {
-        const gap = p.x - end;
-        if (gap > p.size) out += '  ';
-        else if (gap > p.size * 0.12) out += ' ';
+      const last = cells[cells.length - 1];
+      const gap = last ? p.x - last.x1 : Infinity;
+      if (gap > p.size) {
+        cells.push({ text: p.text, x0: p.x, x1: p.x + p.width });
+      } else {
+        last.text += (gap > p.size * 0.12 ? ' ' : '') + p.text;
+        last.x1 = p.x + p.width;
       }
-      out += p.text;
-      end = p.x + p.width;
     }
-    return out.trim();
-  }).join('\n');
+    return cells.map((c) => ({ ...c, text: c.text.trim() }));
+  });
 }
 
 async function findInvoiceXml(doc) {

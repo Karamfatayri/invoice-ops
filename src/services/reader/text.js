@@ -299,4 +299,4 @@ function parseText(raw, { ownName } = {}) {
   };
 }
 
-module.exports = { parseText };
+module.exports = { parseText, bare, findSirens, findVatIds, passesLuhn, MENTIONS, BUYER };

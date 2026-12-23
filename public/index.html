@@ -849,6 +849,10 @@ tbody tr:last-child td{border-bottom:none}
     <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span>
     <span data-i18n="sidebar_invoices">Invoices</span>
   </a>
+  <a href="#" data-dash="einvoices" onclick="switchDash(this,'einvoices')">
+    <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg></span>
+    <span data-i18n="e_nav">Create e-invoices</span>
+  </a>
   <a href="#" data-dash="vendors" onclick="switchDash(this,'vendors')">
     <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
     <span data-i18n="sidebar_vendors">Vendors</span>
@@ -935,6 +939,41 @@ tbody tr:last-child td{border-bottom:none}
   </div>
 </div>
 
+<!-- E-INVOICES TO SEND -->
+<div id="dash-einvoices" class="dash-page" style="display:none">
+  <div id="e-list">
+    <p class="dash-note e-intro" data-i18n="e_intro"></p>
+    <div class="data-table-wrap">
+      <div class="table-header">
+        <h3 data-i18n="e_nav">Create e-invoices</h3>
+        <div class="table-actions">
+          <button class="btn btn-secondary btn-sm" onclick="startEInvoice()" data-i18n="e_blank">Write one here</button>
+          <button class="btn btn-primary btn-sm" onclick="uploadEInvoice()" data-i18n="e_upload">Upload an invoice</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="e-table"></div>
+      <div class="dash-pager" id="e-pager"></div>
+    </div>
+  </div>
+  <div id="e-editor" hidden>
+    <div class="e-head">
+      <button class="btn btn-secondary btn-sm" onclick="closeEInvoice()" data-i18n="e_back">All e-invoices</button>
+      <h2 id="e-title"></h2>
+    </div>
+    <div class="e-questions" id="e-questions" role="status"></div>
+    <form id="e-form" class="dash-form" autocomplete="off" onsubmit="event.preventDefault()"></form>
+    <div class="e-problems" id="e-problems" role="alert"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-primary btn-sm" id="e-make" onclick="makeEInvoice()" data-i18n="e_make">Make the e-invoice</button>
+      <button class="btn btn-primary btn-sm" id="e-download" onclick="attempt(() => eFile('pdf'))" data-i18n="e_download">Download the e-invoice</button>
+      <button class="btn btn-secondary btn-sm" id="e-save" onclick="saveEInvoice().then((ok) => ok && toast(tr('d_saved')))" data-i18n="e_save">Save for later</button>
+      <button class="btn btn-secondary btn-sm" id="e-change" onclick="changeEInvoice()" data-i18n="e_change">Change it</button>
+      <button class="btn btn-secondary btn-sm" id="e-original" onclick="attempt(() => eFile('original'))" data-i18n="e_original">Open the uploaded file</button>
+      <button class="btn btn-secondary btn-sm" onclick="deleteEInvoice()" data-i18n="e_delete">Delete</button>
+    </div>
+  </div>
+</div>
+
 <!-- VENDORS -->
 <div id="dash-vendors" class="dash-page" style="display:none">
   <h3 class="dash-heading" data-i18n="vendors_all_title">All Vendors</h3>
@@ -1011,6 +1050,7 @@ tbody tr:last-child td{border-bottom:none}
 </div>
 
 <script src="/dashboard.js"></script>
+<script src="/e-invoices.js"></script>
 <script>
 // === I18N TRANSLATIONS ===
 const T = {
@@ -1568,7 +1608,7 @@ function updateDashTitle() {
   const active = document.querySelector('.sidebar-nav a.active');
   if (active) {
     const view = active.getAttribute('data-dash');
-    const titleKeys = {overview:'sidebar_dashboard',invoices:'sidebar_invoices',vendors:'sidebar_vendors',analytics:'sidebar_analytics',compliance:'sidebar_compliance',approvals:'sidebar_approvals',settings:'sidebar_settings',audit:'sidebar_audit',apikeys:'sidebar_apikeys',integrations:'sidebar_integrations'};
+    const titleKeys = {overview:'sidebar_dashboard',invoices:'sidebar_invoices',einvoices:'e_nav',vendors:'sidebar_vendors',analytics:'sidebar_analytics',compliance:'sidebar_compliance',approvals:'sidebar_approvals',settings:'sidebar_settings',audit:'sidebar_audit',apikeys:'sidebar_apikeys',integrations:'sidebar_integrations'};
     const key = titleKeys[view];
     if (key && T[currentLang][key]) {
       document.getElementById('dash-page-title').textContent = T[currentLang][key];
