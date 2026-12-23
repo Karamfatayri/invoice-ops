@@ -1,5 +1,5 @@
 const db = require('../config/database');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('crypto');
 
 // === TENANTS ===
 const Tenant = {
@@ -104,7 +104,9 @@ const Vendor = {
     return db.prepare('DELETE FROM vendors WHERE id = ? AND tenant_id = ?').run(id, tenantId);
   },
   updateSpend(tenantId, id) {
-    const result = db.prepare('SELECT COALESCE(SUM(amount), 0) as total, COUNT(*) as count FROM invoices WHERE vendor_id = ? AND tenant_id = ?').get(id, tenantId);
+    // Only confirmed invoices in euros count as spend. Every invoice counts as linked.
+    const result = db.prepare(`SELECT COALESCE(SUM(CASE WHEN status = 'processed' AND currency = 'EUR' THEN amount END), 0) as total, COUNT(*) as count
+      FROM invoices WHERE vendor_id = ? AND tenant_id = ?`).get(id, tenantId);
     db.prepare("UPDATE vendors SET total_spend = ?, invoice_count = ?, updated_at = datetime('now') WHERE id = ? AND tenant_id = ?").run(result.total, result.count, id, tenantId);
   }
 };
@@ -114,17 +116,14 @@ const Invoice = {
   create(data) {
     const id = uuid();
     const num = this._nextNumber(data.tenantId);
-    db.prepare(`INSERT INTO invoices (id, tenant_id, invoice_number, vendor_id, vendor_name, amount, currency, vat_amount, vat_rate, date, due_date, status, category, cost_center, project, team, environment, confidence_score, source, original_filename, file_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, data.tenantId, num, data.vendorId || null, data.vendorName || null, data.amount || 0, data.currency || 'EUR', data.vatAmount || 0, data.vatRate || 0, data.date || null, data.dueDate || null, data.status || 'pending', data.category || null, data.costCenter || null, data.project || null, data.team || null, data.environment || null, data.confidenceScore || 0, data.source || 'upload', data.originalFilename || null, data.filePath || null);
+    db.prepare(`INSERT INTO invoices (id, tenant_id, invoice_number, vendor_id, vendor_name, amount, currency, vat_amount, vat_rate, date, due_date, status, category, cost_center, project, team, environment, confidence_score, source, original_filename, file_path, supplier_invoice_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, data.tenantId, num, data.vendorId || null, data.vendorName || null, data.amount || 0, data.currency || 'EUR', data.vatAmount || 0, data.vatRate || 0, data.date || null, data.dueDate || null, data.status || 'pending', data.category || null, data.costCenter || null, data.project || null, data.team || null, data.environment || null, data.confidenceScore || 0, data.source || 'upload', data.originalFilename || null, data.filePath || null, data.supplierInvoiceNumber || null);
     return this.findById(data.tenantId, id);
   },
   _nextNumber(tenantId) {
     const year = new Date().getFullYear();
-    const last = db.prepare("SELECT invoice_number FROM invoices WHERE tenant_id = ? AND invoice_number LIKE ? ORDER BY created_at DESC LIMIT 1").get(tenantId, `INV-${year}-%`);
-    let seq = 1;
-    if (last) {
-      const parts = last.invoice_number.split('-');
-      seq = parseInt(parts[2] || '0', 10) + 1;
-    }
+    const prefix = `INV-${year}-`;
+    const last = db.prepare('SELECT MAX(CAST(SUBSTR(invoice_number, ?) AS INTEGER)) as seq FROM invoices WHERE tenant_id = ? AND invoice_number LIKE ?').get(prefix.length + 1, tenantId, `${prefix}%`);
+    const seq = (last.seq || 0) + 1;
     return `INV-${year}-${String(seq).padStart(4, '0')}`;
   },
   findById(tenantId, id) {
@@ -136,7 +135,7 @@ const Invoice = {
     if (status) { where += ' AND status = ?'; params.push(status); }
     if (vendorId) { where += ' AND vendor_id = ?'; params.push(vendorId); }
     if (category) { where += ' AND category = ?'; params.push(category); }
-    if (search) { where += ' AND (vendor_name LIKE ? OR invoice_number LIKE ?)'; params.push(`%${search}%`, `%${search}%`); }
+    if (search) { where += ' AND (vendor_name LIKE ? OR invoice_number LIKE ? OR supplier_invoice_number LIKE ?)'; params.push(`%${search}%`, `%${search}%`, `%${search}%`); }
     if (dateFrom) { where += ' AND date >= ?'; params.push(dateFrom); }
     if (dateTo) { where += ' AND date <= ?'; params.push(dateTo); }
 
@@ -153,7 +152,7 @@ const Invoice = {
   update(tenantId, id, data) {
     const sets = [];
     const vals = [];
-    const fields = { status: 'status', category: 'category', costCenter: 'cost_center', project: 'project', team: 'team', environment: 'environment', notes: 'notes', confidenceScore: 'confidence_score', vendorId: 'vendor_id', vendorName: 'vendor_name', amount: 'amount', vatAmount: 'vat_amount', vatRate: 'vat_rate', date: 'date', dueDate: 'due_date', isDuplicate: 'is_duplicate', duplicateOf: 'duplicate_of', fraudFlags: 'fraud_flags', en16931Valid: 'en16931_valid', peppolSent: 'peppol_sent', ocrRawData: 'ocr_raw_data' };
+    const fields = { status: 'status', category: 'category', costCenter: 'cost_center', project: 'project', team: 'team', environment: 'environment', notes: 'notes', confidenceScore: 'confidence_score', vendorId: 'vendor_id', vendorName: 'vendor_name', amount: 'amount', currency: 'currency', supplierInvoiceNumber: 'supplier_invoice_number', vatAmount: 'vat_amount', vatRate: 'vat_rate', date: 'date', dueDate: 'due_date', isDuplicate: 'is_duplicate', duplicateOf: 'duplicate_of', fraudFlags: 'fraud_flags', ocrRawData: 'ocr_raw_data' };
     for (const [key, col] of Object.entries(fields)) {
       if (data[key] !== undefined) { sets.push(`${col} = ?`); vals.push(data[key]); }
     }
@@ -163,9 +162,14 @@ const Invoice = {
     db.prepare(`UPDATE invoices SET ${sets.join(', ')} WHERE id = ? AND tenant_id = ?`).run(...vals);
     return this.findById(tenantId, id);
   },
-  delete(tenantId, id) {
+  // Other records point at the invoice, so they are released first. The usage record stays for billing.
+  delete: db.transaction((tenantId, id) => {
+    db.prepare('UPDATE usage_log SET invoice_id = NULL WHERE invoice_id = ? AND tenant_id = ?').run(id, tenantId);
+    db.prepare('UPDATE invoices SET duplicate_of = NULL, is_duplicate = 0 WHERE duplicate_of = ? AND tenant_id = ?').run(id, tenantId);
+    db.prepare("DELETE FROM approval_requests WHERE invoice_id = ? AND tenant_id = ? AND status = 'pending'").run(id, tenantId);
+    db.prepare('UPDATE approval_requests SET invoice_id = NULL WHERE invoice_id = ? AND tenant_id = ?').run(id, tenantId);
     return db.prepare('DELETE FROM invoices WHERE id = ? AND tenant_id = ?').run(id, tenantId);
-  }
+  })
 };
 
 // === TENANT SETTINGS ===

@@ -22,22 +22,10 @@ const COST_CENTER_RULES = {
   security: 'CC-SEC',
 };
 
-function classify(vendorName, amount) {
-  const category = VENDOR_CATEGORIES[vendorName] || 'other';
-  const costCenter = COST_CENTER_RULES[category] || 'CC-GENERAL';
-
-  // Simple project assignment based on amount
-  let environment = 'production';
-  if (amount < 500) environment = 'dev';
-  else if (amount < 2000) environment = 'staging';
-
-  return {
-    category,
-    costCenter,
-    environment,
-    team: 'engineering',
-    project: `proj-${category}`,
-  };
+/** Category and cost centre for the suppliers we know. Nothing is assigned to the others. */
+function classify(vendorName) {
+  const category = VENDOR_CATEGORIES[vendorName] || null;
+  return { category, costCenter: COST_CENTER_RULES[category] || null };
 }
 
 module.exports = { classify, VENDOR_CATEGORIES };

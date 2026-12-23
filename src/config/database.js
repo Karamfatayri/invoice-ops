@@ -20,13 +20,9 @@ function migrate() {
   const migrationsDir = path.join(__dirname, '..', '..', 'migrations');
 
   // Run SQL migration files in order
-  const migrationFiles = ['001_initial.sql', '002_enterprise.sql'];
+  const migrationFiles = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
   for (const file of migrationFiles) {
-    const migrationPath = path.join(migrationsDir, file);
-    if (fs.existsSync(migrationPath)) {
-      const sql = fs.readFileSync(migrationPath, 'utf8');
-      db.exec(sql);
-    }
+    db.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
   }
 
   // ALTER TABLE additions (safe: catch errors if columns already exist)
@@ -39,6 +35,7 @@ function migrate() {
     'ALTER TABLE tenants ADD COLUMN custom_domain TEXT',
     'ALTER TABLE tenants ADD COLUMN logo_url TEXT',
     'ALTER TABLE tenants ADD COLUMN billing_email TEXT',
+    'ALTER TABLE invoices ADD COLUMN supplier_invoice_number TEXT',
   ];
 
   for (const stmt of alterStatements) {

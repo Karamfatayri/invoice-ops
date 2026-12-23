@@ -1,38 +1,107 @@
 const express = require('express');
-const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { v4: uuid } = require('uuid');
-const { Invoice, Vendor, Subscription, UsageLog } = require('../models');
-const ocrService = require('../services/ocrService');
+const { z } = require('zod');
+const { Invoice, Vendor, Tenant, Subscription, UsageLog } = require('../models');
+const { readInvoice } = require('../services/reader');
 const classificationService = require('../services/classificationService');
 const duplicateDetection = require('../services/duplicateDetection');
 const planLimits = require('../middleware/planLimits');
+const invoiceUpload = require('../middleware/invoiceUpload');
+const validate = require('../middleware/validate');
 const AuditService = require('../services/auditService');
 const WebhookService = require('../services/webhookService');
 
 const router = express.Router();
 
-// Configure multer for file uploads
 const uploadDir = process.env.UPLOAD_DIR || './data/uploads';
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const tenantDir = path.join(uploadDir, req.user.tenantId);
-    if (!fs.existsSync(tenantDir)) fs.mkdirSync(tenantDir, { recursive: true });
-    cb(null, tenantDir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${uuid()}${path.extname(file.originalname)}`);
-  }
+const upload = invoiceUpload({
+  getDir: (req) => path.join(uploadDir, req.user.tenantId),
+  maxBytes: 10 * 1024 * 1024,
 });
-const upload = multer({
-  storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-  fileFilter: (req, file, cb) => {
-    const allowed = ['.pdf', '.png', '.jpg', '.jpeg'];
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, allowed.includes(ext));
+
+const text = z.string().trim().max(200);
+const money = z.coerce.number().min(-1e12).max(1e12);
+const detailFields = {
+  vendorName: text.min(1),
+  supplierInvoiceNumber: text.nullable(),
+  amount: money.refine((n) => n !== 0, 'The amount cannot be zero'),
+  currency: z.string().regex(/^[A-Z]{3}$/, 'Use a three-letter currency code, such as EUR'),
+  vatAmount: money,
+  vatRate: z.coerce.number().min(0).max(100),
+  date: z.iso.date(),
+  dueDate: z.iso.date().nullable(),
+};
+const createSchema = z.object(detailFields).partial();
+const updateSchema = z.strictObject({
+  ...detailFields,
+  category: text,
+  costCenter: text,
+  project: text,
+  team: text,
+  environment: text,
+  notes: z.string().max(5000),
+  status: z.enum(['pending', 'flagged', 'rejected']),
+}).partial();
+const approveSchema = z.strictObject(detailFields).partial();
+const flagSchema = z.object({ reason: z.string().trim().max(500).optional() });
+
+// Express leaves the body undefined when a request has none
+const withBody = (req, res, next) => { req.body = req.body || {}; next(); };
+
+/** What still has to be filled in before an invoice can be confirmed. */
+function missingDetails(invoice) {
+  const missing = [];
+  if (!invoice.vendor_name) missing.push('vendorName');
+  if (!invoice.amount) missing.push('amount');
+  if (!invoice.date) missing.push('date');
+  return missing;
+}
+
+function present(invoice) {
+  const { file_path: filePath, ocr_raw_data: raw, ...rest } = invoice;
+  return {
+    ...rest,
+    has_file: Boolean(filePath),
+    read_from: raw ? JSON.parse(raw).source : null,
+    missing: missingDetails(invoice),
+  };
+}
+
+function findOrCreateVendor(tenantId, name) {
+  if (!name) return null;
+  return Vendor.findByName(tenantId, name)
+    || Vendor.create({ tenantId, name, category: classificationService.classify(name).category });
+}
+
+/** Saves changed details, and keeps the supplier and its totals in step with them. */
+function applyChanges(tenantId, invoice, changes) {
+  const update = { ...changes };
+  if (changes.vendorName && changes.vendorName !== invoice.vendor_name) {
+    update.vendorId = findOrCreateVendor(tenantId, changes.vendorName).id;
+    if (!changes.category) Object.assign(update, classificationService.classify(changes.vendorName));
   }
+  const updated = Invoice.update(tenantId, invoice.id, update);
+  for (const vendorId of new Set([invoice.vendor_id, updated.vendor_id])) {
+    if (vendorId) Vendor.updateSpend(tenantId, vendorId);
+  }
+  return updated;
+}
+
+function findDuplicate(tenantId, invoice) {
+  return duplicateDetection.check(tenantId, {
+    vendorName: invoice.vendor_name,
+    amount: invoice.amount,
+    date: invoice.date,
+    invoiceNumber: invoice.supplier_invoice_number,
+  }, invoice.id);
+}
+
+// Load the invoice for every route that names one
+router.param('id', (req, res, next, id) => {
+  req.invoice = Invoice.findById(req.user.tenantId, id);
+  if (!req.invoice) return res.status(404).json({ error: 'Invoice not found' });
+  next();
 });
 
 // List invoices
@@ -41,168 +110,150 @@ router.get('/', (req, res) => {
   const result = Invoice.findAll(req.user.tenantId, {
     status, vendorId: vendor_id, category, search,
     dateFrom: date_from, dateTo: date_to,
-    page: parseInt(page) || 1,
-    limit: Math.min(parseInt(limit) || 20, 100),
+    page: Math.max(parseInt(page) || 1, 1),
+    limit: Math.min(Math.max(parseInt(limit) || 20, 1), 100),
     sort, order
   });
-  res.json(result);
+  res.json({ ...result, items: result.items.map(present) });
 });
 
 // Get single invoice
-router.get('/:id', (req, res) => {
-  const invoice = Invoice.findById(req.user.tenantId, req.params.id);
-  if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
-  res.json(invoice);
+router.get('/:id', (req, res) => res.json(present(req.invoice)));
+
+// Get the original file
+router.get('/:id/file', (req, res, next) => {
+  if (!req.invoice.file_path) return res.status(404).json({ error: 'This invoice has no file' });
+  res.download(path.resolve(req.invoice.file_path), req.invoice.original_filename || 'invoice', (err) => {
+    if (err && !res.headersSent) next(err);
+  });
 });
 
-// Upload and process invoice
-router.post('/', planLimits, upload.single('file'), (req, res, next) => {
+// Upload an invoice file, or enter an invoice by hand
+router.post('/', planLimits, upload, withBody, validate(createSchema), async (req, res, next) => {
+  const { file, body } = req;
+  const tenantId = req.user.tenantId;
   try {
-    const file = req.file;
-    const tenantId = req.user.tenantId;
-
-    // Extract data (OCR stub)
-    const extracted = ocrService.extract(
-      file ? file.path : null,
-      file ? file.originalname : (req.body.vendorName || 'manual')
-    );
-
-    // Classify
-    const classification = classificationService.classify(
-      req.body.vendorName || extracted.vendorName,
-      req.body.amount ? parseFloat(req.body.amount) : extracted.amount
-    );
-
-    // Find or create vendor
-    const vendorName = req.body.vendorName || extracted.vendorName;
-    let vendor = Vendor.findByName(tenantId, vendorName);
-    if (!vendor && vendorName !== 'Unknown Vendor') {
-      vendor = Vendor.create({
-        tenantId,
-        name: vendorName,
-        category: classification.category,
-      });
+    if (!file && !(body.vendorName && body.amount && body.date)) {
+      return res.status(400).json({ error: 'Add an invoice file, or enter the supplier, amount and date' });
     }
 
-    // Check for duplicates
-    const dupCheck = duplicateDetection.check(tenantId, {
-      vendorName,
-      amount: req.body.amount ? parseFloat(req.body.amount) : extracted.amount,
-      date: req.body.date || extracted.date,
-    });
+    let read = null;
+    if (file) read = await readInvoice(file.path, { ownName: Tenant.findById(tenantId).name });
+    const found = read ? read.fields : {};
 
-    // Determine status
-    let status = 'processed';
-    if (extracted.confidence < 85) status = 'pending';
-    if (dupCheck.isDuplicate) status = 'flagged';
+    const vendorName = body.vendorName || found.vendorName || null;
+    const vendor = findOrCreateVendor(tenantId, vendorName);
 
-    // Create invoice
-    const invoice = Invoice.create({
+    let invoice = Invoice.create({
       tenantId,
-      vendorId: vendor?.id || null,
+      vendorId: vendor?.id,
       vendorName,
-      amount: req.body.amount ? parseFloat(req.body.amount) : extracted.amount,
-      currency: req.body.currency || extracted.currency,
-      vatAmount: extracted.vatAmount,
-      vatRate: extracted.vatRate,
-      date: req.body.date || extracted.date,
-      dueDate: extracted.dueDate,
-      status,
-      category: classification.category,
-      costCenter: classification.costCenter,
-      project: classification.project,
-      team: classification.team,
-      environment: classification.environment,
-      confidenceScore: extracted.confidence,
+      supplierInvoiceNumber: body.supplierInvoiceNumber ?? found.invoiceNumber,
+      amount: body.amount ?? found.amount,
+      currency: body.currency ?? found.currency,
+      vatAmount: body.vatAmount ?? found.vatAmount,
+      vatRate: body.vatRate ?? found.vatRate,
+      date: body.date ?? found.date,
+      dueDate: body.dueDate ?? found.dueDate,
+      // What was read from a file waits until the customer has confirmed it
+      status: file ? 'pending' : 'processed',
+      ...classificationService.classify(vendorName),
       source: file ? 'upload' : 'manual',
-      originalFilename: file?.originalname || null,
-      filePath: file?.path || null,
+      originalFilename: file?.originalname,
+      filePath: file?.path,
     });
+    if (read) Invoice.update(tenantId, invoice.id, { ocrRawData: JSON.stringify(read) });
 
-    // Update if duplicate
-    if (dupCheck.isDuplicate) {
+    const duplicate = findDuplicate(tenantId, invoice);
+    if (duplicate.isDuplicate) {
       Invoice.update(tenantId, invoice.id, {
+        status: 'flagged',
         isDuplicate: 1,
-        duplicateOf: dupCheck.duplicateOf,
-        fraudFlags: JSON.stringify(dupCheck.reasons),
+        duplicateOf: duplicate.duplicateOf,
+        fraudFlags: JSON.stringify(duplicate.reasons),
       });
     }
 
-    // Update vendor spend
     if (vendor) Vendor.updateSpend(tenantId, vendor.id);
-
-    // Track usage
     Subscription.incrementInvoiceCount(tenantId);
     UsageLog.log(tenantId, invoice.id, 'invoice_processed');
 
-    // Return updated invoice
-    const updated = Invoice.findById(tenantId, invoice.id);
-
-    AuditService.log(tenantId, req.user.id, 'invoice.created', 'invoice', invoice.id, { vendorName, amount: updated.amount, status: updated.status }, req);
-    WebhookService.trigger(tenantId, 'invoice.created', updated);
-
-    res.status(201).json(updated);
+    invoice = present(Invoice.findById(tenantId, invoice.id));
+    AuditService.log(tenantId, req.user.id, 'invoice.created', 'invoice', invoice.id, { vendorName, amount: invoice.amount, status: invoice.status }, req);
+    WebhookService.trigger(tenantId, 'invoice.created', invoice);
+    res.status(201).json(invoice);
   } catch (err) {
+    if (file) fs.rm(file.path, { force: true }, () => {});
     next(err);
   }
 });
 
 // Update invoice
-router.patch('/:id', (req, res) => {
-  const invoice = Invoice.findById(req.user.tenantId, req.params.id);
-  if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
-
-  const updated = Invoice.update(req.user.tenantId, req.params.id, req.body);
+router.patch('/:id', withBody, validate(updateSchema), (req, res) => {
+  const updated = present(applyChanges(req.user.tenantId, req.invoice, req.body));
 
   AuditService.log(req.user.tenantId, req.user.id, 'invoice.updated', 'invoice', req.params.id, { changes: Object.keys(req.body) }, req);
   WebhookService.trigger(req.user.tenantId, 'invoice.updated', updated);
-
   res.json(updated);
 });
 
-// Delete invoice
+// Delete invoice and its file
 router.delete('/:id', (req, res) => {
-  const invoice = Invoice.findById(req.user.tenantId, req.params.id);
-  if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
-
+  const { invoice } = req;
   Invoice.delete(req.user.tenantId, req.params.id);
   if (invoice.vendor_id) Vendor.updateSpend(req.user.tenantId, invoice.vendor_id);
+  if (invoice.file_path) fs.rm(invoice.file_path, { force: true }, () => {});
 
   AuditService.log(req.user.tenantId, req.user.id, 'invoice.deleted', 'invoice', req.params.id, { invoiceNumber: invoice.invoice_number }, req);
   WebhookService.trigger(req.user.tenantId, 'invoice.deleted', { id: req.params.id, invoiceNumber: invoice.invoice_number });
-
   res.json({ success: true });
 });
 
-// Approve invoice
-router.post('/:id/approve', (req, res) => {
-  const invoice = Invoice.findById(req.user.tenantId, req.params.id);
-  if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+// Confirm an invoice, with any corrections to what was read
+router.post('/:id/approve', withBody, validate(approveSchema), (req, res) => {
+  const tenantId = req.user.tenantId;
+  let invoice = applyChanges(tenantId, req.invoice, req.body);
 
-  const updated = Invoice.update(req.user.tenantId, req.params.id, { status: 'processed' });
+  const missing = missingDetails(invoice);
+  if (missing.length) {
+    return res.status(400).json({ error: 'Fill in the missing details first', missing });
+  }
 
-  AuditService.log(req.user.tenantId, req.user.id, 'invoice.approved', 'invoice', req.params.id, null, req);
-  WebhookService.trigger(req.user.tenantId, 'invoice.approved', updated);
+  // A correction can reveal a duplicate. The customer sees that once, and can then confirm anyway.
+  const duplicate = findDuplicate(tenantId, invoice);
+  if (duplicate.isDuplicate && !invoice.is_duplicate) {
+    invoice = Invoice.update(tenantId, invoice.id, {
+      status: 'flagged',
+      isDuplicate: 1,
+      duplicateOf: duplicate.duplicateOf,
+      fraudFlags: JSON.stringify(duplicate.reasons),
+    });
+    AuditService.log(tenantId, req.user.id, 'invoice.flagged', 'invoice', invoice.id, { reason: duplicate.reasons[0] }, req);
+    WebhookService.trigger(tenantId, 'invoice.flagged', present(invoice));
+    return res.json(present(invoice));
+  }
 
-  res.json(updated);
+  invoice = Invoice.update(tenantId, invoice.id, { status: 'processed', isDuplicate: 0, duplicateOf: null, fraudFlags: null });
+  if (invoice.vendor_id) Vendor.updateSpend(tenantId, invoice.vendor_id);
+
+  AuditService.log(tenantId, req.user.id, 'invoice.approved', 'invoice', invoice.id, null, req);
+  WebhookService.trigger(tenantId, 'invoice.approved', present(invoice));
+  res.json(present(invoice));
 });
 
 // Flag invoice
-router.post('/:id/flag', (req, res) => {
-  const invoice = Invoice.findById(req.user.tenantId, req.params.id);
-  if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
-
-  const existingFlags = invoice.fraud_flags ? JSON.parse(invoice.fraud_flags) : [];
+router.post('/:id/flag', withBody, validate(flagSchema), (req, res) => {
+  const existingFlags = req.invoice.fraud_flags ? JSON.parse(req.invoice.fraud_flags) : [];
   if (req.body.reason) existingFlags.push(req.body.reason);
 
-  const updated = Invoice.update(req.user.tenantId, req.params.id, {
+  const updated = present(Invoice.update(req.user.tenantId, req.params.id, {
     status: 'flagged',
     fraudFlags: JSON.stringify(existingFlags),
-  });
+  }));
+  if (updated.vendor_id) Vendor.updateSpend(req.user.tenantId, updated.vendor_id);
 
   AuditService.log(req.user.tenantId, req.user.id, 'invoice.flagged', 'invoice', req.params.id, { reason: req.body.reason }, req);
   WebhookService.trigger(req.user.tenantId, 'invoice.flagged', updated);
-
   res.json(updated);
 });
 

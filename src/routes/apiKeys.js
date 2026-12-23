@@ -1,6 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
-const { v4: uuid } = require('uuid');
+const { randomUUID: uuid } = require('crypto');
 const { hashPassword } = require('../utils/hash');
 const db = require('../config/database');
 const AuditService = require('../services/auditService');
@@ -32,6 +32,15 @@ router.post('/', async (req, res, next) => {
     const perms = Array.isArray(permissions)
       ? permissions.filter((p) => validPerms.includes(p))
       : ['read'];
+    if (perms.length === 0) {
+      return res.status(400).json({ error: `Permissions must be one or more of: ${validPerms.join(', ')}` });
+    }
+
+    const expires = expiresAt ? new Date(expiresAt) : null;
+    if (expires && !(expires > new Date())) {
+      return res.status(400).json({ error: 'The expiry date must be a date in the future' });
+    }
+    const expiresIso = expires ? expires.toISOString() : null;
 
     // Generate a secure random key
     const rawKey = `ivo_${crypto.randomBytes(32).toString('hex')}`;
@@ -42,7 +51,7 @@ router.post('/', async (req, res, next) => {
     db.prepare(
       `INSERT INTO api_keys (id, tenant_id, name, key_hash, key_prefix, permissions, expires_at, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(id, req.user.tenantId, name.trim(), keyHash, keyPrefix, JSON.stringify(perms), expiresAt || null, req.user.id);
+    ).run(id, req.user.tenantId, name.trim(), keyHash, keyPrefix, JSON.stringify(perms), expiresIso, req.user.id);
 
     AuditService.log(req.user.tenantId, req.user.id, 'api_key.created', 'api_key', id, { name: name.trim() }, req);
 
@@ -52,7 +61,7 @@ router.post('/', async (req, res, next) => {
       key: rawKey, // shown only once
       keyPrefix,
       permissions: perms,
-      expiresAt: expiresAt || null,
+      expiresAt: expiresIso,
       createdAt: new Date().toISOString(),
     });
   } catch (err) {

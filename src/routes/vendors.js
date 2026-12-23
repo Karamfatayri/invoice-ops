@@ -1,5 +1,17 @@
 const express = require('express');
+const { z } = require('zod');
 const { Vendor } = require('../models');
+const validate = require('../middleware/validate');
+
+const vendorFields = {
+  name: z.string().trim().min(1).max(200),
+  category: z.string().trim().max(50).optional(),
+  contactEmail: z.email().optional(),
+  peppolId: z.string().trim().max(100).optional(),
+  iconColor: z.string().regex(/^#[0-9a-f]{3,8}$/i).optional(),
+};
+const createSchema = z.object(vendorFields);
+const updateSchema = createSchema.partial();
 
 const router = express.Router();
 
@@ -14,9 +26,8 @@ router.get('/:id', (req, res) => {
   res.json(vendor);
 });
 
-router.post('/', (req, res) => {
+router.post('/', validate(createSchema), (req, res) => {
   const { name, category, contactEmail, peppolId, iconColor } = req.body;
-  if (!name) return res.status(400).json({ error: 'Vendor name is required' });
 
   const existing = Vendor.findByName(req.user.tenantId, name);
   if (existing) return res.status(409).json({ error: 'Vendor already exists' });
@@ -28,7 +39,7 @@ router.post('/', (req, res) => {
   res.status(201).json(vendor);
 });
 
-router.patch('/:id', (req, res) => {
+router.patch('/:id', validate(updateSchema), (req, res) => {
   const vendor = Vendor.findById(req.user.tenantId, req.params.id);
   if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
 
