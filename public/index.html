@@ -98,9 +98,6 @@ img{max-width:100%;display:block}
 .lang-option{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:0.82rem;color:var(--text-secondary);cursor:pointer;transition:all var(--transition);width:100%;border:none;background:none}
 .lang-option:hover{background:rgba(0,212,255,0.05);color:var(--text-primary)}
 .lang-option.active{color:var(--accent-cyan)}
-.featured-popular-en .pricing-card.featured::after{content:'POPULAR'}
-.featured-popular-fr .pricing-card.featured::after{content:'POPULAIRE'}
-.featured-popular-es .pricing-card.featured::after{content:'POPULAR'}
 
 /* === HERO === */
 .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 0 80px}
@@ -108,21 +105,10 @@ img{max-width:100%;display:block}
 .hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");opacity:0.03;pointer-events:none}
 .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(30,45,74,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(30,45,74,0.15) 1px,transparent 1px);background-size:40px 40px;animation:grid-move 20s linear infinite;mask-image:radial-gradient(ellipse at center,rgba(0,0,0,0.4),transparent 70%)}
 .hero-content{position:relative;z-index:2;text-align:center;max-width:820px;margin:0 auto}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:30px;border:1px solid var(--border-light);background:rgba(0,212,255,0.05);font-size:0.82rem;color:var(--accent-cyan);font-weight:500;margin-bottom:32px;animation:fadeUp 0.6s ease both}
-.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:pulse-glow 2s infinite}
 .hero h1{font-family:var(--font-display);font-size:clamp(2.8rem,6vw,4.5rem);line-height:1.08;font-weight:400;margin-bottom:24px;animation:fadeUp 0.7s ease both;animation-delay:0.1s;letter-spacing:-0.02em}
 .hero h1 em{font-style:italic;background:var(--gradient-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero p.hero-sub{font-size:1.15rem;color:var(--text-secondary);max-width:640px;margin:0 auto 40px;animation:fadeUp 0.7s ease both;animation-delay:0.2s;line-height:1.7}
 .hero-ctas{display:flex;align-items:center;justify-content:center;gap:16px;animation:fadeUp 0.7s ease both;animation-delay:0.3s;flex-wrap:wrap}
-.hero-trust-bar{margin-top:40px;animation:fadeUp 0.7s ease both;animation-delay:0.4s;text-align:center}
-.hero-trust-bar .trust-label{font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px}
-.hero-trust-bar .trust-logos{font-size:0.88rem;color:var(--text-secondary);letter-spacing:0.05em}
-.hero-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:56px;animation:fadeUp 0.7s ease both;animation-delay:0.5s}
-.hero-metric{text-align:center;padding:20px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:var(--radius);transition:all var(--transition)}
-.hero-metric:hover{border-color:var(--border-light);background:rgba(0,212,255,0.03)}
-.hero-metric .number{font-family:var(--font-mono);font-size:1.6rem;font-weight:700;color:var(--accent-cyan)}
-.hero-metric .label{font-size:0.78rem;color:var(--text-muted);margin-top:4px}
-@media(max-width:768px){.hero-metrics{grid-template-columns:repeat(2,1fr);gap:16px}}
 
 /* === SECTIONS === */
 section{padding:100px 0;position:relative}
@@ -131,43 +117,8 @@ section{padding:100px 0;position:relative}
 .section-subtitle{font-size:1.05rem;color:var(--text-secondary);max-width:600px;line-height:1.7}
 .section-center{text-align:center}.section-center .section-subtitle{margin:0 auto}
 
-/* PLACEHOLDER: Social proof, ROI calculator, Problem, Solution, How It Works, Enterprise Features, Pricing, Trust, CTA, Footer CSS will be added via Edit */
 
-/* === SOCIAL PROOF === */
-.social-proof{background:var(--bg-surface)}
-.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
-.testimonial-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;position:relative;transition:all var(--transition)}
-.testimonial-card:hover{border-color:var(--border-light);transform:translateY(-4px);box-shadow:var(--shadow-lg)}
-.testimonial-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gradient-hero);border-radius:var(--radius-lg) var(--radius-lg) 0 0;opacity:0;transition:opacity var(--transition)}
-.testimonial-card:hover::before{opacity:1}
-.testimonial-stars{color:var(--accent-orange);font-size:0.85rem;margin-bottom:16px;letter-spacing:2px}
-.testimonial-quote{font-size:0.92rem;color:var(--text-secondary);line-height:1.7;margin-bottom:24px;font-style:italic}
-.testimonial-author{display:flex;align-items:center;gap:12px}
-.testimonial-avatar{width:40px;height:40px;border-radius:50%;background:var(--gradient-hero);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:#fff;flex-shrink:0}
-.testimonial-info .t-name{font-weight:600;font-size:0.88rem}
-.testimonial-info .t-title{font-size:0.78rem;color:var(--text-muted)}
-@media(max-width:768px){.testimonials-grid{grid-template-columns:1fr}}
 
-/* === ROI CALCULATOR === */
-.roi-section{background:var(--bg-surface)}
-.roi-calculator{margin-top:48px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:48px;position:relative;overflow:hidden}
-.roi-calculator::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(0,212,255,0.04),transparent 60%);pointer-events:none}
-.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;position:relative;z-index:1}
-.roi-inputs{display:flex;flex-direction:column;gap:28px}
-.roi-input-group label{display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;font-weight:500;margin-bottom:10px}
-.roi-input-group label span{font-family:var(--font-mono);color:var(--accent-cyan);font-size:0.85rem}
-.roi-slider{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--border);outline:none;transition:background var(--transition)}
-.roi-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent-cyan);cursor:pointer;box-shadow:0 0 10px rgba(0,212,255,0.3)}
-.roi-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent-cyan);cursor:pointer;border:none}
-.roi-results{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.roi-result-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:all var(--transition)}
-.roi-result-card:hover{border-color:var(--border-light)}
-.roi-result-card .roi-value{font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:var(--accent-green);margin-bottom:4px}
-.roi-result-card .roi-label{font-size:0.78rem;color:var(--text-muted)}
-.roi-result-card.roi-total{grid-column:1/-1;background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(139,92,246,0.05));border-color:var(--accent-cyan)}
-.roi-result-card.roi-total .roi-value{font-size:2rem;color:var(--accent-cyan)}
-.roi-cta{text-align:center;margin-top:24px;position:relative;z-index:1}
-@media(max-width:768px){.roi-grid{grid-template-columns:1fr}.roi-results{grid-template-columns:1fr}}
 
 /* === PROBLEM SECTION === */
 .problems{background:var(--bg-surface)}
@@ -187,7 +138,6 @@ section{padding:100px 0;position:relative}
 .problem-card:nth-child(4) .problem-icon{background:rgba(16,185,129,0.1);color:var(--accent-green)}
 .problem-card h3{font-size:1.15rem;font-weight:700;margin-bottom:10px}
 .problem-card p{font-size:0.9rem;color:var(--text-secondary);line-height:1.6}
-.problem-source{margin-top:32px;text-align:center;font-size:0.78rem;color:var(--text-muted);font-style:italic}
 @media(max-width:768px){.problems-grid{grid-template-columns:1fr}}
 
 /* === SOLUTION === */
@@ -257,7 +207,6 @@ section{padding:100px 0;position:relative}
 .pricing-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all var(--transition);position:relative}
 .pricing-card:hover{border-color:var(--border-light);transform:translateY(-2px);box-shadow:var(--shadow)}
 .pricing-card.featured{border-color:var(--accent-cyan);background:linear-gradient(135deg,rgba(0,212,255,0.05),rgba(59,130,246,0.03))}
-.pricing-card.featured::after{position:absolute;top:12px;right:12px;font-size:0.65rem;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--accent-cyan);color:var(--bg-deep);letter-spacing:0.05em}
 .pricing-card.enterprise-highlight{border-color:var(--accent-purple);background:linear-gradient(135deg,rgba(139,92,246,0.06),rgba(59,130,246,0.03))}
 .pricing-tier{font-family:var(--font-mono);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent-cyan);margin-bottom:8px}
 .pricing-price{font-size:1.5rem;font-weight:700;margin-bottom:4px}
@@ -280,14 +229,6 @@ section{padding:100px 0;position:relative}
 .faq-item.open .faq-answer{max-height:200px}
 @media(max-width:768px){.faq-grid{grid-template-columns:1fr}}
 
-/* === TRUST SECTION === */
-.trust-section{text-align:center}
-.trust-badges{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:40px}
-.trust-badge-item{display:flex;align-items:center;gap:8px;padding:12px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);font-size:0.82rem;font-weight:600;transition:all var(--transition)}
-.trust-badge-item:hover{border-color:var(--border-light)}
-.trust-badge-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700}
-.trust-backed{margin-top:32px;font-size:0.82rem;color:var(--text-muted)}
-.trust-backed span{color:var(--text-secondary);font-weight:500}
 
 /* === CTA SECTION === */
 .cta-section{text-align:center;position:relative;overflow:hidden}
@@ -476,7 +417,7 @@ tbody tr:last-child td{border-bottom:none}
 .page.active{display:block}
 </style>
 </head>
-<body class="featured-popular-en">
+<body>
 
 <div id="landing-page" class="page active">
 
@@ -515,107 +456,14 @@ tbody tr:last-child td{border-bottom:none}
 <section class="hero">
 <div class="hero-grid"></div>
 <div class="container hero-content">
-  <div class="hero-badge"><span class="dot"></span> <span data-i18n="hero_badge">Trusted by 120+ FinOps teams across Europe</span></div>
   <h1 data-i18n="hero_headline">The Operating System for <em>IT Vendor Invoices</em></h1>
-  <p class="hero-sub" data-i18n="hero_subtitle">Close the 40% IT spend visibility gap. Automate invoice processing. Stay EU compliant. One platform.</p>
+  <p class="hero-sub" data-i18n="hero_subtitle">See your IT vendor spend, check for duplicate invoices and track approvals in one place. E-invoicing is in development.</p>
   <div class="hero-ctas">
     <button class="btn btn-primary" onclick="showPage('signup')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       <span data-i18n="hero_cta_trial">Start 14-Day Free Trial</span>
     </button>
     <button class="btn btn-secondary" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})" data-i18n="hero_cta_demo">Book Enterprise Demo</button>
-  </div>
-  <div class="hero-trust-bar">
-    <div class="trust-label" data-i18n="hero_trust_label">Trusted by teams at</div>
-    <div class="trust-logos">Deutsche Telekom &bull; Siemens &bull; BNP Paribas &bull; Zalando &bull; Adidas</div>
-  </div>
-  <div class="hero-metrics">
-    <div class="hero-metric"><div class="number">&euro;2.4B</div><div class="label" data-i18n="hero_metric_processed">Invoices Processed</div></div>
-    <div class="hero-metric"><div class="number">94%</div><div class="label" data-i18n="hero_metric_compliance">Avg Compliance Score</div></div>
-    <div class="hero-metric"><div class="number">12 min</div><div class="label" data-i18n="hero_metric_time">Avg Processing Time</div></div>
-    <div class="hero-metric"><div class="number">40%</div><div class="label" data-i18n="hero_metric_savings">Cost Savings</div></div>
-  </div>
-</div>
-</section>
-
-<!-- SOCIAL PROOF -->
-<section class="social-proof">
-<div class="container section-center">
-  <div class="section-label" data-i18n="social_label">What Our Customers Say</div>
-  <div class="section-title" data-i18n="social_title">Trusted by finance leaders across Europe</div>
-  <div class="testimonials-grid">
-    <div class="testimonial-card animate-in">
-      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <div class="testimonial-quote" data-i18n="testimonial1_quote">"Invoice Ops eliminated 5 hours/week of manual work and caught &euro;180K in duplicate invoices in our first quarter."</div>
-      <div class="testimonial-author">
-        <div class="testimonial-avatar">MW</div>
-        <div class="testimonial-info"><div class="t-name">Marcus Weber</div><div class="t-title" data-i18n="testimonial1_title">VP Finance, TechScale GmbH</div></div>
-      </div>
-    </div>
-    <div class="testimonial-card animate-in animate-in-delay-1">
-      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <div class="testimonial-quote" data-i18n="testimonial2_quote">"We achieved EN 16931 compliance in 2 weeks instead of the 6 months our consultants quoted. Game changer."</div>
-      <div class="testimonial-author">
-        <div class="testimonial-avatar">SL</div>
-        <div class="testimonial-info"><div class="t-name">Sophie Laurent</div><div class="t-title" data-i18n="testimonial2_title">CFO, CloudNine SAS</div></div>
-      </div>
-    </div>
-    <div class="testimonial-card animate-in animate-in-delay-2">
-      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <div class="testimonial-quote" data-i18n="testimonial3_quote">"The ROI was immediate. We detected rate anomalies that saved us &euro;340K annually across our vendor portfolio."</div>
-      <div class="testimonial-author">
-        <div class="testimonial-avatar">EJ</div>
-        <div class="testimonial-info"><div class="t-name">Erik Johansson</div><div class="t-title" data-i18n="testimonial3_title">Head of IT Procurement, Nordic Digital AS</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-</section>
-
-<!-- ROI CALCULATOR -->
-<section class="roi-section" id="roi">
-<div class="container section-center">
-  <div class="section-label" data-i18n="roi_label">ROI Calculator</div>
-  <div class="section-title" data-i18n="roi_title">See your potential savings</div>
-  <div class="section-subtitle" style="margin:0 auto" data-i18n="roi_subtitle">Adjust the sliders to estimate your annual return on investment with Invoice Ops.</div>
-  <div class="roi-calculator">
-    <div class="roi-grid">
-      <div class="roi-inputs">
-        <div class="roi-input-group">
-          <label><span data-i18n="roi_invoices_label">Monthly invoices</span> <span id="roi-invoices-val">5,000</span></label>
-          <input type="range" class="roi-slider" id="roi-invoices" min="100" max="50000" value="5000" step="100" oninput="updateROI()">
-        </div>
-        <div class="roi-input-group">
-          <label><span data-i18n="roi_avg_label">Average invoice value (&euro;)</span> <span id="roi-avg-val">&euro;5,000</span></label>
-          <input type="range" class="roi-slider" id="roi-avg" min="100" max="50000" value="5000" step="100" oninput="updateROI()">
-        </div>
-        <div class="roi-input-group">
-          <label><span data-i18n="roi_hours_label">Hours/week on invoice processing</span> <span id="roi-hours-val">8</span></label>
-          <input type="range" class="roi-slider" id="roi-hours" min="1" max="40" value="8" step="1" oninput="updateROI()">
-        </div>
-      </div>
-      <div class="roi-results">
-        <div class="roi-result-card">
-          <div class="roi-value" id="roi-time-saved">&euro;28,800</div>
-          <div class="roi-label" data-i18n="roi_time_saved">Annual Time Saved</div>
-        </div>
-        <div class="roi-result-card">
-          <div class="roi-value" id="roi-anomaly">&euro;6,000,000</div>
-          <div class="roi-label" data-i18n="roi_anomaly">Duplicate/Anomaly Detection</div>
-        </div>
-        <div class="roi-result-card">
-          <div class="roi-value" id="roi-compliance">&euro;50,000</div>
-          <div class="roi-label" data-i18n="roi_compliance_avoid">Compliance Penalty Avoidance</div>
-        </div>
-        <div class="roi-result-card roi-total">
-          <div class="roi-value" id="roi-total">&euro;6,078,800</div>
-          <div class="roi-label" data-i18n="roi_total_label">Total Annual ROI</div>
-        </div>
-      </div>
-    </div>
-    <div class="roi-cta">
-      <button class="btn btn-primary" onclick="showPage('signup')" data-i18n="roi_cta">Get Your Custom ROI Report</button>
-    </div>
   </div>
 </div>
 </section>
@@ -631,32 +479,31 @@ tbody tr:last-child td{border-bottom:none}
       <div class="problem-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
       </div>
-      <h3 data-i18n="problem_card1_title">40% IT Spend Invisible</h3>
-      <p data-i18n="problem_card1_desc">Cloud costs tracked, vendor invoices lost in spreadsheets. You're flying blind on nearly half your IT budget.</p>
+      <h3 data-i18n="problem_card1_title">IT spend that is hard to see</h3>
+      <p data-i18n="problem_card1_desc">Cloud costs are tracked, but other vendor invoices get lost in emails and spreadsheets.</p>
     </div>
     <div class="problem-card animate-in animate-in-delay-1">
       <div class="problem-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       </div>
-      <h3 data-i18n="problem_card2_title">&#8364;140k&#8211;&#8364;430k Annual Value at Risk</h3>
-      <p data-i18n="problem_card2_desc">No visibility into duplicate invoices, rate changes, and unused licenses. Money leaks go undetected.</p>
+      <h3 data-i18n="problem_card2_title">Mistakes that go unnoticed</h3>
+      <p data-i18n="problem_card2_desc">Duplicate invoices and unexpected price changes are easy to miss when nobody sees every bill.</p>
     </div>
     <div class="problem-card animate-in animate-in-delay-2">
       <div class="problem-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </div>
       <h3 data-i18n="problem_card3_title">Manual Invoice Processing</h3>
-      <p data-i18n="problem_card3_desc">5&#8211;10 hours/week on email/PDF sorting, coding, and VAT compliance. Your team deserves better than data entry.</p>
+      <p data-i18n="problem_card3_desc">Sorting emails and PDFs, coding invoices and checking VAT by hand takes time every week.</p>
     </div>
     <div class="problem-card animate-in animate-in-delay-3">
       <div class="problem-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
       </div>
-      <h3 data-i18n="problem_card4_title">No Compliance Readiness</h3>
-      <p data-i18n="problem_card4_desc">E-invoice mandates (Germany Jan 2025, France Sep 2026) require EN 16931 + PEPPOL. Non-compliance means penalties.</p>
+      <h3 data-i18n="problem_card4_title">New e-invoicing rules</h3>
+      <p data-i18n="problem_card4_desc">Germany, France and other EU countries are making e-invoices mandatory between businesses, each with its own rules and dates.</p>
     </div>
   </div>
-  <div class="problem-source" data-i18n="problem_source">Source: Gartner 2025 FinOps Report</div>
 </div>
 </section>
 
@@ -664,22 +511,22 @@ tbody tr:last-child td{border-bottom:none}
 <section id="solution">
 <div class="container">
   <div class="section-label" data-i18n="solution_label">The Solution</div>
-  <div class="section-title" data-i18n="solution_title">One platform. Full visibility. Total compliance.</div>
-  <div class="section-subtitle" data-i18n="solution_subtitle">Invoice Ops unifies FinOps vendor cost visibility with EN 16931 e-invoice compliance in a single, automated workflow.</div>
+  <div class="section-title" data-i18n="solution_title">One place for your vendor invoices</div>
+  <div class="section-subtitle" data-i18n="solution_subtitle">Invoice Ops brings vendor costs, duplicate checks and approvals together. E-invoicing is in development.</div>
   <div class="solution-content">
     <div class="solution-visual">
       <div class="solution-diagram">
-        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div> <span data-i18n="solution_flow1">Invoice Ingestion &amp; OCR Extraction</span></div>
+        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div> <span data-i18n="solution_flow1">Invoice Upload</span></div>
         <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div> <span data-i18n="solution_flow2">Classification &amp; Cost Allocation</span></div>
-        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></div> <span data-i18n="solution_flow3">Compliance &amp; PEPPOL Export</span></div>
+        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></div> <span data-i18n="solution_flow3">Checks &amp; Approvals</span></div>
       </div>
     </div>
     <div class="solution-features">
       <div class="solution-feature"><div class="feat-marker">1</div><div><h4 data-i18n="solution_feat1_title">Unified Vendor Dashboard</h4><p data-i18n="solution_feat1_desc">See all IT vendor costs in one view. Cloud, SaaS, hardware, consulting &#8212; every invoice accounted for.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">2</div><div><h4 data-i18n="solution_feat2_title">AI-Powered Extraction</h4><p data-i18n="solution_feat2_desc">90%+ accuracy OCR with confidence scores. No more manual data entry from PDFs and emails.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">3</div><div><h4 data-i18n="solution_feat3_title">Auto-Classification</h4><p data-i18n="solution_feat3_desc">Invoices auto-categorized by project, team, environment. Cost drivers mapped instantly.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">4</div><div><h4 data-i18n="solution_feat4_title">Fraud &amp; Anomaly Detection</h4><p data-i18n="solution_feat4_desc">AI detects duplicate invoices, rate anomalies, and suspicious patterns before you pay.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">5</div><div><h4 data-i18n="solution_feat5_title">EU E-Invoice Compliance</h4><p data-i18n="solution_feat5_desc">Generate EN 16931 compliant e-invoices. Sign, route via PEPPOL, archive with WORM compliance.</p></div></div>
+      <div class="solution-feature"><div class="feat-marker">2</div><div><h4 data-i18n="solution_feat2_title">Automatic Reading (in development)</h4><p data-i18n="solution_feat2_desc">Reading invoice details from PDFs and images is not available yet.</p></div></div>
+      <div class="solution-feature"><div class="feat-marker">3</div><div><h4 data-i18n="solution_feat3_title">Auto-Classification</h4><p data-i18n="solution_feat3_desc">Known IT vendors are sorted into categories and cost centers.</p></div></div>
+      <div class="solution-feature"><div class="feat-marker">4</div><div><h4 data-i18n="solution_feat4_title">Duplicate &amp; Unusual Amount Checks</h4><p data-i18n="solution_feat4_desc">Flags invoices with the same vendor, amount and similar date, and amounts far above a vendor's average.</p></div></div>
+      <div class="solution-feature"><div class="feat-marker">5</div><div><h4 data-i18n="solution_feat5_title">E-Invoicing (in development)</h4><p data-i18n="solution_feat5_desc">Creating, sending and receiving e-invoices is planned and not available yet.</p></div></div>
     </div>
   </div>
 </div>
@@ -689,20 +536,20 @@ tbody tr:last-child td{border-bottom:none}
 <section class="how-it-works" id="how-it-works">
 <div class="container">
   <div class="section-label" data-i18n="how_label">How It Works</div>
-  <div class="section-title" data-i18n="how_title">From email to compliant e-invoice in 5 steps</div>
-  <div class="section-subtitle" data-i18n="how_subtitle">Automated end-to-end invoice lifecycle &#8212; from PDF to PEPPOL delivery.</div>
+  <div class="section-title" data-i18n="how_title">From invoice to approval in 5 steps</div>
+  <div class="section-subtitle" data-i18n="how_subtitle">What happens to an invoice in Invoice Ops.</div>
   <div class="steps-pipeline">
     <div class="step-card animate-in">
       <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span></div>
       <div class="step-label" data-i18n="how_step1_label">Step 1</div>
-      <h3 data-i18n="how_step1_title">Ingest</h3>
-      <p data-i18n="how_step1_desc">Receive invoices via email, PDF upload, API, or PEPPOL network</p>
+      <h3 data-i18n="how_step1_title">Add</h3>
+      <p data-i18n="how_step1_desc">Upload a PDF or image, or add an invoice through the API</p>
     </div>
     <div class="step-card animate-in animate-in-delay-1">
       <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5"/></svg></span></div>
       <div class="step-label" data-i18n="how_step2_label">Step 2</div>
-      <h3 data-i18n="how_step2_title">Extract</h3>
-      <p data-i18n="how_step2_desc">AI/OCR processes documents with 90%+ accuracy and confidence scores</p>
+      <h3 data-i18n="how_step2_title">Check</h3>
+      <p data-i18n="how_step2_desc">Check the vendor, amount and date. Automatic reading is in development</p>
     </div>
     <div class="step-card animate-in animate-in-delay-2">
       <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span></div>
@@ -719,8 +566,8 @@ tbody tr:last-child td{border-bottom:none}
     <div class="step-card animate-in animate-in-delay-4">
       <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></span></div>
       <div class="step-label" data-i18n="how_step5_label">Step 5</div>
-      <h3 data-i18n="how_step5_title">Detect &amp; Comply</h3>
-      <p data-i18n="how_step5_desc">AI fraud detection + EN 16931 e-invoices, PEPPOL routing, WORM archive</p>
+      <h3 data-i18n="how_step5_title">Review &amp; Approve</h3>
+      <p data-i18n="how_step5_desc">Review flagged duplicates, then approve or reject</p>
     </div>
   </div>
 </div>
@@ -729,39 +576,39 @@ tbody tr:last-child td{border-bottom:none}
 <!-- ENTERPRISE FEATURES -->
 <section class="enterprise-features" id="enterprise">
 <div class="container section-center">
-  <div class="section-label" data-i18n="ent_label">Enterprise Grade</div>
-  <div class="section-title" data-i18n="ent_title">Built for scale, security, and compliance</div>
-  <div class="section-subtitle" style="margin:0 auto" data-i18n="ent_subtitle">Everything enterprise teams need to process invoices at scale with confidence.</div>
+  <div class="section-label" data-i18n="ent_label">Features</div>
+  <div class="section-title" data-i18n="ent_title">Built for teams</div>
+  <div class="section-subtitle" style="margin:0 auto" data-i18n="ent_subtitle">Tools to control who sees, changes and approves invoices.</div>
   <div class="enterprise-grid">
     <div class="enterprise-card animate-in">
       <div class="ent-icon" style="background:rgba(0,212,255,0.1);color:var(--accent-cyan)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></div>
-      <h3 data-i18n="ent_feat1_title">Audit Trail &amp; Compliance</h3>
-      <p data-i18n="ent_feat1_desc">Immutable audit logs, GDPR-ready data retention, SOC 2 Type II compliant. Every action tracked and exportable.</p>
+      <h3 data-i18n="ent_feat1_title">Audit Log</h3>
+      <p data-i18n="ent_feat1_desc">Invoice changes are recorded with the user and time.</p>
     </div>
     <div class="enterprise-card animate-in animate-in-delay-1">
       <div class="ent-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
-      <h3 data-i18n="ent_feat2_title">API-First Architecture</h3>
-      <p data-i18n="ent_feat2_desc">RESTful API with key management, customer webhooks, 99.99% uptime SLA. Build custom integrations effortlessly.</p>
+      <h3 data-i18n="ent_feat2_title">API and Webhooks</h3>
+      <p data-i18n="ent_feat2_desc">REST API with key management and customer webhooks for your own integrations.</p>
     </div>
     <div class="enterprise-card animate-in animate-in-delay-2">
       <div class="ent-icon" style="background:rgba(139,92,246,0.1);color:var(--accent-purple)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <h3 data-i18n="ent_feat3_title">Approval Workflows</h3>
-      <p data-i18n="ent_feat3_desc">Configurable approval chains, amount thresholds, role-based routing. Multi-level sign-off for high-value invoices.</p>
+      <h3 data-i18n="ent_feat3_title">Invoice Approval</h3>
+      <p data-i18n="ent_feat3_desc">Approve or reject invoices by hand. Automatic approval rules are in development.</p>
     </div>
     <div class="enterprise-card animate-in animate-in-delay-3">
       <div class="ent-icon" style="background:rgba(16,185,129,0.1);color:var(--accent-green)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-      <h3 data-i18n="ent_feat4_title">ERP Integrations</h3>
-      <p data-i18n="ent_feat4_desc">SAP, Oracle, Xero, QuickBooks connectors. PEPPOL Access Point ready. Seamless two-way data sync.</p>
+      <h3 data-i18n="ent_feat4_title">ERP Integrations (planned)</h3>
+      <p data-i18n="ent_feat4_desc">Ready-made connectors are not available yet. You can connect through the API.</p>
     </div>
     <div class="enterprise-card animate-in animate-in-delay-4">
       <div class="ent-icon" style="background:rgba(245,158,11,0.1);color:var(--accent-orange)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <h3 data-i18n="ent_feat5_title">Multi-Tenant Security</h3>
-      <p data-i18n="ent_feat5_desc">Tenant isolation, AES-256 encryption at rest, SSO/SAML support. Your data never leaves your jurisdiction.</p>
+      <h3 data-i18n="ent_feat5_title">Separate Company Accounts</h3>
+      <p data-i18n="ent_feat5_desc">Each company's invoices and users are kept in their own account.</p>
     </div>
     <div class="enterprise-card animate-in animate-in-delay-5">
       <div class="ent-icon" style="background:rgba(239,68,68,0.1);color:var(--accent-red)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
-      <h3 data-i18n="ent_feat6_title">Advanced Analytics</h3>
-      <p data-i18n="ent_feat6_desc">Custom dashboards, spend forecasting, anomaly detection, exportable reports. Data-driven procurement decisions.</p>
+      <h3 data-i18n="ent_feat6_title">Spend Reports</h3>
+      <p data-i18n="ent_feat6_desc">See spend over time, by vendor and by category.</p>
     </div>
   </div>
 </div>
@@ -772,7 +619,7 @@ tbody tr:last-child td{border-bottom:none}
 <div class="container section-center">
   <div class="section-label" data-i18n="pricing_label">Pricing</div>
   <div class="section-title" data-i18n="pricing_title">Two tracks, one platform</div>
-  <div class="section-subtitle" style="margin:0 auto" data-i18n="pricing_subtitle">Choose your track or combine both for complete coverage. Start free, scale as you grow.</div>
+  <div class="section-subtitle" style="margin:0 auto" data-i18n="pricing_subtitle">Vendor cost tracking is available today. E-invoicing is in development.</div>
   <div class="pricing-toggle-wrap">
     <span class="active-toggle" id="pricing-monthly-label" data-i18n="pricing_monthly">Monthly</span>
     <div class="pricing-toggle-pill" id="pricing-toggle" onclick="togglePricingPeriod()"></div>
@@ -802,7 +649,6 @@ tbody tr:last-child td{border-bottom:none}
           <div class="pricing-enterprise-features">
             <span class="pef" data-i18n="pef_infra">Dedicated infrastructure</span>
             <span class="pef" data-i18n="pef_sla">Custom SLA</span>
-            <span class="pef" data-i18n="pef_sso">SSO/SAML</span>
             <span class="pef" data-i18n="pef_csm">Dedicated CSM</span>
             <span class="pef" data-i18n="pef_onprem">On-premise option</span>
           </div>
@@ -811,20 +657,18 @@ tbody tr:last-child td{border-bottom:none}
       </div>
     </div>
     <div class="pricing-track">
-      <h3><span style="color:var(--accent-green)">&#9679;</span> <span data-i18n="pricing_compliance_track">E-Invoice Compliance Track</span></h3>
-      <div class="track-desc" data-i18n="pricing_compliance_desc">Regulatory Ready &#8212; EN 16931 &amp; PEPPOL</div>
+      <h3><span style="color:var(--accent-green)">&#9679;</span> <span data-i18n="pricing_compliance_track">E-Invoicing Track (in development)</span></h3>
+      <div class="track-desc" data-i18n="pricing_compliance_desc">Not available yet. Prices may change.</div>
       <div class="pricing-cards">
         <div class="pricing-card">
           <div class="pricing-tier" data-i18n="pricing_starter2">Starter</div>
           <div class="pricing-price"><span class="price-amount" data-monthly="100" data-annual="80">&#8364;100</span><span data-i18n="pricing_mo3">/mo</span></div>
-          <div class="pricing-detail" data-i18n="pricing_comp_starter_detail">+ &#8364;0.02 per invoice &middot; Full EN 16931 compliance</div>
-          <button class="btn btn-secondary btn-sm" onclick="showPage('signup')" data-i18n="pricing_start_trial2">Start Free Trial</button>
+          <div class="pricing-detail" data-i18n="pricing_comp_starter_detail">+ €0.02 per invoice</div>
         </div>
         <div class="pricing-card featured">
           <div class="pricing-tier" data-i18n="pricing_growth2">Growth</div>
           <div class="pricing-price"><span class="price-amount" data-monthly="800" data-annual="640">&#8364;800</span><span data-i18n="pricing_mo4">/mo</span></div>
           <div class="pricing-detail" data-i18n="pricing_comp_growth_detail">+ &#8364;0.015 per invoice &middot; &#8364;1,050&#8211;&#8364;1,950/mo</div>
-          <button class="btn btn-primary btn-sm" onclick="showPage('signup')" data-i18n="pricing_start_trial3">Start Free Trial</button>
         </div>
         <div class="pricing-card enterprise-highlight">
           <div class="pricing-tier" style="color:var(--accent-purple)" data-i18n="pricing_enterprise2">Enterprise</div>
@@ -832,7 +676,6 @@ tbody tr:last-child td{border-bottom:none}
           <div class="pricing-enterprise-features">
             <span class="pef" data-i18n="pef_infra">Dedicated infrastructure</span>
             <span class="pef" data-i18n="pef_sla">Custom SLA</span>
-            <span class="pef" data-i18n="pef_sso">SSO/SAML</span>
             <span class="pef" data-i18n="pef_csm">Dedicated CSM</span>
             <span class="pef" data-i18n="pef_onprem">On-premise option</span>
           </div>
@@ -855,8 +698,8 @@ tbody tr:last-child td{border-bottom:none}
         <div class="faq-answer" data-i18n="faq2_a">Yes. Upgrade or downgrade at any time. When you upgrade, the new rate applies immediately with prorated billing. Downgrades take effect at the next billing cycle.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-question"><span data-i18n="faq3_q">Is my data safe?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
-        <div class="faq-answer" data-i18n="faq3_a">Absolutely. We are SOC 2 Type II certified, GDPR compliant, and ISO 27001 certified. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). Data residency options available for EU customers.</div>
+        <div class="faq-question"><span data-i18n="faq3_q">How is my data protected?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+        <div class="faq-answer" data-i18n="faq3_a">Each company's data is kept in a separate account, passwords are stored hashed, and invoice changes are recorded in an audit log. We do not hold SOC 2 or ISO 27001 certification.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
         <div class="faq-question"><span data-i18n="faq4_q">Do you offer on-premise deployment?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
@@ -867,27 +710,13 @@ tbody tr:last-child td{border-bottom:none}
 </div>
 </section>
 
-<!-- TRUST SECTION -->
-<section class="trust-section" id="trust">
-<div class="container">
-  <div class="trust-badges">
-    <div class="trust-badge-item"><div class="trust-badge-icon" style="background:rgba(16,185,129,0.12);color:var(--accent-green)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div> SOC 2 Type II</div>
-    <div class="trust-badge-item"><div class="trust-badge-icon" style="background:rgba(59,130,246,0.12);color:var(--accent-blue)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div> GDPR Compliant</div>
-    <div class="trust-badge-item"><div class="trust-badge-icon" style="background:rgba(139,92,246,0.12);color:var(--accent-purple)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div> ISO 27001</div>
-    <div class="trust-badge-item"><div class="trust-badge-icon" style="background:rgba(0,212,255,0.12);color:var(--accent-cyan)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div> EN 16931 Certified</div>
-    <div class="trust-badge-item"><div class="trust-badge-icon" style="background:rgba(245,158,11,0.12);color:var(--accent-orange)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div> PEPPOL Certified</div>
-  </div>
-  <div class="trust-backed" data-i18n="trust_backed">Backed by <span>Y Combinator &bull; Balderton Capital &bull; Point Nine</span></div>
-</div>
-</section>
-
 <!-- CTA -->
 <section class="cta-section">
 <div class="container">
   <div class="cta-box">
     <div class="section-label" style="text-align:center" data-i18n="cta_label">Get Started</div>
-    <h2 data-i18n="cta_title">Ready to save &euro;140K+ per year?</h2>
-    <p data-i18n="cta_subtitle">Join forward-thinking IT and finance teams who have eliminated invoice blind spots and achieved EU compliance.</p>
+    <h2 data-i18n="cta_title">Ready to see where your IT budget goes?</h2>
+    <p data-i18n="cta_subtitle">Try Invoice Ops free for 14 days. No credit card required.</p>
     <div class="hero-ctas">
       <button class="btn btn-primary" onclick="showPage('signup')" data-i18n="cta_trial">Start Your Free Trial</button>
       <button class="btn btn-secondary" data-i18n="cta_demo">Book a Demo</button>
@@ -906,7 +735,7 @@ tbody tr:last-child td{border-bottom:none}
   <div class="footer-grid">
     <div class="footer-brand">
       <div class="footer-logo"><div class="logo-mark">IO</div> <span>Invoice Ops</span></div>
-      <p data-i18n="footer_desc">The operating system for IT vendor invoices. Close the visibility gap, automate compliance, and save.</p>
+      <p data-i18n="footer_desc">Vendor invoices, duplicate checks and approvals in one place.</p>
     </div>
     <div class="footer-col">
       <h4 data-i18n="footer_product">Product</h4>
@@ -938,7 +767,7 @@ tbody tr:last-child td{border-bottom:none}
       <a href="#" data-i18n="footer_cookies">Cookie Policy</a>
     </div>
   </div>
-  <div class="footer-bottom" data-i18n="footer_text">&copy; 2026 Invoice Ops. All rights reserved. EN 16931 &amp; PEPPOL compliant.</div>
+  <div class="footer-bottom" data-i18n="footer_text">© 2026 Invoice Ops. All rights reserved.</div>
 </div>
 </footer>
 </div>
@@ -1467,71 +1296,52 @@ const T = {
 en: {
   nav_problem:'Problem', nav_solution:'Solution', nav_how:'How It Works', nav_pricing:'Pricing',
   nav_login:'Log in', nav_trial:'Start Free Trial',
-  hero_badge:'Trusted by 120+ FinOps teams across Europe',
   hero_headline:'The Operating System for <em>IT Vendor Invoices</em>',
-  hero_subtitle:'Close the 40% IT spend visibility gap. Automate invoice processing. Stay EU compliant. One platform.',
+  hero_subtitle:'See your IT vendor spend, check for duplicate invoices and track approvals in one place. E-invoicing is in development.',
   hero_cta_trial:'Start 14-Day Free Trial', hero_cta_demo:'Book Enterprise Demo',
-  hero_trust_label:'Trusted by teams at',
-  hero_metric_processed:'Invoices Processed', hero_metric_compliance:'Avg Compliance Score',
-  hero_metric_time:'Avg Processing Time', hero_metric_savings:'Cost Savings',
-  social_label:'What Our Customers Say', social_title:'Trusted by finance leaders across Europe',
-  testimonial1_quote:'"Invoice Ops eliminated 5 hours/week of manual work and caught \u20AC180K in duplicate invoices in our first quarter."',
-  testimonial1_title:'VP Finance, TechScale GmbH',
-  testimonial2_quote:'"We achieved EN 16931 compliance in 2 weeks instead of the 6 months our consultants quoted. Game changer."',
-  testimonial2_title:'CFO, CloudNine SAS',
-  testimonial3_quote:'"The ROI was immediate. We detected rate anomalies that saved us \u20AC340K annually across our vendor portfolio."',
-  testimonial3_title:'Head of IT Procurement, Nordic Digital AS',
-  roi_label:'ROI Calculator', roi_title:'See your potential savings',
-  roi_subtitle:'Adjust the sliders to estimate your annual return on investment with Invoice Ops.',
-  roi_invoices_label:'Monthly invoices', roi_avg_label:'Average invoice value (\u20AC)',
-  roi_hours_label:'Hours/week on invoice processing',
-  roi_time_saved:'Annual Time Saved', roi_anomaly:'Duplicate/Anomaly Detection',
-  roi_compliance_avoid:'Compliance Penalty Avoidance', roi_total_label:'Total Annual ROI',
-  roi_cta:'Get Your Custom ROI Report',
   problem_label:'The Problem', problem_title:'Your IT spend has a blind spot',
   problem_subtitle:'Most companies track cloud costs but lose vendor invoices in email chains and spreadsheets, creating costly gaps.',
-  problem_card1_title:'40% IT Spend Invisible',
-  problem_card1_desc:"Cloud costs tracked, vendor invoices lost in spreadsheets. You're flying blind on nearly half your IT budget.",
-  problem_card2_title:'\u20AC140k\u2013\u20AC430k Annual Value at Risk',
-  problem_card2_desc:'No visibility into duplicate invoices, rate changes, and unused licenses. Money leaks go undetected.',
+  problem_card1_title:'IT spend that is hard to see',
+  problem_card1_desc:'Cloud costs are tracked, but other vendor invoices get lost in emails and spreadsheets.',
+  problem_card2_title:'Mistakes that go unnoticed',
+  problem_card2_desc:'Duplicate invoices and unexpected price changes are easy to miss when nobody sees every bill.',
   problem_card3_title:'Manual Invoice Processing',
-  problem_card3_desc:'5\u201310 hours/week on email/PDF sorting, coding, and VAT compliance. Your team deserves better than data entry.',
-  problem_card4_title:'No Compliance Readiness',
-  problem_card4_desc:'E-invoice mandates (Germany Jan 2025, France Sep 2026) require EN 16931 + PEPPOL. Non-compliance means penalties.',
-  problem_source:'Source: Gartner 2025 FinOps Report',
+  problem_card3_desc:'Sorting emails and PDFs, coding invoices and checking VAT by hand takes time every week.',
+  problem_card4_title:'New e-invoicing rules',
+  problem_card4_desc:'Germany, France and other EU countries are making e-invoices mandatory between businesses, each with its own rules and dates.',
   solution_label:'The Solution',
-  solution_title:'One platform. Full visibility. Total compliance.',
-  solution_subtitle:'Invoice Ops unifies FinOps vendor cost visibility with EN 16931 e-invoice compliance in a single, automated workflow.',
-  solution_flow1:'Invoice Ingestion & OCR Extraction',
+  solution_title:'One place for your vendor invoices',
+  solution_subtitle:'Invoice Ops brings vendor costs, duplicate checks and approvals together. E-invoicing is in development.',
+  solution_flow1:'Invoice Upload',
   solution_flow2:'Classification & Cost Allocation',
-  solution_flow3:'Compliance & PEPPOL Export',
+  solution_flow3:'Checks & Approvals',
   solution_feat1_title:'Unified Vendor Dashboard',
   solution_feat1_desc:'See all IT vendor costs in one view. Cloud, SaaS, hardware, consulting \u2014 every invoice accounted for.',
-  solution_feat2_title:'AI-Powered Extraction',
-  solution_feat2_desc:'90%+ accuracy OCR with confidence scores. No more manual data entry from PDFs and emails.',
+  solution_feat2_title:'Automatic Reading (in development)',
+  solution_feat2_desc:'Reading invoice details from PDFs and images is not available yet.',
   solution_feat3_title:'Auto-Classification',
-  solution_feat3_desc:'Invoices auto-categorized by project, team, environment. Cost drivers mapped instantly.',
-  solution_feat4_title:'Fraud & Anomaly Detection',
-  solution_feat4_desc:'AI detects duplicate invoices, rate anomalies, and suspicious patterns before you pay.',
-  solution_feat5_title:'EU E-Invoice Compliance',
-  solution_feat5_desc:'Generate EN 16931 compliant e-invoices. Sign, route via PEPPOL, archive with WORM compliance.',
-  how_label:'How It Works', how_title:'From email to compliant e-invoice in 5 steps',
-  how_subtitle:'Automated end-to-end invoice lifecycle \u2014 from PDF to PEPPOL delivery.',
-  how_step1_label:'Step 1', how_step1_title:'Ingest', how_step1_desc:'Receive invoices via email, PDF upload, API, or PEPPOL network',
-  how_step2_label:'Step 2', how_step2_title:'Extract', how_step2_desc:'AI/OCR processes documents with 90%+ accuracy and confidence scores',
+  solution_feat3_desc:'Known IT vendors are sorted into categories and cost centers.',
+  solution_feat4_title:'Duplicate & Unusual Amount Checks',
+  solution_feat4_desc:'Flags invoices with the same vendor, amount and similar date, and amounts far above a vendor\'s average.',
+  solution_feat5_title:'E-Invoicing (in development)',
+  solution_feat5_desc:'Creating, sending and receiving e-invoices is planned and not available yet.',
+  how_label:'How It Works', how_title:'From invoice to approval in 5 steps',
+  how_subtitle:'What happens to an invoice in Invoice Ops.',
+  how_step1_label:'Step 1', how_step1_title:'Add', how_step1_desc:'Upload a PDF or image, or add an invoice through the API',
+  how_step2_label:'Step 2', how_step2_title:'Check', how_step2_desc:'Check the vendor, amount and date. Automatic reading is in development',
   how_step3_label:'Step 3', how_step3_title:'Classify', how_step3_desc:'Auto-categorize by cost driver \u2014 project, team, environment, category',
   how_step4_label:'Step 4', how_step4_title:'Allocate', how_step4_desc:'Tag for chargeback, cost center, and business unit attribution',
-  how_step5_label:'Step 5', how_step5_title:'Detect & Comply', how_step5_desc:'AI fraud detection + EN 16931 e-invoices, PEPPOL routing, WORM archive',
-  ent_label:'Enterprise Grade', ent_title:'Built for scale, security, and compliance',
-  ent_subtitle:'Everything enterprise teams need to process invoices at scale with confidence.',
-  ent_feat1_title:'Audit Trail & Compliance', ent_feat1_desc:'Immutable audit logs, GDPR-ready data retention, SOC 2 Type II compliant. Every action tracked and exportable.',
-  ent_feat2_title:'API-First Architecture', ent_feat2_desc:'RESTful API with key management, customer webhooks, 99.99% uptime SLA. Build custom integrations effortlessly.',
-  ent_feat3_title:'Approval Workflows', ent_feat3_desc:'Configurable approval chains, amount thresholds, role-based routing. Multi-level sign-off for high-value invoices.',
-  ent_feat4_title:'ERP Integrations', ent_feat4_desc:'SAP, Oracle, Xero, QuickBooks connectors. PEPPOL Access Point ready. Seamless two-way data sync.',
-  ent_feat5_title:'Multi-Tenant Security', ent_feat5_desc:'Tenant isolation, AES-256 encryption at rest, SSO/SAML support. Your data never leaves your jurisdiction.',
-  ent_feat6_title:'Advanced Analytics', ent_feat6_desc:'Custom dashboards, spend forecasting, anomaly detection, exportable reports. Data-driven procurement decisions.',
+  how_step5_label:'Step 5', how_step5_title:'Review & Approve', how_step5_desc:'Review flagged duplicates, then approve or reject',
+  ent_label:'Features', ent_title:'Built for teams',
+  ent_subtitle:'Tools to control who sees, changes and approves invoices.',
+  ent_feat1_title:'Audit Log', ent_feat1_desc:'Invoice changes are recorded with the user and time.',
+  ent_feat2_title:'API and Webhooks', ent_feat2_desc:'REST API with key management and customer webhooks for your own integrations.',
+  ent_feat3_title:'Invoice Approval', ent_feat3_desc:'Approve or reject invoices by hand. Automatic approval rules are in development.',
+  ent_feat4_title:'ERP Integrations (planned)', ent_feat4_desc:'Ready-made connectors are not available yet. You can connect through the API.',
+  ent_feat5_title:'Separate Company Accounts', ent_feat5_desc:'Each company\'s invoices and users are kept in their own account.',
+  ent_feat6_title:'Spend Reports', ent_feat6_desc:'See spend over time, by vendor and by category.',
   pricing_label:'Pricing', pricing_title:'Two tracks, one platform',
-  pricing_subtitle:'Choose your track or combine both for complete coverage. Start free, scale as you grow.',
+  pricing_subtitle:'Vendor cost tracking is available today. E-invoicing is in development.',
   pricing_monthly:'Monthly', pricing_annual:'Annual', pricing_save:'Save 20%',
   pricing_finops_track:'FinOps Track', pricing_finops_desc:'Vendor Cost Visibility',
   pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
@@ -1540,32 +1350,30 @@ en: {
   pricing_finops_starter_detail:'+ \u20AC0.05 per invoice \u00B7 Up to 5,000 invoices/mo \u00B7 \u20AC250/mo usage',
   pricing_finops_growth_detail:'+ \u20AC0.03 per invoice \u00B7 10k\u201320k invoices/mo \u00B7 \u20AC800\u2013\u20AC1,100/mo',
   pricing_get_started:'Get Started Free', pricing_start_trial:'Start Free Trial', pricing_contact:'Contact Sales',
-  pricing_compliance_track:'E-Invoice Compliance Track', pricing_compliance_desc:'Regulatory Ready \u2014 EN 16931 & PEPPOL',
+  pricing_compliance_track:'E-Invoicing Track (in development)', pricing_compliance_desc:'Not available yet. Prices may change.',
   pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ \u20AC0.02 per invoice \u00B7 Full EN 16931 compliance',
-  pricing_comp_growth_detail:'+ \u20AC0.015 per invoice \u00B7 \u20AC1,050\u2013\u20AC1,950/mo',
-  pricing_start_trial2:'Start Free Trial', pricing_start_trial3:'Start Free Trial', pricing_contact2:'Contact Sales',
-  pef_infra:'Dedicated infrastructure', pef_sla:'Custom SLA', pef_sso:'SSO/SAML', pef_csm:'Dedicated CSM', pef_onprem:'On-premise option',
+  pricing_comp_starter_detail:'+ €0.02 per invoice',
+  pricing_comp_growth_detail:'+ \u20AC0.015 per invoice \u00B7 \u20AC1,050\u2013\u20AC1,950/mo', pricing_contact2:'Contact Sales',
+  pef_infra:'Dedicated infrastructure', pef_sla:'Custom SLA', pef_csm:'Dedicated CSM', pef_onprem:'On-premise option',
   faq_title:'Frequently Asked Questions',
   faq1_q:'How does the 14-day trial work?',
   faq1_a:'You get full access to all features for 14 days with no credit card required. At the end of the trial, choose a plan that fits your needs or your account will be paused -- no charges, no data loss.',
   faq2_q:'Can I switch plans anytime?',
   faq2_a:'Yes. Upgrade or downgrade at any time. When you upgrade, the new rate applies immediately with prorated billing. Downgrades take effect at the next billing cycle.',
-  faq3_q:'Is my data safe?',
-  faq3_a:'Absolutely. We are SOC 2 Type II certified, GDPR compliant, and ISO 27001 certified. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). Data residency options available for EU customers.',
+  faq3_q:'How is my data protected?',
+  faq3_a:'Each company\'s data is kept in a separate account, passwords are stored hashed, and invoice changes are recorded in an audit log. We do not hold SOC 2 or ISO 27001 certification.',
   faq4_q:'Do you offer on-premise deployment?',
   faq4_a:'Yes. Our Enterprise plan includes the option for on-premise or private cloud deployment. Contact our sales team for architecture details and pricing tailored to your infrastructure requirements.',
-  trust_backed:'Backed by <span>Y Combinator \u2022 Balderton Capital \u2022 Point Nine</span>',
-  cta_label:'Get Started', cta_title:'Ready to save \u20AC140K+ per year?',
-  cta_subtitle:'Join forward-thinking IT and finance teams who have eliminated invoice blind spots and achieved EU compliance.',
+  cta_label:'Get Started', cta_title:'Ready to see where your IT budget goes?',
+  cta_subtitle:'Try Invoice Ops free for 14 days. No credit card required.',
   cta_trial:'Start Your Free Trial', cta_demo:'Book a Demo',
-  footer_desc:'The operating system for IT vendor invoices. Close the visibility gap, automate compliance, and save.',
+  footer_desc:'Vendor invoices, duplicate checks and approvals in one place.',
   footer_product:'Product', footer_features:'Features', footer_pricing:'Pricing', footer_integrations:'Integrations',
   footer_api_docs:'API Docs', footer_changelog:'Changelog',
   footer_company:'Company', footer_about:'About', footer_careers:'Careers', footer_blog:'Blog', footer_press:'Press',
   footer_resources:'Resources', footer_documentation:'Documentation', footer_help:'Help Center', footer_status:'Status', footer_community:'Community',
   footer_legal:'Legal', footer_privacy:'Privacy Policy', footer_terms:'Terms of Service', footer_dpa:'DPA', footer_cookies:'Cookie Policy',
-  footer_text:'\u00A9 2026 Invoice Ops. All rights reserved. EN 16931 & PEPPOL compliant.',
+  footer_text:'© 2026 Invoice Ops. All rights reserved.',
   login_title:'Welcome back', login_subtitle:'Log in to your account',
   login_email_label:'Email', login_email_placeholder:'you@company.com',
   login_password_label:'Password', login_password_placeholder:'Enter your password',
@@ -1657,71 +1465,52 @@ en: {
 fr: {
   nav_problem:'Probleme', nav_solution:'Solution', nav_how:'Comment ca marche', nav_pricing:'Tarifs',
   nav_login:'Connexion', nav_trial:'Essai gratuit',
-  hero_badge:'Approuve par 120+ equipes FinOps en Europe',
   hero_headline:'Le systeme d\'exploitation pour les <em>factures fournisseurs IT</em>',
-  hero_subtitle:'Comblez le deficit de visibilite de 40% des depenses IT. Automatisez le traitement des factures. Restez conforme UE. Une seule plateforme.',
+  hero_subtitle:'Suivez vos dépenses fournisseurs IT, repérez les factures en double et gérez les validations au même endroit. La facturation électronique est en cours de développement.',
   hero_cta_trial:'Essai gratuit 14 jours', hero_cta_demo:'Reserver une demo Enterprise',
-  hero_trust_label:'Utilise par les equipes de',
-  hero_metric_processed:'Factures traitees', hero_metric_compliance:'Score de conformite moy.',
-  hero_metric_time:'Temps de traitement moy.', hero_metric_savings:'Economies realisees',
-  social_label:'Ce que disent nos clients', social_title:'La confiance des leaders financiers europeens',
-  testimonial1_quote:'"Invoice Ops a elimine 5h/semaine de travail manuel et detecte 180K\u20AC de doublons au premier trimestre."',
-  testimonial1_title:'VP Finance, TechScale GmbH',
-  testimonial2_quote:'"Nous avons atteint la conformite EN 16931 en 2 semaines au lieu des 6 mois prevus par nos consultants."',
-  testimonial2_title:'CFO, CloudNine SAS',
-  testimonial3_quote:'"Le ROI a ete immediat. Nous avons detecte des anomalies tarifaires qui nous ont fait economiser 340K\u20AC par an."',
-  testimonial3_title:'Dir. achats IT, Nordic Digital AS',
-  roi_label:'Calculateur ROI', roi_title:'Estimez vos economies potentielles',
-  roi_subtitle:'Ajustez les curseurs pour estimer votre retour sur investissement annuel avec Invoice Ops.',
-  roi_invoices_label:'Factures mensuelles', roi_avg_label:'Valeur moyenne facture (\u20AC)',
-  roi_hours_label:'Heures/semaine traitement factures',
-  roi_time_saved:'Temps annuel economise', roi_anomaly:'Detection doublons/anomalies',
-  roi_compliance_avoid:'Penalites conformite evitees', roi_total_label:'ROI annuel total',
-  roi_cta:'Obtenez votre rapport ROI personnalise',
   problem_label:'Le Probleme', problem_title:'Vos depenses IT ont un angle mort',
   problem_subtitle:'La plupart des entreprises suivent les couts cloud mais perdent les factures fournisseurs dans les emails et tableurs.',
-  problem_card1_title:'40% des depenses IT invisibles',
-  problem_card1_desc:'Les couts cloud sont suivis, les factures fournisseurs perdues dans les tableurs.',
-  problem_card2_title:'\u20AC140k\u2013\u20AC430k de valeur annuelle a risque',
-  problem_card2_desc:'Aucune visibilite sur les doublons, changements de tarifs et licences inutilisees.',
+  problem_card1_title:'Des dépenses IT difficiles à suivre',
+  problem_card1_desc:'Les coûts cloud sont suivis, mais les autres factures se perdent dans les e-mails et les tableurs.',
+  problem_card2_title:'Des erreurs qui passent inaperçues',
+  problem_card2_desc:'Les doublons et les hausses de prix imprévues sont faciles à manquer quand personne ne voit toutes les factures.',
   problem_card3_title:'Traitement manuel des factures',
-  problem_card3_desc:'5 a 10h/semaine pour trier emails/PDF, coder et assurer la conformite TVA.',
-  problem_card4_title:'Aucune preparation a la conformite',
-  problem_card4_desc:'Les mandats e-facture exigent EN 16931 + PEPPOL. La non-conformite entraine des penalites.',
-  problem_source:'Source: Rapport Gartner FinOps 2025',
+  problem_card3_desc:'Trier les e-mails et les PDF, coder les factures et vérifier la TVA à la main prend du temps chaque semaine.',
+  problem_card4_title:'De nouvelles règles de facturation électronique',
+  problem_card4_desc:'L\'Allemagne, la France et d\'autres pays de l\'UE rendent la facture électronique obligatoire entre entreprises, chacun avec ses règles et ses dates.',
   solution_label:'La Solution',
-  solution_title:'Une plateforme. Visibilite totale. Conformite complete.',
-  solution_subtitle:'Invoice Ops unifie la visibilite des couts fournisseurs avec la conformite e-facture EN 16931.',
-  solution_flow1:'Ingestion de factures et extraction OCR',
+  solution_title:'Un seul endroit pour vos factures fournisseurs',
+  solution_subtitle:'Invoice Ops réunit coûts fournisseurs, contrôle des doublons et validations. La facturation électronique est en cours de développement.',
+  solution_flow1:'Import des factures',
   solution_flow2:'Classification et allocation des couts',
-  solution_flow3:'Conformite et export PEPPOL',
+  solution_flow3:'Contrôles et validations',
   solution_feat1_title:'Tableau de bord fournisseurs unifie',
   solution_feat1_desc:'Visualisez tous les couts fournisseurs IT en un coup d\'oeil.',
-  solution_feat2_title:'Extraction par IA',
-  solution_feat2_desc:'OCR avec 90%+ de precision et scores de confiance.',
+  solution_feat2_title:'Lecture automatique (en développement)',
+  solution_feat2_desc:'La lecture des données à partir de PDF et d\'images n\'est pas encore disponible.',
   solution_feat3_title:'Classification automatique',
-  solution_feat3_desc:'Factures auto-classees par projet, equipe, environnement.',
-  solution_feat4_title:'Detection de fraude et anomalies',
-  solution_feat4_desc:'L\'IA detecte les doublons, anomalies tarifaires et patterns suspects.',
-  solution_feat5_title:'Conformite e-facture UE',
-  solution_feat5_desc:'Generez des e-factures conformes EN 16931. Signez, routez via PEPPOL.',
-  how_label:'Comment ca marche', how_title:'De l\'email a la e-facture conforme en 5 etapes',
-  how_subtitle:'Cycle de vie automatise de bout en bout.',
-  how_step1_label:'Etape 1', how_step1_title:'Ingestion', how_step1_desc:'Recevez les factures par email, PDF, API ou PEPPOL',
-  how_step2_label:'Etape 2', how_step2_title:'Extraction', how_step2_desc:'L\'IA/OCR traite avec 90%+ de precision',
+  solution_feat3_desc:'Les fournisseurs IT connus sont classés par catégorie et centre de coûts.',
+  solution_feat4_title:'Contrôle des doublons et des montants inhabituels',
+  solution_feat4_desc:'Signale les factures de même fournisseur, même montant et date proche, et les montants très au-dessus de la moyenne.',
+  solution_feat5_title:'Facturation électronique (en développement)',
+  solution_feat5_desc:'La création, l\'envoi et la réception de factures électroniques sont prévus, mais pas encore disponibles.',
+  how_label:'Comment ca marche', how_title:'De la facture à la validation en 5 étapes',
+  how_subtitle:'Le parcours d\'une facture dans Invoice Ops.',
+  how_step1_label:'Etape 1', how_step1_title:'Ajouter', how_step1_desc:'Importez un PDF ou une image, ou ajoutez une facture par l\'API',
+  how_step2_label:'Etape 2', how_step2_title:'Vérifier', how_step2_desc:'Vérifiez le fournisseur, le montant et la date. La lecture automatique est en développement',
   how_step3_label:'Etape 3', how_step3_title:'Classification', how_step3_desc:'Classification auto par inducteur de cout',
   how_step4_label:'Etape 4', how_step4_title:'Allocation', how_step4_desc:'Etiquetage pour refacturation et centre de couts',
-  how_step5_label:'Etape 5', how_step5_title:'Detection et conformite', how_step5_desc:'Detection de fraude IA + e-factures EN 16931',
-  ent_label:'Qualite Enterprise', ent_title:'Concu pour l\'echelle, la securite et la conformite',
-  ent_subtitle:'Tout ce dont les equipes enterprise ont besoin.',
-  ent_feat1_title:'Piste d\'audit et conformite', ent_feat1_desc:'Journaux d\'audit immuables, retention RGPD, SOC 2 Type II.',
-  ent_feat2_title:'Architecture API-First', ent_feat2_desc:'API RESTful avec gestion de cles, webhooks, SLA 99.99%.',
-  ent_feat3_title:'Flux d\'approbation', ent_feat3_desc:'Chaines d\'approbation configurables, seuils de montant, routage par role.',
-  ent_feat4_title:'Integrations ERP', ent_feat4_desc:'Connecteurs SAP, Oracle, Xero, QuickBooks. PEPPOL ready.',
-  ent_feat5_title:'Securite multi-tenant', ent_feat5_desc:'Isolation tenant, chiffrement AES-256, SSO/SAML.',
-  ent_feat6_title:'Analytique avancee', ent_feat6_desc:'Tableaux de bord personnalises, previsions, detection d\'anomalies.',
+  how_step5_label:'Etape 5', how_step5_title:'Contrôler et valider', how_step5_desc:'Examinez les doublons signalés, puis validez ou refusez',
+  ent_label:'Fonctionnalités', ent_title:'Conçu pour les équipes',
+  ent_subtitle:'Des outils pour contrôler qui consulte, modifie et valide les factures.',
+  ent_feat1_title:'Journal d\'audit', ent_feat1_desc:'Les modifications de factures sont enregistrées avec l\'utilisateur et l\'heure.',
+  ent_feat2_title:'API et webhooks', ent_feat2_desc:'API REST avec gestion des clés et webhooks pour vos propres intégrations.',
+  ent_feat3_title:'Validation des factures', ent_feat3_desc:'Validez ou refusez les factures à la main. Les règles de validation automatiques sont en développement.',
+  ent_feat4_title:'Intégrations ERP (prévues)', ent_feat4_desc:'Les connecteurs prêts à l\'emploi ne sont pas encore disponibles. Vous pouvez utiliser l\'API.',
+  ent_feat5_title:'Comptes d\'entreprise séparés', ent_feat5_desc:'Les factures et les utilisateurs de chaque entreprise restent dans son propre compte.',
+  ent_feat6_title:'Rapports de dépenses', ent_feat6_desc:'Consultez les dépenses dans le temps, par fournisseur et par catégorie.',
   pricing_label:'Tarifs', pricing_title:'Deux pistes, une plateforme',
-  pricing_subtitle:'Choisissez votre piste ou combinez les deux.',
+  pricing_subtitle:'Le suivi des coûts fournisseurs est disponible. La facturation électronique est en développement.',
   pricing_monthly:'Mensuel', pricing_annual:'Annuel', pricing_save:'Economisez 20%',
   pricing_finops_track:'Piste FinOps', pricing_finops_desc:'Visibilite des couts fournisseurs',
   pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
@@ -1730,32 +1519,30 @@ fr: {
   pricing_finops_starter_detail:'+ \u20AC0,05 par facture \u00B7 Jusqu\'a 5 000 factures/mois',
   pricing_finops_growth_detail:'+ \u20AC0,03 par facture \u00B7 10k\u201320k factures/mois',
   pricing_get_started:'Commencer gratuitement', pricing_start_trial:'Essai gratuit', pricing_contact:'Contacter les ventes',
-  pricing_compliance_track:'Piste conformite e-facture', pricing_compliance_desc:'Pret pour la reglementation',
+  pricing_compliance_track:'Offre facturation électronique (en développement)', pricing_compliance_desc:'Pas encore disponible. Les prix peuvent changer.',
   pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ \u20AC0,02 par facture \u00B7 Conformite EN 16931 complete',
-  pricing_comp_growth_detail:'+ \u20AC0,015 par facture',
-  pricing_start_trial2:'Essai gratuit', pricing_start_trial3:'Essai gratuit', pricing_contact2:'Contacter les ventes',
-  pef_infra:'Infrastructure dediee', pef_sla:'SLA personnalise', pef_sso:'SSO/SAML', pef_csm:'CSM dedie', pef_onprem:'Option on-premise',
+  pricing_comp_starter_detail:'+ 0,02 € par facture',
+  pricing_comp_growth_detail:'+ \u20AC0,015 par facture', pricing_contact2:'Contacter les ventes',
+  pef_infra:'Infrastructure dediee', pef_sla:'SLA personnalise', pef_csm:'CSM dedie', pef_onprem:'Option on-premise',
   faq_title:'Questions frequentes',
   faq1_q:'Comment fonctionne l\'essai de 14 jours ?',
   faq1_a:'Acces complet a toutes les fonctionnalites pendant 14 jours sans carte de credit.',
   faq2_q:'Puis-je changer de plan a tout moment ?',
   faq2_a:'Oui. Mettez a niveau ou retrogradez a tout moment.',
-  faq3_q:'Mes donnees sont-elles en securite ?',
-  faq3_a:'Absolument. Certifie SOC 2 Type II, conforme RGPD et ISO 27001.',
+  faq3_q:'Comment mes données sont-elles protégées ?',
+  faq3_a:'Les données de chaque entreprise sont conservées dans un compte séparé, les mots de passe sont hachés et les modifications de factures sont enregistrées dans un journal d\'audit. Nous n\'avons pas de certification SOC 2 ou ISO 27001.',
   faq4_q:'Proposez-vous un deploiement on-premise ?',
   faq4_a:'Oui. Notre plan Enterprise inclut l\'option de deploiement on-premise.',
-  trust_backed:'Soutenu par <span>Y Combinator \u2022 Balderton Capital \u2022 Point Nine</span>',
-  cta_label:'Commencer', cta_title:'Pret a economiser 140K\u20AC+ par an ?',
-  cta_subtitle:'Rejoignez les equipes visionnaires qui ont elimine les angles morts.',
+  cta_label:'Commencer', cta_title:'Prêt à voir où va votre budget IT ?',
+  cta_subtitle:'Essayez Invoice Ops gratuitement pendant 14 jours. Sans carte bancaire.',
   cta_trial:'Commencer votre essai gratuit', cta_demo:'Reserver une demo',
-  footer_desc:'Le systeme d\'exploitation pour les factures fournisseurs IT.',
+  footer_desc:'Factures fournisseurs, contrôle des doublons et validations au même endroit.',
   footer_product:'Produit', footer_features:'Fonctionnalites', footer_pricing:'Tarifs', footer_integrations:'Integrations',
   footer_api_docs:'Docs API', footer_changelog:'Changelog',
   footer_company:'Entreprise', footer_about:'A propos', footer_careers:'Carrieres', footer_blog:'Blog', footer_press:'Presse',
   footer_resources:'Ressources', footer_documentation:'Documentation', footer_help:'Centre d\'aide', footer_status:'Statut', footer_community:'Communaute',
   footer_legal:'Legal', footer_privacy:'Politique de confidentialite', footer_terms:'CGV', footer_dpa:'DPA', footer_cookies:'Cookies',
-  footer_text:'\u00A9 2026 Invoice Ops. Tous droits reserves. Conforme EN 16931 et PEPPOL.',
+  footer_text:'© 2026 Invoice Ops. Tous droits réservés.',
   login_title:'Bon retour', login_subtitle:'Connectez-vous a votre compte',
   login_email_label:'Email', login_email_placeholder:'vous@entreprise.com',
   login_password_label:'Mot de passe', login_password_placeholder:'Entrez votre mot de passe',
@@ -1847,71 +1634,52 @@ fr: {
 es: {
   nav_problem:'Problema', nav_solution:'Solucion', nav_how:'Como funciona', nav_pricing:'Precios',
   nav_login:'Iniciar sesion', nav_trial:'Prueba gratuita',
-  hero_badge:'Confianza de 120+ equipos FinOps en Europa',
   hero_headline:'El sistema operativo para <em>facturas de proveedores TI</em>',
-  hero_subtitle:'Cierre la brecha del 40% en visibilidad de gastos TI. Automatice facturas. Cumpla con la UE. Una plataforma.',
+  hero_subtitle:'Vea su gasto en proveedores TI, detecte facturas duplicadas y gestione aprobaciones en un solo lugar. La factura electrónica está en desarrollo.',
   hero_cta_trial:'Prueba gratuita 14 dias', hero_cta_demo:'Reservar demo Enterprise',
-  hero_trust_label:'Usado por equipos en',
-  hero_metric_processed:'Facturas procesadas', hero_metric_compliance:'Puntuacion cumplimiento prom.',
-  hero_metric_time:'Tiempo procesamiento prom.', hero_metric_savings:'Ahorro en costos',
-  social_label:'Lo que dicen nuestros clientes', social_title:'La confianza de lideres financieros europeos',
-  testimonial1_quote:'"Invoice Ops elimino 5h/semana de trabajo manual y detecto 180K\u20AC en facturas duplicadas en nuestro primer trimestre."',
-  testimonial1_title:'VP Finanzas, TechScale GmbH',
-  testimonial2_quote:'"Logramos cumplimiento EN 16931 en 2 semanas en vez de los 6 meses que nuestros consultores cotizaron."',
-  testimonial2_title:'CFO, CloudNine SAS',
-  testimonial3_quote:'"El ROI fue inmediato. Detectamos anomalias de tarifas que nos ahorraron 340K\u20AC anuales."',
-  testimonial3_title:'Dir. Compras TI, Nordic Digital AS',
-  roi_label:'Calculadora ROI', roi_title:'Vea sus ahorros potenciales',
-  roi_subtitle:'Ajuste los controles para estimar su retorno de inversion anual con Invoice Ops.',
-  roi_invoices_label:'Facturas mensuales', roi_avg_label:'Valor promedio factura (\u20AC)',
-  roi_hours_label:'Horas/semana procesando facturas',
-  roi_time_saved:'Tiempo anual ahorrado', roi_anomaly:'Deteccion duplicados/anomalias',
-  roi_compliance_avoid:'Penalidades cumplimiento evitadas', roi_total_label:'ROI anual total',
-  roi_cta:'Obtenga su reporte ROI personalizado',
   problem_label:'El Problema', problem_title:'Su gasto en TI tiene un punto ciego',
   problem_subtitle:'La mayoria de las empresas rastrean costos en la nube pero pierden facturas de proveedores.',
-  problem_card1_title:'40% del gasto TI invisible',
-  problem_card1_desc:'Costos cloud rastreados, facturas perdidas en hojas de calculo.',
-  problem_card2_title:'\u20AC140k\u2013\u20AC430k de valor anual en riesgo',
-  problem_card2_desc:'Sin visibilidad en duplicados, cambios de tarifas y licencias sin usar.',
+  problem_card1_title:'Gasto TI difícil de ver',
+  problem_card1_desc:'Los costos cloud se controlan, pero otras facturas se pierden en correos y hojas de cálculo.',
+  problem_card2_title:'Errores que pasan desapercibidos',
+  problem_card2_desc:'Los duplicados y los cambios de precio inesperados son fáciles de pasar por alto si nadie ve todas las facturas.',
   problem_card3_title:'Procesamiento manual de facturas',
-  problem_card3_desc:'5\u201310h/semana en clasificacion, codificacion y cumplimiento IVA.',
-  problem_card4_title:'Sin preparacion para cumplimiento',
-  problem_card4_desc:'Los mandatos e-factura requieren EN 16931 + PEPPOL. Incumplimiento = sanciones.',
-  problem_source:'Fuente: Informe Gartner FinOps 2025',
+  problem_card3_desc:'Clasificar correos y PDF, codificar facturas y revisar el IVA a mano lleva tiempo cada semana.',
+  problem_card4_title:'Nuevas reglas de factura electrónica',
+  problem_card4_desc:'Alemania, Francia y otros países de la UE están haciendo obligatoria la factura electrónica entre empresas, cada uno con sus reglas y fechas.',
   solution_label:'La Solucion',
-  solution_title:'Una plataforma. Visibilidad total. Cumplimiento completo.',
-  solution_subtitle:'Invoice Ops unifica visibilidad de costos con cumplimiento e-factura EN 16931.',
-  solution_flow1:'Ingesta de facturas y extraccion OCR',
+  solution_title:'Un solo lugar para sus facturas de proveedores',
+  solution_subtitle:'Invoice Ops reúne costos de proveedores, control de duplicados y aprobaciones. La factura electrónica está en desarrollo.',
+  solution_flow1:'Carga de facturas',
   solution_flow2:'Clasificacion y asignacion de costos',
-  solution_flow3:'Cumplimiento y exportacion PEPPOL',
+  solution_flow3:'Controles y aprobaciones',
   solution_feat1_title:'Panel de proveedores unificado',
   solution_feat1_desc:'Vea todos los costos de proveedores TI en una vista.',
-  solution_feat2_title:'Extraccion impulsada por IA',
-  solution_feat2_desc:'OCR con 90%+ de precision y puntuaciones de confianza.',
+  solution_feat2_title:'Lectura automática (en desarrollo)',
+  solution_feat2_desc:'La lectura de datos desde PDF e imágenes aún no está disponible.',
   solution_feat3_title:'Clasificacion automatica',
-  solution_feat3_desc:'Facturas auto-categorizadas por proyecto, equipo, entorno.',
-  solution_feat4_title:'Deteccion de fraude y anomalias',
-  solution_feat4_desc:'La IA detecta duplicados, anomalias de tarifas y patrones sospechosos.',
-  solution_feat5_title:'Cumplimiento e-factura UE',
-  solution_feat5_desc:'Genere e-facturas conformes EN 16931. Firme, enrute via PEPPOL.',
-  how_label:'Como funciona', how_title:'Del correo a la e-factura conforme en 5 pasos',
-  how_subtitle:'Ciclo de vida automatizado de extremo a extremo.',
-  how_step1_label:'Paso 1', how_step1_title:'Ingerir', how_step1_desc:'Reciba facturas por correo, PDF, API o PEPPOL',
-  how_step2_label:'Paso 2', how_step2_title:'Extraer', how_step2_desc:'IA/OCR procesa con 90%+ de precision',
+  solution_feat3_desc:'Los proveedores TI conocidos se clasifican por categoría y centro de costos.',
+  solution_feat4_title:'Control de duplicados e importes inusuales',
+  solution_feat4_desc:'Señala facturas del mismo proveedor, importe y fecha similar, e importes muy superiores a la media.',
+  solution_feat5_title:'Factura electrónica (en desarrollo)',
+  solution_feat5_desc:'La creación, el envío y la recepción de facturas electrónicas están previstos, pero aún no disponibles.',
+  how_label:'Como funciona', how_title:'De la factura a la aprobación en 5 pasos',
+  how_subtitle:'El recorrido de una factura en Invoice Ops.',
+  how_step1_label:'Paso 1', how_step1_title:'Añadir', how_step1_desc:'Suba un PDF o una imagen, o añada una factura por la API',
+  how_step2_label:'Paso 2', how_step2_title:'Revisar', how_step2_desc:'Revise el proveedor, el importe y la fecha. La lectura automática está en desarrollo',
   how_step3_label:'Paso 3', how_step3_title:'Clasificar', how_step3_desc:'Categorizacion auto por inductor de costo',
   how_step4_label:'Paso 4', how_step4_title:'Asignar', how_step4_desc:'Etiquetado para cargo interno y centro de costos',
-  how_step5_label:'Paso 5', how_step5_title:'Detectar y cumplir', how_step5_desc:'Deteccion de fraude IA + e-facturas EN 16931',
-  ent_label:'Calidad Enterprise', ent_title:'Construido para escala, seguridad y cumplimiento',
-  ent_subtitle:'Todo lo que los equipos enterprise necesitan.',
-  ent_feat1_title:'Pista de auditoria y cumplimiento', ent_feat1_desc:'Registros de auditoria inmutables, retencion GDPR, SOC 2 Type II.',
-  ent_feat2_title:'Arquitectura API-First', ent_feat2_desc:'API RESTful con gestion de claves, webhooks, SLA 99.99%.',
-  ent_feat3_title:'Flujos de aprobacion', ent_feat3_desc:'Cadenas de aprobacion configurables, umbrales de monto, enrutamiento por rol.',
-  ent_feat4_title:'Integraciones ERP', ent_feat4_desc:'Conectores SAP, Oracle, Xero, QuickBooks. PEPPOL ready.',
-  ent_feat5_title:'Seguridad multi-tenant', ent_feat5_desc:'Aislamiento de tenants, cifrado AES-256, soporte SSO/SAML.',
-  ent_feat6_title:'Analitica avanzada', ent_feat6_desc:'Dashboards personalizados, predicciones, deteccion de anomalias.',
+  how_step5_label:'Paso 5', how_step5_title:'Revisar y aprobar', how_step5_desc:'Revise los duplicados señalados y apruebe o rechace',
+  ent_label:'Funciones', ent_title:'Creado para equipos',
+  ent_subtitle:'Herramientas para controlar quién ve, modifica y aprueba facturas.',
+  ent_feat1_title:'Registro de auditoría', ent_feat1_desc:'Los cambios en las facturas se registran con el usuario y la hora.',
+  ent_feat2_title:'API y webhooks', ent_feat2_desc:'API REST con gestión de claves y webhooks para sus propias integraciones.',
+  ent_feat3_title:'Aprobación de facturas', ent_feat3_desc:'Apruebe o rechace facturas manualmente. Las reglas de aprobación automáticas están en desarrollo.',
+  ent_feat4_title:'Integraciones ERP (previstas)', ent_feat4_desc:'Los conectores listos para usar aún no están disponibles. Puede conectarse por la API.',
+  ent_feat5_title:'Cuentas de empresa separadas', ent_feat5_desc:'Las facturas y los usuarios de cada empresa se mantienen en su propia cuenta.',
+  ent_feat6_title:'Informes de gasto', ent_feat6_desc:'Vea el gasto a lo largo del tiempo, por proveedor y por categoría.',
   pricing_label:'Precios', pricing_title:'Dos pistas, una plataforma',
-  pricing_subtitle:'Elija su pista o combine ambas para cobertura completa.',
+  pricing_subtitle:'El control de costos de proveedores está disponible. La factura electrónica está en desarrollo.',
   pricing_monthly:'Mensual', pricing_annual:'Anual', pricing_save:'Ahorre 20%',
   pricing_finops_track:'Pista FinOps', pricing_finops_desc:'Visibilidad de costos de proveedores',
   pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
@@ -1920,32 +1688,30 @@ es: {
   pricing_finops_starter_detail:'+ \u20AC0,05 por factura \u00B7 Hasta 5.000 facturas/mes',
   pricing_finops_growth_detail:'+ \u20AC0,03 por factura \u00B7 10k\u201320k facturas/mes',
   pricing_get_started:'Comenzar gratis', pricing_start_trial:'Prueba gratuita', pricing_contact:'Contactar ventas',
-  pricing_compliance_track:'Pista cumplimiento e-factura', pricing_compliance_desc:'Listo para regulacion',
+  pricing_compliance_track:'Plan de factura electrónica (en desarrollo)', pricing_compliance_desc:'Aún no disponible. Los precios pueden cambiar.',
   pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ \u20AC0,02 por factura \u00B7 Cumplimiento EN 16931 completo',
-  pricing_comp_growth_detail:'+ \u20AC0,015 por factura',
-  pricing_start_trial2:'Prueba gratuita', pricing_start_trial3:'Prueba gratuita', pricing_contact2:'Contactar ventas',
-  pef_infra:'Infraestructura dedicada', pef_sla:'SLA personalizado', pef_sso:'SSO/SAML', pef_csm:'CSM dedicado', pef_onprem:'Opcion on-premise',
+  pricing_comp_starter_detail:'+ 0,02 € por factura',
+  pricing_comp_growth_detail:'+ \u20AC0,015 por factura', pricing_contact2:'Contactar ventas',
+  pef_infra:'Infraestructura dedicada', pef_sla:'SLA personalizado', pef_csm:'CSM dedicado', pef_onprem:'Opcion on-premise',
   faq_title:'Preguntas frecuentes',
   faq1_q:'Como funciona la prueba de 14 dias?',
   faq1_a:'Acceso completo a todas las funciones durante 14 dias sin tarjeta de credito.',
   faq2_q:'Puedo cambiar de plan en cualquier momento?',
   faq2_a:'Si. Actualice o degrade en cualquier momento.',
-  faq3_q:'Mis datos estan seguros?',
-  faq3_a:'Absolutamente. Certificados SOC 2 Type II, GDPR e ISO 27001.',
+  faq3_q:'¿Cómo se protegen mis datos?',
+  faq3_a:'Los datos de cada empresa se guardan en una cuenta separada, las contraseñas se almacenan con hash y los cambios en las facturas se registran. No tenemos certificación SOC 2 ni ISO 27001.',
   faq4_q:'Ofrecen despliegue on-premise?',
   faq4_a:'Si. Nuestro plan Enterprise incluye la opcion de despliegue on-premise.',
-  trust_backed:'Respaldado por <span>Y Combinator \u2022 Balderton Capital \u2022 Point Nine</span>',
-  cta_label:'Comenzar', cta_title:'Listo para ahorrar 140K\u20AC+ por ano?',
-  cta_subtitle:'Unase a los equipos visionarios que eliminaron puntos ciegos en facturas.',
+  cta_label:'Comenzar', cta_title:'¿Listo para ver a dónde va su presupuesto TI?',
+  cta_subtitle:'Pruebe Invoice Ops gratis durante 14 días. Sin tarjeta de crédito.',
   cta_trial:'Inicie su prueba gratuita', cta_demo:'Reservar una demo',
-  footer_desc:'El sistema operativo para facturas de proveedores TI.',
+  footer_desc:'Facturas de proveedores, control de duplicados y aprobaciones en un solo lugar.',
   footer_product:'Producto', footer_features:'Funciones', footer_pricing:'Precios', footer_integrations:'Integraciones',
   footer_api_docs:'Docs API', footer_changelog:'Changelog',
   footer_company:'Empresa', footer_about:'Acerca de', footer_careers:'Carreras', footer_blog:'Blog', footer_press:'Prensa',
   footer_resources:'Recursos', footer_documentation:'Documentacion', footer_help:'Centro de ayuda', footer_status:'Estado', footer_community:'Comunidad',
   footer_legal:'Legal', footer_privacy:'Privacidad', footer_terms:'Terminos', footer_dpa:'DPA', footer_cookies:'Cookies',
-  footer_text:'\u00A9 2026 Invoice Ops. Todos los derechos reservados. Conforme EN 16931 y PEPPOL.',
+  footer_text:'© 2026 Invoice Ops. Todos los derechos reservados.',
   login_title:'Bienvenido de nuevo', login_subtitle:'Inicie sesion en su cuenta',
   login_email_label:'Correo', login_email_placeholder:'usted@empresa.com',
   login_password_label:'Contrasena', login_password_placeholder:'Ingrese su contrasena',
@@ -2048,7 +1814,7 @@ function setLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (t[key] !== undefined) {
-      if (key === 'hero_headline' || key === 'trust_backed') {
+      if (key === 'hero_headline') {
         el.innerHTML = t[key];
       } else {
         el.textContent = t[key];
@@ -2059,8 +1825,6 @@ function setLang(lang) {
     const key = el.getAttribute('data-i18n-placeholder');
     if (t[key] !== undefined) el.placeholder = t[key];
   });
-  document.body.className = document.body.className.replace(/featured-popular-\w+/g, '');
-  document.body.classList.add('featured-popular-' + lang);
   const flags = {en:'EN', fr:'FR', es:'ES'};
   ['landing','login','signup','dashboard'].forEach(id => {
     const flag = document.getElementById('lang-flag-' + id);
@@ -2103,22 +1867,6 @@ document.addEventListener('click', function(e) {
 });
 
 // === ROI CALCULATOR ===
-function updateROI() {
-  const invoices = parseInt(document.getElementById('roi-invoices').value);
-  const avg = parseInt(document.getElementById('roi-avg').value);
-  const hours = parseInt(document.getElementById('roi-hours').value);
-  document.getElementById('roi-invoices-val').textContent = invoices.toLocaleString();
-  document.getElementById('roi-avg-val').textContent = '\u20AC' + avg.toLocaleString();
-  document.getElementById('roi-hours-val').textContent = hours;
-  const timeSaved = hours * 48 * 75;
-  const anomaly = invoices * 12 * avg * 0.02;
-  const compliance = 50000;
-  const total = timeSaved + anomaly + compliance;
-  document.getElementById('roi-time-saved').textContent = '\u20AC' + timeSaved.toLocaleString();
-  document.getElementById('roi-anomaly').textContent = '\u20AC' + anomaly.toLocaleString();
-  document.getElementById('roi-compliance').textContent = '\u20AC' + compliance.toLocaleString();
-  document.getElementById('roi-total').textContent = '\u20AC' + total.toLocaleString();
-}
 
 // === PRICING TOGGLE ===
 let isAnnual = false;
@@ -2379,7 +2127,6 @@ document.querySelectorAll('.animate-in').forEach(el=>{el.style.animationPlayStat
 
 // === INIT ===
 setLang(currentLang);
-updateROI();
 </script>
 </body>
 </html>
