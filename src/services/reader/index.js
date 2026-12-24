@@ -15,12 +15,13 @@ function fail(message, statusCode) {
   return Object.assign(new Error(message), { statusCode });
 }
 
-function readInvoice(filePath, { ownName } = {}) {
+/** Reads the main details, and with `withLines` also the invoice lines and addresses. */
+function readInvoice(filePath, { ownName, withLines = false } = {}) {
   return new Promise((resolve, reject) => {
     if (waiting.length >= MAX_WAITING) {
       return reject(fail('Many invoices are being read right now. Please try again in a minute.', 503));
     }
-    waiting.push({ filePath, ownName, resolve, reject });
+    waiting.push({ filePath, ownName, withLines, resolve, reject });
     next();
   });
 }
@@ -28,7 +29,7 @@ function readInvoice(filePath, { ownName } = {}) {
 function next() {
   if (running >= MAX_RUNNING || waiting.length === 0) return;
   running++;
-  const { filePath, ownName, resolve, reject } = waiting.shift();
+  const { filePath, ownName, withLines, resolve, reject } = waiting.shift();
 
   const child = fork(path.join(__dirname, 'worker.js'), [], {
     env: { PATH: process.env.PATH },
@@ -54,12 +55,12 @@ function next() {
   child.on('message', (message) => {
     if (message.result) return finish(resolve, message.result);
     logger.warn('Invoice could not be read', { reason: message.error });
-    finish(reject, fail('This file could not be opened. Check that it is a valid PDF, PNG, JPG or XML file without a password.', 422));
+    finish(reject, fail('This file could not be opened. Check that it is a valid PDF, Word (.docx), Excel (.xlsx), PNG, JPG or XML file without a password.', 422));
   });
   child.on('error', (err) => finish(reject, err));
   child.on('exit', () => finish(reject, fail('This file could not be read.', 422)));
 
-  child.send({ filePath: path.resolve(filePath), ownName });
+  child.send({ filePath: path.resolve(filePath), ownName, withLines });
 }
 
 module.exports = { readInvoice };

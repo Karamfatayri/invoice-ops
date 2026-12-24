@@ -122,7 +122,7 @@ async function openDashboard() {
 
 function loadDashView(view) {
   const loaders = {
-    overview: loadOverview, invoices: () => loadInvoices(1), vendors: loadVendors,
+    overview: loadOverview, invoices: () => loadInvoices(1), einvoices: () => loadEInvoices(1), vendors: loadVendors,
     settings: showSettings, audit: () => loadAudit(1), apikeys: loadApiKeys,
   };
   $('new-key').textContent = '';
@@ -140,12 +140,14 @@ function refreshDashboardText() {
 function clearDashboard() {
   account = null;
   openInvoice = null;
+  eInvoice = null;
+  eDirty = false;
   invoiceSearch = '';
   $('dash-search').value = '';
   if ($('invoice-dialog').open) $('invoice-dialog').close();
   charts.forEach((c) => c.destroy());
   charts = [];
-  ['recent-invoices', 'all-invoices', 'vendors-grid', 'audit-table', 'apikey-list', 'new-key', 'invoice-pager', 'audit-pager', 'subscription-note'].forEach((id) => { $(id).textContent = ''; });
+  ['recent-invoices', 'all-invoices', 'e-table', 'e-pager', 'e-title', 'e-form', 'e-questions', 'e-problems', 'vendors-grid', 'audit-table', 'apikey-list', 'new-key', 'invoice-pager', 'audit-pager', 'subscription-note'].forEach((id) => { $(id).textContent = ''; });
   ['kpi-total', 'kpi-confirm', 'kpi-duplicates', 'kpi-spend'].forEach((id) => { $(id).textContent = '–'; });
   document.querySelectorAll('.avatar').forEach((a) => { a.textContent = ''; });
 }
@@ -241,7 +243,7 @@ function searchInvoices(text) {
 function handleUploadInvoice() {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = '.pdf,.png,.jpg,.jpeg,.xml';
+  input.accept = '.pdf,.docx,.xlsx,.png,.jpg,.jpeg,.xml';
   input.onchange = async () => {
     if (!input.files[0]) return;
     const form = new FormData();

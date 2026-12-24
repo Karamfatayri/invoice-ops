@@ -36,6 +36,7 @@ function migrate() {
     'ALTER TABLE tenants ADD COLUMN logo_url TEXT',
     'ALTER TABLE tenants ADD COLUMN billing_email TEXT',
     'ALTER TABLE invoices ADD COLUMN supplier_invoice_number TEXT',
+    'ALTER TABLE tenants ADD COLUMN e_invoice_profile TEXT',
   ];
 
   for (const stmt of alterStatements) {

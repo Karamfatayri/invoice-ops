@@ -1,0 +1,157 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const { Tenant, Subscription, UsageLog } = require('../models');
+const EInvoice = require('../models/eInvoice');
+const { readInvoice } = require('../services/reader');
+const { invoiceSchema, questions, totals, lineCents, lineIsComplete } = require('../services/einvoice/invoice');
+const { draftFrom, profileFrom } = require('../services/einvoice/draft');
+const { toXml } = require('../services/einvoice/xml');
+const { checkXml } = require('../services/einvoice/check');
+const { toPdf } = require('../services/einvoice/pdf');
+const planLimits = require('../middleware/planLimits');
+const invoiceUpload = require('../middleware/invoiceUpload');
+const validate = require('../middleware/validate');
+const AuditService = require('../services/auditService');
+
+const router = express.Router();
+
+const uploadDir = process.env.UPLOAD_DIR || './data/uploads';
+const folder = (tenantId) => path.join(uploadDir, tenantId, 'e-invoices');
+const upload = invoiceUpload({ getDir: (req) => folder(req.user.tenantId), maxBytes: 10 * 1024 * 1024 });
+const remove = (file) => { if (file) fs.rm(file, { force: true }, () => {}); };
+
+function openQuestions(record) {
+  const list = questions(record.data);
+  if (record.data.number && EInvoice.numberIsUsed(record.tenant_id, record.id, record.data)) list.push({ field: 'number', reason: 'used' });
+  return list;
+}
+
+function summary({ id, status, data, created_at: createdAt }) {
+  const complete = data.lines.length > 0 && data.lines.every(lineIsComplete);
+  return {
+    id, status, createdAt, type: data.type, number: data.number, issueDate: data.issueDate, buyerName: data.buyer.name,
+    currency: data.currency, total: complete ? totals(data).gross / 100 : null,
+  };
+}
+
+function present(record) {
+  const { data } = record;
+  const complete = data.lines.every(lineIsComplete);
+  const sums = complete ? totals(data) : null;
+  return {
+    ...summary(record),
+    data,
+    readFrom: record.read_from,
+    originalFilename: record.original_filename,
+    questions: record.status === 'ready' ? [] : openQuestions(record),
+    lineTotals: data.lines.map((l) => (lineIsComplete(l) ? lineCents(l) / 100 : null)),
+    totals: sums && { net: sums.net / 100, vat: sums.vatTotal / 100, gross: sums.gross / 100 },
+  };
+}
+
+router.param('id', (req, res, next, id) => {
+  req.record = EInvoice.findById(req.user.tenantId, id);
+  if (!req.record) return res.status(404).json({ error: 'E-invoice not found' });
+  next();
+});
+
+router.get('/', (req, res) => {
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+  const result = EInvoice.findAll(req.user.tenantId, { page, limit });
+  res.json({ ...result, items: result.items.map(summary) });
+});
+
+router.get('/:id', (req, res) => res.json(present(req.record)));
+
+// Start from an uploaded invoice, or from an empty one when there is no file
+router.post('/', planLimits, upload, async (req, res, next) => {
+  const { file } = req;
+  const { tenantId } = req.user;
+  try {
+    const read = file ? await readInvoice(file.path, { withLines: true }) : null;
+    if (read && !read.document) {
+      remove(file.path);
+      return res.status(400).json({ error: 'This file is already e-invoice data. Add the invoice as a PDF, Word or Excel file.' });
+    }
+    const data = draftFrom(read, EInvoice.getProfile(tenantId), Tenant.findById(tenantId).name);
+    const known = data.buyer.name || data.buyer.siren ? EInvoice.findBuyer(tenantId, data.buyer) : null;
+    if (known) for (const key of Object.keys(known)) data.buyer[key] ??= known[key];
+
+    const record = EInvoice.create({ tenantId, data, readFrom: read?.source, originalFilename: file?.originalname, originalPath: file?.path });
+    Subscription.incrementInvoiceCount(tenantId);
+    UsageLog.log(tenantId, null, 'e_invoice_created');
+    AuditService.log(tenantId, req.user.id, 'e_invoice.created', 'e_invoice', record.id, { number: data.number }, req);
+    res.status(201).json(present(record));
+  } catch (err) {
+    remove(file?.path);
+    next(err);
+  }
+});
+
+// Save the answers. An e-invoice that was already made goes back to a draft, because its file no longer fits.
+router.put('/:id', validate(invoiceSchema), (req, res) => {
+  const { record } = req;
+  const data = { ...req.body, statedTotal: record.data.statedTotal };
+  const updated = EInvoice.update(record.tenant_id, record.id, { data, status: 'draft', pdfPath: null });
+  remove(record.pdf_path);
+  AuditService.log(record.tenant_id, req.user.id, 'e_invoice.updated', 'e_invoice', record.id, { number: data.number }, req);
+  res.json(present(updated));
+});
+
+// Make the legal file, once nothing is missing and the official rules are met
+router.post('/:id/issue', async (req, res, next) => {
+  try {
+    const { record } = req;
+    if (record.status === 'ready') return res.json(present(record));
+    const open = openQuestions(record);
+    if (open.length) return res.status(422).json({ error: 'Some answers are still needed', questions: open });
+
+    const xml = toXml(record.data);
+    const problems = checkXml(xml);
+    if (problems.length) return res.status(422).json({ error: 'This invoice does not meet the official rules yet', problems });
+
+    const pdfPath = path.join(folder(record.tenant_id), `${record.id}-${Date.now()}.pdf`);
+    await fs.promises.mkdir(path.dirname(pdfPath), { recursive: true });
+    await fs.promises.writeFile(pdfPath, await toPdf(record.data, xml));
+
+    // Someone may have changed the invoice, or used its number, while the file was being written
+    const current = EInvoice.findById(record.tenant_id, record.id);
+    if (!current || JSON.stringify(current.data) !== JSON.stringify(record.data) || current.status !== 'draft' || openQuestions(current).length) {
+      remove(pdfPath);
+      return res.status(409).json({ error: 'This invoice was changed at the same time. Please open it again.' });
+    }
+    const ready = EInvoice.update(record.tenant_id, record.id, { status: 'ready', pdfPath });
+    EInvoice.saveProfile(record.tenant_id, profileFrom(record.data));
+    AuditService.log(record.tenant_id, req.user.id, 'e_invoice.ready', 'e_invoice', record.id, { number: record.data.number }, req);
+    res.json(present(ready));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/:id/pdf', (req, res, next) => {
+  const { record } = req;
+  if (record.status !== 'ready') return res.status(409).json({ error: 'The e-invoice file has not been made yet' });
+  const name = `${record.data.number.replace(/[^\w+-]/g, '_')}.pdf`;
+  res.download(path.resolve(record.pdf_path), name, (err) => { if (err && !res.headersSent) next(err); });
+});
+
+// The file that was uploaded, to compare with
+router.get('/:id/original', (req, res, next) => {
+  const { record } = req;
+  if (!record.original_path) return res.status(404).json({ error: 'This invoice has no uploaded file' });
+  res.download(path.resolve(record.original_path), record.original_filename || 'invoice', (err) => { if (err && !res.headersSent) next(err); });
+});
+
+router.delete('/:id', (req, res) => {
+  const { record } = req;
+  EInvoice.delete(record.tenant_id, record.id);
+  remove(record.pdf_path);
+  remove(record.original_path);
+  AuditService.log(record.tenant_id, req.user.id, 'e_invoice.deleted', 'e_invoice', record.id, { number: record.data.number }, req);
+  res.json({ success: true });
+});
+
+module.exports = router;
