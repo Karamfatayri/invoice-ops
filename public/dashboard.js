@@ -117,7 +117,7 @@ async function openDashboard() {
       a.textContent = account.user.fullName.split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase();
     });
     updateClientMode();
-    openView(account.tenant.isOffice ? 'clients' : 'overview');
+    openView(account.tenant.isOffice ? 'clients' : 'einvoices'); // where the work is
   });
 }
 

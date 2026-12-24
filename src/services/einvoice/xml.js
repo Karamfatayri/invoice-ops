@@ -3,13 +3,14 @@
 const { BILLING_MODES, EXEMPTIONS } = require('./codes');
 const { totals, lineCents } = require('./invoice');
 
-const TYPE_CODES = { invoice: '380', credit: '381' };
+const TYPE_CODES = { invoice: '380', deposit: '386', credit: '381' };
 const FRENCH_DIRECTORY = '0225'; // electronic addresses in the French directory start with the SIREN
 const RECOVERY_FEE = 'Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 €.';
 const ON_DEBITS = 'Option pour le paiement de la taxe d’après les débits.';
+const OPERATIONS = { goods: 'livraison de biens', services: 'prestation de services', mixed: 'livraison de biens et prestation de services' };
 
 const esc = (value) => String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const el = (name, content, attributes = '') => (content === null || content === undefined || content === '' ? '' : `<${name}${attributes}>${content}</${name}>`);
+const el = (name, content, attributes = '') => (content === null || content === undefined || content === '' || content === false ? '' : `<${name}${attributes}>${content}</${name}>`);
 const txt = (name, value, attributes) => el(name, value === null || value === undefined ? null : esc(value), attributes);
 const day = (iso) => (iso ? `<udt:DateTimeString format="102">${iso.replace(/-/g, '')}</udt:DateTimeString>` : null);
 const cents = (n) => (n / 100).toFixed(2);
@@ -30,9 +31,9 @@ function partyXml(name, party) {
   return el(name, [
     txt('ram:Name', party.name),
     txt('ram:Description', party.legal),
-    el('ram:SpecifiedLegalOrganization', txt('ram:ID', party.siren, ' schemeID="0002"')),
+    el('ram:SpecifiedLegalOrganization', !party.person && txt('ram:ID', party.siren, ' schemeID="0002"')),
     addressXml(party),
-    el('ram:URIUniversalCommunication', txt('ram:URIID', party.siren, ` schemeID="${FRENCH_DIRECTORY}"`)),
+    el('ram:URIUniversalCommunication', !party.person && txt('ram:URIID', party.siren, ` schemeID="${FRENCH_DIRECTORY}"`)),
     el('ram:SpecifiedTaxRegistration', tax || null),
   ].join(''));
 }
@@ -51,6 +52,9 @@ function lineXml(invoice, line, i) {
   ].join(''));
 }
 
+const earlierInvoice = (number, date) => el('ram:InvoiceReferencedDocument', txt('ram:IssuerAssignedID', number)
+  + el('ram:FormattedIssueDateTime', day(date)?.replace(/udt:/g, 'qdt:')));
+
 /** The notes that French law asks for (BG-1), as [code, wording]. */
 function notes(invoice) {
   return [
@@ -62,11 +66,12 @@ function notes(invoice) {
 }
 
 function toXml(invoice) {
-  const { vat, net, vatTotal, gross } = totals(invoice);
+  const { vat, net, vatTotal, gross, prepaid, due } = totals(invoice);
+  const mode = invoice.paid ? 1 : prepaid && invoice.type === 'invoice' ? 2 : 0;
   const note = ([code, content]) => el('ram:IncludedNote', txt('ram:Content', content) + txt('ram:SubjectCode', code));
 
   const context = el('rsm:ExchangedDocumentContext', [
-    el('ram:BusinessProcessSpecifiedDocumentContextParameter', txt('ram:ID', BILLING_MODES[invoice.operation][invoice.paid ? 1 : 0])),
+    el('ram:BusinessProcessSpecifiedDocumentContextParameter', txt('ram:ID', BILLING_MODES[invoice.operation][mode])),
     el('ram:GuidelineSpecifiedDocumentContextParameter', txt('ram:ID', 'urn:cen.eu:en16931:2017')),
   ].join(''));
 
@@ -74,7 +79,7 @@ function toXml(invoice) {
     txt('ram:ID', invoice.number),
     txt('ram:TypeCode', TYPE_CODES[invoice.type]),
     el('ram:IssueDateTime', day(invoice.issueDate)),
-    ...[...notes(invoice), ['BAR', 'B2B']].map(note),
+    ...[...notes(invoice), ['BAR', invoice.buyer.person ? 'B2C' : 'B2B']].map(note),
   ].join(''));
 
   const settlement = el('ram:ApplicableHeaderTradeSettlement', [
@@ -93,10 +98,10 @@ function toXml(invoice) {
     el('ram:SpecifiedTradeSettlementHeaderMonetarySummation', [
       txt('ram:LineTotalAmount', cents(net)), txt('ram:TaxBasisTotalAmount', cents(net)),
       txt('ram:TaxTotalAmount', cents(vatTotal), ` currencyID="${esc(invoice.currency)}"`), txt('ram:GrandTotalAmount', cents(gross)),
-      invoice.paid && txt('ram:TotalPrepaidAmount', cents(gross)), txt('ram:DuePayableAmount', cents(invoice.paid ? 0 : gross)),
+      prepaid !== 0 && txt('ram:TotalPrepaidAmount', cents(prepaid)), txt('ram:DuePayableAmount', cents(due)),
     ].filter(Boolean).join('')),
-    invoice.type === 'credit' && el('ram:InvoiceReferencedDocument', txt('ram:IssuerAssignedID', invoice.originalNumber)
-      + el('ram:FormattedIssueDateTime', day(invoice.originalDate).replace(/udt:/g, 'qdt:'))),
+    invoice.type === 'credit' && earlierInvoice(invoice.originalNumber, invoice.originalDate),
+    invoice.type !== 'credit' && invoice.deposit?.number && earlierInvoice(invoice.deposit.number, invoice.deposit.date),
   ].filter(Boolean).join(''));
 
   const transaction = el('rsm:SupplyChainTradeTransaction', [
@@ -113,4 +118,4 @@ function toXml(invoice) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n${el('rsm:CrossIndustryInvoice', context + document + transaction, namespaces)}\n`;
 }
 
-module.exports = { toXml, notes, vatCategory, cents, decimal };
+module.exports = { toXml, notes, vatCategory, cents, decimal, RECOVERY_FEE, ON_DEBITS, OPERATIONS };

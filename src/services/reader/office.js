@@ -105,15 +105,17 @@ function columnNumber(reference) {
   return n - 1;
 }
 
-/** What each cell style shows: a date, a percentage, an amount with cents, or any other number. */
+/** What each cell style shows: a date, a percentage, an amount with cents (in euros when the style says so), or any other number. */
 function numberKinds(styles) {
   const formats = new Map(all(styles, 'numFmt').map((f) => [Number(attr(f, 'numFmtId')), attr(f, 'formatCode') || '']));
   const cellStyles = all(styles, 'cellXfs')[0];
   return (cellStyles ? children(cellStyles) : []).filter((n) => tag(n) === 'xf').map((style) => {
     const id = Number(attr(style, 'numFmtId'));
-    const code = (formats.get(id) || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+    const written = formats.get(id) || '';
+    const code = written.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
     if (DATE_FORMATS.includes(id) || /[dy]/i.test(code)) return 'date';
     if (id === 9 || id === 10 || code.includes('%')) return 'percent';
+    if (/€|\bEUR\b/.test(written)) return 'euros';
     if (AMOUNT_FORMATS.includes(id) || /0[.,]00/.test(code)) return 'amount';
     return 'number';
   });
@@ -125,6 +127,8 @@ function showNumber(value, kind, from1904) {
     return new Date(Date.UTC(1899, 11, 30) + days * 864e5).toISOString().slice(0, 10);
   }
   if (kind === 'percent') return `${Number((value * 100).toFixed(4))} %`;
+  // The cell shows the euro sign, which is not part of what was typed into it
+  if (kind === 'euros') return `${showNumber(value, 'amount')} €`;
   if (kind !== 'amount' && Number.isInteger(value)) return String(value);
   const exact = String(Number(value.toFixed(6)));
   // Two decimals make it an amount. A price with more decimals keeps them.
