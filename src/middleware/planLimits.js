@@ -2,7 +2,7 @@ const db = require('../config/database');
 const { PLANS } = require('../config/constants');
 
 function planLimits(req, res, next) {
-  const sub = db.prepare('SELECT * FROM subscriptions WHERE tenant_id = ?').get(req.user.tenantId);
+  const sub = db.prepare('SELECT * FROM subscriptions WHERE tenant_id = ?').get(req.user.billingTenantId || req.user.tenantId);
   if (!sub) {
     return res.status(403).json({ error: 'No active subscription' });
   }

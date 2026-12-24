@@ -46,6 +46,7 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 
 // === API ROUTES ===
 const auth = require('./src/middleware/auth');
+const clientAccess = require('./src/middleware/clientAccess');
 const apiKeyAccess = require('./src/middleware/apiKeyAccess');
 const authRoutes = require('./src/routes/auth');
 const invoiceRoutes = require('./src/routes/invoices');
@@ -62,11 +63,13 @@ const approvalRoutes = require('./src/routes/approvals');
 
 app.use('/api', require('./src/routes/publicCheck'));
 app.use('/api/auth', authRoutes);
-app.use('/api/invoices', auth, apiKeyAccess(), invoiceRoutes);
-app.use('/api/e-invoices', auth, apiKeyAccess(), eInvoiceRoutes);
-app.use('/api/vendors', auth, apiKeyAccess(), vendorRoutes);
-app.use('/api/analytics', auth, apiKeyAccess(), analyticsRoutes);
+app.use('/api/invoices', auth.withClients, clientAccess, apiKeyAccess(), invoiceRoutes);
+app.use('/api/e-invoices', auth.withClients, clientAccess, apiKeyAccess(), eInvoiceRoutes);
+app.use('/api/vendors', auth.withClients, clientAccess, apiKeyAccess(), vendorRoutes);
+app.use('/api/analytics', auth.withClients, clientAccess, apiKeyAccess(), analyticsRoutes);
 app.use('/api/compliance', auth, apiKeyAccess(), complianceRoutes);
+app.use('/api/clients', auth, apiKeyAccess({ write: 'admin' }), require('./src/routes/clients'));
+app.use('/api/accountants', auth, apiKeyAccess({ read: 'admin', write: 'admin' }), require('./src/routes/accountants'));
 app.use('/api/settings', auth, apiKeyAccess({ write: 'admin' }), settingsRoutes);
 app.use('/api/billing', auth, apiKeyAccess({ write: 'admin' }), billingRoutes);
 app.use('/api/api-keys', auth, apiKeyAccess({ read: 'admin', write: 'admin' }), apiKeyRoutes);

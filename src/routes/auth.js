@@ -1,6 +1,7 @@
 const express = require('express');
 const { z } = require('zod');
 const { User, Tenant, Subscription, Settings } = require('../models');
+const Client = require('../models/client');
 const { hashPassword, comparePassword } = require('../utils/hash');
 const { signToken } = require('../utils/jwt');
 const validate = require('../middleware/validate');
@@ -19,11 +20,12 @@ const registerSchema = z.object({
   password: z.string().min(8),
   fullName: z.string().min(1),
   companyName: z.string().min(1),
+  isOffice: z.boolean().default(false),
 });
 
 router.post('/register', authLimiter, validate(registerSchema), async (req, res, next) => {
   try {
-    const { email, password, fullName, companyName } = req.body;
+    const { email, password, fullName, companyName, isOffice } = req.body;
 
     // Check if email exists
     const existing = User.findByEmail(email);
@@ -33,6 +35,7 @@ router.post('/register', authLimiter, validate(registerSchema), async (req, res,
 
     // Create tenant
     const tenant = Tenant.create({ name: companyName });
+    if (isOffice) Client.setOffice(tenant.id, true);
 
     // Create user
     const passwordHash = await hashPassword(password);
@@ -112,7 +115,7 @@ router.get('/me', auth, (req, res) => {
 
   res.json({
     user: { id: req.user.id, email: req.user.email, fullName: req.user.fullName, role: req.user.role },
-    tenant: { id: tenant.id, name: tenant.name, vatNumber: tenant.vat_number },
+    tenant: { id: tenant.id, name: tenant.name, vatNumber: tenant.vat_number, isOffice: Boolean(tenant.is_office) },
     subscription: subscription ? {
       finopsPlan: subscription.finops_plan,
       compliancePlan: subscription.compliance_plan,
