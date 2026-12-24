@@ -72,3 +72,35 @@ td.amount,th.amount{text-align:right}
 .e-totals dd{text-align:right}
 .e-totals :nth-last-child(-n+2){font-weight:700;color:var(--text-primary)}
 @media(max-width:900px){.e-line{grid-template-columns:1fr 1fr}.e-description{grid-column:1/-1}.e-remove{margin-top:0;justify-self:end;grid-column:2}}
+
+/* Clients of an accounting office */
+.sidebar-nav a[hidden],.client-bar[hidden]{display:none}
+.client-bar{position:sticky;top:68px;z-index:40;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 32px;background:#12395a;color:var(--text-primary);border-bottom:1px solid var(--accent-blue)}
+.c-state{text-align:left;width:100%;cursor:pointer}
+.c-state span{display:block}
+.c-state[aria-pressed=true]{border-color:var(--accent-cyan)}
+.c-state:focus-visible{outline:2px solid var(--accent-cyan);outline-offset:2px}
+.c-invite{margin-top:20px;max-width:70ch}
+.c-invite code{font-family:var(--font-mono);color:var(--text-primary);user-select:all}
+.c-tick{margin-top:20px}
+.c-code{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}
+.c-code .form-group{margin:0;flex:0 1 280px}
+.c-office{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:14px}
+.dash-form-grid .wide{grid-column:1/-1}
+.invoice-dialog.c-add{width:min(760px,calc(100vw - 32px))}
+.c-add textarea{width:100%;padding:12px 14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:0.82rem;color:var(--text-primary);white-space:pre;overflow-x:auto}
+.c-result{display:grid;gap:10px;font-size:0.88rem;color:var(--text-secondary)}
+.c-result ul{padding-left:18px}
+.dash-main{min-width:0}
+.c-result th,.c-result td{padding:8px 12px}
+.client-bar strong{overflow-wrap:anywhere}
+@media(max-width:768px){
+  .client-bar{top:64px;padding:10px 20px}
+  #client-states{grid-template-columns:repeat(2,1fr);gap:12px}
+  .c-state{padding:14px 16px}
+  #dash-clients .table-header{flex-wrap:wrap;gap:12px}
+}
+#client-table th,#client-table td{padding-left:12px;padding-right:12px}
+#client-table th:first-child,#client-table td:first-child{padding-left:24px}
+#client-search{width:240px;max-width:100%}
+#client-table .e-go{text-align:left}

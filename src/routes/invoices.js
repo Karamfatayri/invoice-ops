@@ -175,7 +175,7 @@ router.post('/', planLimits, upload, withBody, validate(createSchema), async (re
     }
 
     if (vendor) Vendor.updateSpend(tenantId, vendor.id);
-    Subscription.incrementInvoiceCount(tenantId);
+    Subscription.incrementInvoiceCount(req.user.billingTenantId || tenantId);
     UsageLog.log(tenantId, invoice.id, 'invoice_processed');
 
     invoice = present(Invoice.findById(tenantId, invoice.id));

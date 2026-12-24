@@ -80,7 +80,7 @@ router.post('/', planLimits, upload, async (req, res, next) => {
     if (known) for (const key of Object.keys(known)) data.buyer[key] ??= known[key];
 
     const record = EInvoice.create({ tenantId, data, readFrom: read?.source, originalFilename: file?.originalname, originalPath: file?.path });
-    Subscription.incrementInvoiceCount(tenantId);
+    Subscription.incrementInvoiceCount(req.user.billingTenantId || tenantId);
     UsageLog.log(tenantId, null, 'e_invoice_created');
     AuditService.log(tenantId, req.user.id, 'e_invoice.created', 'e_invoice', record.id, { number: data.number }, req);
     res.status(201).json(present(record));
@@ -93,7 +93,7 @@ router.post('/', planLimits, upload, async (req, res, next) => {
 // Save the answers. An e-invoice that was already made goes back to a draft, because its file no longer fits.
 router.put('/:id', validate(invoiceSchema), (req, res) => {
   const { record } = req;
-  const data = { ...req.body, statedTotal: record.data.statedTotal };
+  const data = { ...req.body, statedTotal: record.data.statedTotal, statedSiren: record.data.statedSiren };
   const updated = EInvoice.update(record.tenant_id, record.id, { data, status: 'draft', pdfPath: null });
   remove(record.pdf_path);
   AuditService.log(record.tenant_id, req.user.id, 'e_invoice.updated', 'e_invoice', record.id, { number: data.number }, req);

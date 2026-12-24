@@ -57,7 +57,11 @@ const AuditService = {
     const offset = (page - 1) * limit;
     const total = db.prepare(`SELECT COUNT(*) as count FROM audit_log ${where}`).get(...params).count;
     const items = db.prepare(
-      `SELECT * FROM audit_log ${where} ORDER BY timestamp DESC LIMIT ? OFFSET ?`
+      `SELECT audit_log.*,
+        (SELECT full_name FROM users WHERE id = audit_log.user_id) AS user_name,
+        (SELECT t.name FROM users u JOIN tenants t ON t.id = u.tenant_id
+          WHERE u.id = audit_log.user_id AND u.tenant_id != audit_log.tenant_id) AS office_name
+       FROM audit_log ${where} ORDER BY timestamp DESC, id DESC LIMIT ? OFFSET ?`
     ).all(...params, limit, offset);
 
     return {

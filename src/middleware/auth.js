@@ -2,7 +2,14 @@ const { verifyToken } = require('../utils/jwt');
 const { comparePassword } = require('../utils/hash');
 const db = require('../config/database');
 
+/** Who is asking. A request made for a client of an accounting office is refused here. */
 function auth(req, res, next) {
+  if (req.headers['x-client-id']) return res.status(403).json({ error: 'This is not possible for a client' });
+  withClients(req, res, next);
+}
+
+/** The same, for routes that go on to `clientAccess`. */
+function withClients(req, res, next) {
   // Check for API key first
   const apiKey = req.headers['x-api-key'];
   if (apiKey) {
@@ -84,3 +91,4 @@ async function authenticateApiKey(rawKey, req, res, next) {
 }
 
 module.exports = auth;
+module.exports.withClients = withClients;

@@ -16,6 +16,13 @@ function readLines(document, fields) {
   return [{ quantity: 1, unitPrice: fields.netAmount === null ? null : Math.abs(fields.netAmount), vatRate: rate }];
 }
 
+/** What we know about the seller comes first. The file only fills gaps, and only if it is the same company. */
+function mergeSeller(known, read, ownName) {
+  if (!known) return { ...read, name: read.name || ownName };
+  if (known.siren && read.siren && known.siren !== read.siren) return known;
+  return Object.fromEntries(Object.keys({ ...read, ...known }).map((key) => [key, known[key] ?? read[key]]));
+}
+
 /**
  * @param {object|null} read - the result of readInvoice with `withLines`
  * @param {object|null} profile - the seller details of the last e-invoice of this account
@@ -51,7 +58,8 @@ function draftFrom(read, profile, ownName) {
     lines,
     statedTotal: fields.amount === null ? null : Math.abs(fields.amount),
     ...saved,
-    ...(!profile && { seller: party({ ...seller, name: seller.name || ownName }) }),
+    seller: party(mergeSeller(profile?.seller, seller, ownName)),
+    statedSiren: seller.siren === buyer.siren ? null : seller.siren,
     exemption: document.exemption || (lines.some((l) => l.vatRate === 0) ? saved.exemption : null),
     onDebits: document.onDebits,
     iban: document.iban || saved.iban,

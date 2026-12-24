@@ -225,6 +225,7 @@ function readEForm() {
 // === QUESTIONS ===
 function eReason({ field, reason, stated, calculated }) {
   if (reason === 'mismatch') return eText('e_mismatch', { stated: money(stated), calculated: money(calculated) });
+  if (reason === 'differs') return eText('e_differs', { stated });
   if (reason === 'negative') return tr(field === 'total' ? 'e_negative_total' : 'e_negative_price');
   if (reason === 'mixed') return tr('e_mixed_vat');
   if (field === 'lines') return tr('e_missing_lines');
@@ -251,6 +252,7 @@ function renderQuestions() {
   box.innerHTML = `${compare}<h3>${esc(tr('e_to_answer'))} (${questions.length})</h3><ul>${questions.map((q, i) => `<li>
     <button type="button" class="e-go" data-go="${i}">${esc(eLabel(q.field))}</button> <span>${esc(eReason(q))}</span>
     ${q.suggestion ? `<button type="button" class="btn btn-secondary btn-sm" data-suggest="${i}">${esc(eText('e_suggest', { value: q.suggestion }))}</button>` : ''}
+    ${q.reason === 'differs' ? `<button type="button" class="btn btn-secondary btn-sm" data-confirm-seller>${esc(tr('e_right_company'))}</button>` : ''}
     ${q.reason === 'mismatch' ? `<button type="button" class="btn btn-secondary btn-sm" data-accept="${i}">${esc(tr('e_accept'))}</button>` : ''}
   </li>`).join('')}</ul>`;
 
@@ -270,6 +272,7 @@ function renderQuestions() {
   box.querySelectorAll('[data-suggest]').forEach((b) => {
     b.onclick = () => { const q = questions[b.dataset.suggest]; $(eId(q.field)).value = q.suggestion; saveEInvoice(); };
   });
+  box.querySelectorAll('[data-confirm-seller]').forEach((b) => { b.onclick = () => saveEInvoice((data) => { data.sellerConfirmed = true; }); });
   box.querySelectorAll('[data-accept]').forEach((b) => {
     b.onclick = () => saveEInvoice((data) => { data.acceptedTotal = questions[b.dataset.accept].calculated; });
   });
@@ -333,6 +336,7 @@ async function makeEInvoice() {
     if (saved.questions.length) return $('e-questions').scrollIntoView({ block: 'start', behavior: 'smooth' });
     showEInvoice(await API.post(`/e-invoices/${saved.id}/issue`));
   } catch (e) {
+    if (e.stale) return;
     if (e.questions) { eInvoice.questions = e.questions; renderQuestions(); }
     if (e.problems) {
       $('e-problems').innerHTML = `<p>${esc(tr('e_problems'))}</p><ul>${e.problems.map((p) => `<li>${esc(p.message)}</li>`).join('')}</ul>`;
@@ -343,7 +347,7 @@ async function makeEInvoice() {
 }
 
 async function eFile(kind) {
-  const res = await fetch(`/api/e-invoices/${eInvoice.id}/${kind}`, { headers: { Authorization: `Bearer ${API.token}` } });
+  const res = await fetch(`/api/e-invoices/${eInvoice.id}/${kind}`, { headers: API.headers() });
   if (!res.ok) throw await res.json();
   const link = document.createElement('a');
   link.href = URL.createObjectURL(await res.blob());

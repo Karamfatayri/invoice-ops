@@ -37,6 +37,9 @@ function migrate() {
     'ALTER TABLE tenants ADD COLUMN billing_email TEXT',
     'ALTER TABLE invoices ADD COLUMN supplier_invoice_number TEXT',
     'ALTER TABLE tenants ADD COLUMN e_invoice_profile TEXT',
+    'ALTER TABLE tenants ADD COLUMN is_office INTEGER DEFAULT 0',
+    'ALTER TABLE tenants ADD COLUMN office_code TEXT',
+    'CREATE UNIQUE INDEX IF NOT EXISTS idx_tenants_office_code ON tenants(office_code)',
   ];
 
   for (const stmt of alterStatements) {

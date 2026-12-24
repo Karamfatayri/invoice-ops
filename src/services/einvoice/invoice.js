@@ -44,6 +44,9 @@ const invoiceSchema = z.strictObject({
   earlyPayment: text(500),
   // The total printed on the file that was uploaded, and the total the customer accepted instead
   statedTotal: z.number().nullable().default(null),
+  // The seller's SIREN on that file. A different one can mean that it was added to the wrong company.
+  statedSiren: digits(20),
+  sellerConfirmed: z.boolean().default(false),
   acceptedTotal: z.number().nullable().default(null),
 });
 
@@ -85,13 +88,17 @@ function isIban(iban) {
 
 /**
  * What the customer still has to answer, as { field, reason }. An empty list means that the
- * e-invoice can be made. Reasons: missing, invalid, unsupported, before, mixed, negative, mismatch.
+ * e-invoice can be made. Reasons: missing, invalid, unsupported, before, mixed, negative, mismatch, differs.
  */
 function questions(invoice) {
   const list = [];
   const ask = (field, reason, extra) => list.push({ field, reason, ...extra });
   const need = (field, value) => { if (value === null) ask(field, 'missing'); return value !== null; };
 
+  // First, because the rest does not matter if this is the wrong company
+  if (invoice.statedSiren && isSiren(invoice.seller.siren) && invoice.statedSiren !== invoice.seller.siren && !invoice.sellerConfirmed) {
+    ask('seller.siren', 'differs', { stated: invoice.statedSiren });
+  }
   if (need('number', invoice.number) && !/^[A-Za-z0-9+\-_/]{1,35}$/.test(invoice.number)) ask('number', 'invalid');
   for (const field of ['issueDate', 'dueDate', 'deliveryDate', 'originalDate']) {
     if (invoice[field] && !/^20/.test(invoice[field])) ask(field, 'invalid');

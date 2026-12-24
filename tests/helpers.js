@@ -20,11 +20,12 @@ async function startApp() {
   let n = 0;
   const addresses = new Map();
 
-  async function call(method, url, { token, key, json, file, fields } = {}) {
+  async function call(method, url, { token, key, client, json, file, fields } = {}) {
     // Each account comes from its own address, so the request limits don't add up across tests
     const headers = { 'X-Forwarded-For': addresses.get(token) || '192.0.2.1' };
     if (token) headers.Authorization = `Bearer ${token}`;
     if (key) headers['X-API-Key'] = key;
+    if (client) headers['X-Client-Id'] = client;
     let body;
     if (file) {
       body = new FormData();
@@ -39,12 +40,12 @@ async function startApp() {
     return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : await res.text() };
   }
 
-  async function register(companyName = 'Test Company') {
+  async function register(companyName = 'Test Company', details = {}) {
     const address = `198.51.100.${n + 1}`;
     addresses.set(`new-${n + 1}`, address);
     const res = await call('POST', '/api/auth/register', {
       token: `new-${++n}`,
-      json: { email: `user${n}@example.com`, password: 'long-password', fullName: 'Test User', companyName },
+      json: { email: `user${n}@example.com`, password: 'long-password', fullName: 'Test User', companyName, ...details },
     });
     addresses.set(res.body.token, address);
     return res.body.token;

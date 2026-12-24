@@ -105,7 +105,7 @@ function toast(message, isError) {
 
 /** Runs something that talks to the server, and shows the reason when it fails. */
 async function attempt(action) {
-  try { return await action(); } catch (e) { toast(e.error || tr('d_failed'), true); return null; }
+  try { return await action(); } catch (e) { if (!e.stale) toast(e.error || tr('d_failed'), true); return null; }
 }
 
 // === OPENING THE DASHBOARD ===
@@ -116,13 +116,14 @@ async function openDashboard() {
     document.querySelectorAll('.avatar').forEach((a) => {
       a.textContent = account.user.fullName.split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase();
     });
-    switchDash(document.querySelector('.sidebar-nav a[data-dash="overview"]'), 'overview');
+    updateClientMode();
+    openView(account.tenant.isOffice ? 'clients' : 'overview');
   });
 }
 
 function loadDashView(view) {
   const loaders = {
-    overview: loadOverview, invoices: () => loadInvoices(1), einvoices: () => loadEInvoices(1), vendors: loadVendors,
+    overview: loadOverview, invoices: () => loadInvoices(1), einvoices: () => loadEInvoices(1), clients: () => loadClients(1), vendors: loadVendors,
     settings: showSettings, audit: () => loadAudit(1), apikeys: loadApiKeys,
   };
   $('new-key').textContent = '';
@@ -136,19 +137,36 @@ function refreshDashboardText() {
   if (account && $('dashboard-page').classList.contains('active')) loadDashView(currentView());
 }
 
-/** Nothing of one account may stay on the page for the next person who signs in. */
-function clearDashboard() {
-  account = null;
+/** Empties the views, so that nothing of one company stays on the screen for the next. */
+function clearViews() {
   openInvoice = null;
   eInvoice = null;
   eDirty = false;
   invoiceSearch = '';
   $('dash-search').value = '';
-  if ($('invoice-dialog').open) $('invoice-dialog').close();
+  $('invoice-status').value = '';
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  toast('');
   charts.forEach((c) => c.destroy());
   charts = [];
-  ['recent-invoices', 'all-invoices', 'e-table', 'e-pager', 'e-title', 'e-form', 'e-questions', 'e-problems', 'vendors-grid', 'audit-table', 'apikey-list', 'new-key', 'invoice-pager', 'audit-pager', 'subscription-note'].forEach((id) => { $(id).textContent = ''; });
+  ['recent-invoices', 'all-invoices', 'invoice-pager', 'e-table', 'e-pager', 'e-title', 'e-form', 'e-questions', 'e-problems', 'vendors-grid'].forEach((id) => { $(id).textContent = ''; });
   ['kpi-total', 'kpi-confirm', 'kpi-duplicates', 'kpi-spend'].forEach((id) => { $(id).textContent = '–'; });
+}
+
+/** Nothing of one account may stay on the page for the next person who signs in. */
+function clearDashboard() {
+  clearViews();
+  account = null;
+  workingFor = null;
+  clientDetails = null;
+  listToAdd = null;
+  clientState = '';
+  API.clientId = null;
+  $('client-search').value = '';
+  $('ca-list').value = '';
+  $('accountant-code').value = '';
+  updateClientMode();
+  ['client-states', 'client-table', 'client-pager', 'client-code', 'cd-title', 'cd-fields', 'ca-result', 'accountant-list', 'audit-table', 'audit-pager', 'apikey-list', 'new-key', 'subscription-note'].forEach((id) => { $(id).textContent = ''; });
   document.querySelectorAll('.avatar').forEach((a) => { a.textContent = ''; });
 }
 
@@ -301,14 +319,14 @@ async function confirmInvoice(event) {
     else showInvoice(invoice); // the corrections showed that it may be a duplicate
     loadDashView(currentView());
   } catch (e) {
-    $('inv-error').textContent = e.details ? e.details.map((d) => d.message).join(' ') : e.error || tr('d_failed');
+    if (!e.stale) $('inv-error').textContent = e.details ? e.details.map((d) => d.message).join(' ') : e.error || tr('d_failed');
   }
 }
 
 async function openInvoiceFile() {
   const tab = window.open('', '_blank');
   try {
-    const res = await fetch(`/api/invoices/${openInvoice.id}/file`, { headers: { Authorization: `Bearer ${API.token}` } });
+    const res = await fetch(`/api/invoices/${openInvoice.id}/file`, { headers: API.headers() });
     if (!res.ok) throw new Error();
     const file = await res.blob();
     // An XML file could contain a script, so it opens as plain text
@@ -346,6 +364,8 @@ async function loadVendors() {
 
 // === SETTINGS ===
 function showSettings() {
+  $('set-office').checked = account.tenant.isOffice;
+  attempt(loadAccountants);
   $('set-company').value = account.tenant.name;
   $('set-vat').value = account.tenant.vatNumber || '';
   $('set-email').value = account.user.email;
@@ -370,9 +390,10 @@ async function saveAccount(event) {
 async function loadAudit(page) {
   const log = await API.get(`/audit?limit=20&page=${page}`);
   $('audit-table').innerHTML = log.items.length ? `<table><thead><tr>
-      <th>${esc(tr('audit_th_time'))}</th><th>${esc(tr('audit_th_action'))}</th><th>${esc(tr('audit_th_details'))}</th>
+      <th>${esc(tr('audit_th_time'))}</th><th>${esc(tr('c_who'))}</th><th>${esc(tr('audit_th_action'))}</th><th>${esc(tr('audit_th_details'))}</th>
     </tr></thead><tbody>${log.items.map((e) => `<tr>
       <td class="mono muted">${esc(moment(e.timestamp))}</td>
+      <td>${esc([e.user_name, e.office_name].filter(Boolean).join(', ') || '–')}</td>
       <td class="mono">${esc(e.action)}</td>
       <td class="muted wrap">${esc(Object.entries(JSON.parse(e.details || '{}')).filter(([, v]) => v !== null && v !== '').map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · '))}</td>
     </tr>`).join('')}</tbody></table>` : `<p class="dash-empty">${esc(tr('d_no_audit'))}</p>`;
