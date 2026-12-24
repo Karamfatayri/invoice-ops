@@ -11,10 +11,12 @@ const { pagePlan } = require('../services/einvoice/page');
 const { toXml } = require('../services/einvoice/xml');
 const { checkXml } = require('../services/einvoice/check');
 const { toPdf, toPdfWithPage } = require('../services/einvoice/pdf');
+const { findCompanies, RegisterUnavailable } = require('../services/companyRegister');
 const logger = require('../utils/logger');
 const planLimits = require('../middleware/planLimits');
 const invoiceUpload = require('../middleware/invoiceUpload');
 const validate = require('../middleware/validate');
+const rateLimiter = require('../middleware/rateLimiter');
 const AuditService = require('../services/auditService');
 
 const router = express.Router();
@@ -70,6 +72,21 @@ router.get('/', (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
   const result = EInvoice.findAll(req.user.tenantId, { page, limit });
   res.json({ ...result, items: result.items.map(summary) });
+});
+
+// Companies that have a customer's name, from the state's register, so that nobody has to look a
+// SIREN up and type it. Only when asked for: the name and the postcode leave this server.
+router.get('/companies', rateLimiter({ maxRequests: 20, windowMs: 60000 }), async (req, res, next) => {
+  const name = typeof req.query.name === 'string' ? req.query.name.trim().slice(0, 200) : '';
+  const postcode = typeof req.query.postcode === 'string' ? req.query.postcode.replace(/\s/g, '') : '';
+  if (name.length < 3) return res.status(400).json({ error: 'Give the name of the company' });
+  try {
+    res.json(await findCompanies({ name, postcode }));
+  } catch (err) {
+    if (!(err instanceof RegisterUnavailable)) return next(err);
+    logger.warn('The register of companies could not be asked', { reason: err.message });
+    res.status(503).json({ error: 'The register of companies does not answer at the moment', code: 'register_unavailable' });
+  }
 });
 
 router.get('/:id', (req, res) => res.json(present(req.record)));

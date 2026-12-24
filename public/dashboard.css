@@ -108,3 +108,13 @@ td.amount,th.amount{text-align:right}
 .e-page p .btn{margin-left:8px;padding:4px 12px}
 .e-page ul{margin-top:8px;color:var(--text-secondary);font-size:0.88rem}
 .e-person{margin:0 0 14px;max-width:70ch}
+.e-find{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;font-size:0.82rem;color:var(--text-secondary)}
+.e-find span{flex:1 1 320px;max-width:70ch}
+.e-found{margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary)}
+.e-found:empty{display:none}
+.e-found ul{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none}
+.e-found li{display:flex;gap:14px;align-items:flex-start}
+.e-found li .btn{flex-shrink:0;padding:4px 12px}
+.e-found strong{color:var(--text-primary);overflow-wrap:anywhere}
+.e-found em{font-style:normal;color:var(--accent-orange)}
+.e-source{font-size:0.78rem}
