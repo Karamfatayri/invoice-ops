@@ -138,6 +138,64 @@ test('a company agrees to give access, sees what was done, and takes it back', a
   assert.equal((await app.call('GET', '/api/e-invoices', { token: company })).body.total, 1, 'the company keeps its invoices');
 });
 
+test('an office records the billing mandate of a client, and gets one to sign', async () => {
+  const office = await newOffice('Cabinet Petit & Associés');
+  const { added: [id] } = await addClients(office, [DURAND]);
+  assert.equal((await list(office)).items[0].mandate, null);
+
+  const recorded = await app.call('PUT', `/api/clients/${id}/mandate`, { token: office, json: { date: '2026-11-03' } });
+  assert.deepEqual([recorded.status, recorded.body.mandate], [200, { date: '2026-11-03', by: 'office' }]);
+  assert.deepEqual((await list(office)).items[0].mandate, { date: '2026-11-03', by: 'office' });
+  for (const date of ['2099-01-01', '1999-12-31', '03/11/2026', '']) {
+    assert.equal((await app.call('PUT', `/api/clients/${id}/mandate`, { token: office, json: { date } })).status, 400, `${date} is not the day a mandate was signed`);
+  }
+
+  // The mandate to sign is a Word file with both names in it
+  const { unzipSync, strFromU8 } = require('fflate');
+  const file = await app.call('GET', `/api/clients/${id}/mandate/template`, { token: office, binary: true });
+  assert.equal(file.status, 200);
+  assert.match(file.headers.get('content-disposition'), /mandat-de-facturation\.docx/);
+  const text = strFromU8(unzipSync(file.body)['word/document.xml']);
+  for (const part of ['MANDAT DE FACTURATION', 'Le mandant : Atelier Durand SARL, SIREN 732 829 320, 12 rue des Lilas, 69003 Lyon', 'Le mandataire : Cabinet Petit &amp; Associés, SIREN ……', 'Facture établie par Cabinet Petit &amp; Associés au nom et pour le compte de Atelier Durand SARL']) {
+    assert.ok(text.includes(part), `${part} is missing`);
+  }
+
+  const other = await newOffice('Autre Cabinet');
+  assert.equal((await app.call('PUT', `/api/clients/${id}/mandate`, { token: other, json: { date: '2026-11-03' } })).status, 404);
+  assert.equal((await app.call('GET', `/api/clients/${id}/mandate/template`, { token: other })).status, 404);
+  assert.equal((await app.call('DELETE', `/api/clients/${id}/mandate`, { token: office })).body.mandate, null);
+  const log = (await app.call('GET', '/api/audit', { token: office })).body.items.map((e) => e.action);
+  assert.ok(log.includes('mandate.recorded') && log.includes('mandate.removed'));
+});
+
+test('a company gives the billing mandate in its own account, and takes it back', async () => {
+  const { office, company, client } = await linked();
+  const [{ id, mandate }] = (await app.call('GET', '/api/accountants', { token: company })).body;
+  assert.equal(mandate, null);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const given = await app.call('PUT', `/api/accountants/${id}/mandate`, { token: company });
+  assert.deepEqual([given.status, given.body[0].mandate], [200, { date: today, by: 'client' }]);
+  assert.deepEqual((await list(office)).items[0].mandate, { date: today, by: 'client' }, 'the office sees it');
+
+  // The office holds a signed paper instead: the company sees that, and can still take the mandate back
+  await app.call('PUT', `/api/clients/${client.id}/mandate`, { token: office, json: { date: '2026-10-01' } });
+  assert.deepEqual((await app.call('GET', '/api/accountants', { token: company })).body[0].mandate, { date: '2026-10-01', by: 'office' });
+  assert.ok((await app.call('GET', '/api/audit', { token: company })).body.items.some((e) => e.action === 'mandate.recorded'));
+  assert.equal((await app.call('DELETE', `/api/accountants/${id}/mandate`, { token: company })).body[0].mandate, null);
+  assert.equal((await list(office)).items[0].mandate, null);
+
+  // No mandate without access, and none is left when the access is taken back
+  const stranger = await app.register('Garage Lumière');
+  assert.equal((await app.call('PUT', `/api/accountants/${id}/mandate`, { token: stranger })).status, 404);
+  assert.equal((await app.call('DELETE', `/api/accountants/${id}/mandate`, { token: stranger })).status, 404);
+  await app.call('PUT', `/api/accountants/${id}/mandate`, { token: company });
+  await app.call('DELETE', `/api/accountants/${id}`, { token: company });
+  const { code } = await list(office);
+  await app.call('POST', '/api/accountants', { token: company, json: { code, agree: true } });
+  assert.equal((await app.call('GET', '/api/accountants', { token: company })).body[0].mandate, null);
+});
+
 test('company details can be completed, and are used on the next invoice', async () => {
   const { office: token, company, client } = await linked();
   assert.equal(client.state, 'setup');

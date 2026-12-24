@@ -585,6 +585,7 @@ tbody tr:last-child td{border-bottom:none}
 
 <div class="client-bar" id="client-bar" role="status" hidden>
   <span><span data-i18n="c_working">You are working for</span> <strong id="client-name"></strong></span>
+  <button type="button" class="e-go" id="client-mandate" onclick="showMandateOfClient()" data-i18n="c_mandate_missing" hidden></button>
   <button class="btn btn-secondary btn-sm" onclick="closeClient()" data-i18n="c_back">Back to all clients</button>
 </div>
 
@@ -767,6 +768,7 @@ tbody tr:last-child td{border-bottom:none}
       <button type="button" class="btn btn-secondary btn-sm" onclick="removeClient()" data-i18n="c_remove">Remove from my clients</button>
       <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('client-details').close()" data-i18n="d_close">Close</button>
     </div>
+    <div class="c-mandate" id="cd-mandate"></div>
   </form>
 </dialog>
 

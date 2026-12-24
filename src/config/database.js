@@ -42,6 +42,7 @@ function migrate() {
     'ALTER TABLE tenants ADD COLUMN is_office INTEGER DEFAULT 0',
     'ALTER TABLE tenants ADD COLUMN office_code TEXT',
     'CREATE UNIQUE INDEX IF NOT EXISTS idx_tenants_office_code ON tenants(office_code)',
+    'ALTER TABLE office_clients ADD COLUMN mandate TEXT',
   ];
 
   for (const stmt of alterStatements) {

@@ -24,6 +24,28 @@ router.post('/', rateLimiter({ maxRequests: 20, windowMs: 60000 }), validate(cod
   res.status(req.body.agree ? 201 : 200).json({ name: office.name });
 });
 
+// The company gives the office a billing mandate: the office may make out its invoices in its name.
+// What the company agrees to is the text on the screen, `MANDATE_TEXT` says which one.
+const MANDATE_TEXT = '2026-12';
+router.put('/:id/mandate', (req, res) => {
+  const { tenantId, id: userId } = req.user;
+  const now = new Date().toISOString();
+  if (!Client.hasAccess(req.params.id, tenantId) || !Client.setMandate(req.params.id, tenantId, { date: now.slice(0, 10), by: 'client', recordedAt: now, recordedBy: userId, text: MANDATE_TEXT })) {
+    return res.status(404).json({ error: 'This office does not have access' });
+  }
+  AuditService.log(tenantId, userId, 'mandate.given', 'accountant', req.params.id, null, req);
+  AuditService.log(req.params.id, null, 'mandate.given', 'client', tenantId, null, req);
+  res.json(Client.findOffices(tenantId));
+});
+
+router.delete('/:id/mandate', (req, res) => {
+  const { tenantId, id: userId } = req.user;
+  if (!Client.setMandate(req.params.id, tenantId, null)) return res.status(404).json({ error: 'This office does not have access' });
+  AuditService.log(tenantId, userId, 'mandate.removed', 'accountant', req.params.id, null, req);
+  AuditService.log(req.params.id, null, 'mandate.removed', 'client', tenantId, null, req);
+  res.json(Client.findOffices(tenantId));
+});
+
 router.delete('/:id', (req, res) => {
   const { tenantId, id: userId } = req.user;
   if (!Client.unlink(req.params.id, tenantId)) return res.status(404).json({ error: 'This office does not have access' });
