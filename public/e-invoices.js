@@ -4,7 +4,7 @@
 const E_INVOICE_TEXT = {
   en: {
     e_nav: 'Create e-invoices', e_upload: 'Upload an invoice', e_blank: 'Write one here',
-    e_intro: 'Upload an invoice you want to send, as a PDF, Word or Excel file. We read it, ask you about anything unclear, and make an e-invoice file that follows the French rules. Sending it from here is not available yet.',
+    e_intro: 'Upload an invoice you want to send, as a PDF, Word or Excel file. We read it, ask you about anything unclear, and make an e-invoice file that follows the French rules. Your own page stays as it is whenever it can. Sending it from here is not available yet.',
     e_empty: 'No e-invoices yet. Upload an invoice to make your first one.',
     e_status_draft: 'To complete', e_status_ready: 'Ready', e_customer: 'Customer', e_back: 'All e-invoices',
     e_to_answer: 'Please answer these points', e_none: 'Nothing is missing. Compare the details with your invoice, then make the file.',
@@ -15,6 +15,15 @@ const E_INVOICE_TEXT = {
     e_make: 'Make the e-invoice', e_save: 'Save for later', e_download: 'Download the e-invoice', e_original: 'Open the uploaded file', e_change: 'Change it', e_delete: 'Delete',
     e_change_sure: 'Change this e-invoice? The file is removed and has to be made again. If you already sent it to your customer, make a credit note instead.',
     e_delete_sure: 'Delete this e-invoice and its files? This cannot be undone.',
+    e_type_deposit: 'Deposit invoice', e_person: 'This customer is a private person, not a business',
+    e_person_note: 'A private person gets this invoice as a normal PDF. It does not go through the e-invoice network. The tax office has to be told about such sales in another way (e-reporting), which this app does not do yet.',
+    e_has_deposit: 'A deposit was already paid on this invoice', e_dep_amount: 'Deposit paid, VAT included', e_dep_number: 'Number of your deposit invoice, if you made one', e_dep_date: 'Date of the deposit',
+    e_prepaid: 'Already paid', e_due: 'Still to pay', e_above: 'The deposit is higher than the total', e_person_reverse: 'A private person cannot pay the VAT in your place. Choose another reason, or untick “private person”.',
+    e_mismatch_intro: 'Your file and these lines do not give the same amounts:', e_mismatch_line: '{label}: your file says {stated}, these lines give {calculated}', e_mismatch_end: 'Correct the lines, or accept the new amounts.',
+    e_page: 'The page of your invoice', e_page_own: 'The e-invoice will show your own page, as you uploaded it.', e_page_added: 'We add these lines under it, because an e-invoice needs them and your page does not have them:',
+    e_page_standard: 'The e-invoice will show our standard page with these details, not the page you uploaded.', e_use_standard: 'Use the standard page instead', e_use_own: 'Keep my own page',
+    e_page_changed: 'These details are not what we read on your page: {fields}. Does your page show them as they are entered here?', e_page_yes: 'Yes, keep my page', e_page_no: 'No, use the standard page',
+    e_page_kept: 'It shows your own page.', e_page_not_kept: 'Your own page could not be kept, so it shows our standard page.', e_paid_short: 'Paid',
     e_main: 'Invoice', e_seller: 'Your company', e_buyer: 'Your customer', e_lines: 'What you are invoicing', e_payment: 'Payment and legal wording',
     e_type: 'Type', e_type_invoice: 'Invoice', e_type_credit: 'Credit note', e_number: 'Invoice number', e_issueDate: 'Invoice date', e_dueDate: 'Due date', e_deliveryDate: 'Delivery or end of service, if on another day', e_currency: 'Currency',
     e_operation: 'What you sell', e_goods: 'Goods', e_services: 'Services', e_mixed: 'Goods and services', e_choose: 'Choose…',
@@ -29,11 +38,11 @@ const E_INVOICE_TEXT = {
     e_iban: 'IBAN', e_latePenalty: 'Late payment penalties', e_earlyPayment: 'Early payment discount, or that there is none',
     e_missing: 'Missing', e_invalid: 'This does not look right', e_unsupported: 'Only euros are possible for now', e_before: 'The due date is before the invoice date', e_mixed_vat: 'A business without VAT cannot charge VAT on other lines',
     e_negative_price: 'Use a negative quantity instead of a negative price', e_negative_total: 'The total is below zero. Make a credit note instead.', e_used: 'You already used this number', e_missing_lines: 'Add at least one line', e_same: 'Seller and customer have the same SIREN',
-    e_mismatch: 'Your file says {stated}, but these lines add up to {calculated}. Correct the lines, or accept the new total.', e_accept: 'The new total is right', e_suggest: 'Use {value}',
+    e_accept: 'The new amounts are right', e_suggest: 'Use {value}',
   },
   fr: {
     e_nav: 'Créer des factures', e_upload: 'Ajouter une facture', e_blank: 'La saisir ici',
-    e_intro: 'Ajoutez une facture à envoyer, en PDF, Word ou Excel. Nous la lisons, nous vous posons des questions sur ce qui n’est pas clair, puis nous créons un fichier de facture électronique conforme aux règles françaises. L’envoi depuis cette page n’est pas encore possible.',
+    e_intro: 'Ajoutez une facture à envoyer, en PDF, Word ou Excel. Nous la lisons, nous vous posons des questions sur ce qui n’est pas clair, puis nous créons un fichier de facture électronique conforme aux règles françaises. Votre propre page est conservée chaque fois que c’est possible. L’envoi depuis cette page n’est pas encore possible.',
     e_empty: 'Aucune facture électronique pour le moment. Ajoutez une facture pour créer la première.',
     e_status_draft: 'À compléter', e_status_ready: 'Prête', e_customer: 'Client', e_back: 'Toutes les factures',
     e_to_answer: 'Merci de compléter ces points', e_none: 'Il ne manque rien. Comparez avec votre facture, puis créez le fichier.',
@@ -44,6 +53,15 @@ const E_INVOICE_TEXT = {
     e_make: 'Créer la facture électronique', e_save: 'Enregistrer pour plus tard', e_download: 'Télécharger la facture électronique', e_original: 'Ouvrir le fichier ajouté', e_change: 'Modifier', e_delete: 'Supprimer',
     e_change_sure: 'Modifier cette facture ? Le fichier est supprimé et devra être recréé. Si vous l’avez déjà envoyée à votre client, faites plutôt un avoir.',
     e_delete_sure: 'Supprimer cette facture électronique et ses fichiers ? Cette action est définitive.',
+    e_type_deposit: 'Facture d’acompte', e_person: 'Ce client est un particulier, pas une entreprise',
+    e_person_note: 'Un particulier reçoit cette facture comme un PDF ordinaire. Elle ne passe pas par le réseau de facturation électronique. Ces ventes doivent être déclarées autrement à l’administration (e-reporting), ce que cette application ne fait pas encore.',
+    e_has_deposit: 'Un acompte a déjà été versé sur cette facture', e_dep_amount: 'Acompte versé, TTC', e_dep_number: 'Numéro de votre facture d’acompte, si vous en avez fait une', e_dep_date: 'Date de l’acompte',
+    e_prepaid: 'Déjà versé', e_due: 'Reste à payer', e_above: 'L’acompte est supérieur au total', e_person_reverse: 'Un particulier ne peut pas autoliquider la TVA. Choisissez un autre motif ou décochez « particulier ».',
+    e_mismatch_intro: 'Votre fichier et ces lignes ne donnent pas les mêmes montants :', e_mismatch_line: '{label} : votre fichier indique {stated}, ces lignes donnent {calculated}', e_mismatch_end: 'Corrigez les lignes ou acceptez les nouveaux montants.',
+    e_page: 'La page de votre facture', e_page_own: 'La facture électronique montrera votre propre page, telle que vous l’avez ajoutée.', e_page_added: 'Nous ajoutons ces lignes en dessous, car une facture électronique en a besoin et votre page ne les contient pas :',
+    e_page_standard: 'La facture électronique montrera notre page standard avec ces informations, et non la page que vous avez ajoutée.', e_use_standard: 'Utiliser plutôt la page standard', e_use_own: 'Garder ma propre page',
+    e_page_changed: 'Ces informations ne sont pas celles lues sur votre page : {fields}. Votre page les indique-t-elle telles qu’elles sont saisies ici ?', e_page_yes: 'Oui, garder ma page', e_page_no: 'Non, utiliser la page standard',
+    e_page_kept: 'Elle montre votre propre page.', e_page_not_kept: 'Votre page n’a pas pu être conservée : le fichier montre notre page standard.', e_paid_short: 'Payée',
     e_main: 'Facture', e_seller: 'Votre entreprise', e_buyer: 'Votre client', e_lines: 'Ce que vous facturez', e_payment: 'Paiement et mentions légales',
     e_type: 'Type', e_type_invoice: 'Facture', e_type_credit: 'Avoir', e_number: 'Numéro de facture', e_issueDate: 'Date de facture', e_dueDate: 'Échéance', e_deliveryDate: 'Livraison ou fin de prestation, si un autre jour', e_currency: 'Devise',
     e_operation: 'Ce que vous vendez', e_goods: 'Des biens', e_services: 'Des services', e_mixed: 'Des biens et des services', e_choose: 'Choisir…',
@@ -58,11 +76,11 @@ const E_INVOICE_TEXT = {
     e_iban: 'IBAN', e_latePenalty: 'Pénalités de retard', e_earlyPayment: 'Escompte pour paiement anticipé, ou son absence',
     e_missing: 'À compléter', e_invalid: 'Cette information semble incorrecte', e_unsupported: 'Seul l’euro est possible pour le moment', e_before: 'L’échéance est avant la date de facture', e_mixed_vat: 'En franchise de TVA, aucune ligne ne peut avoir de TVA',
     e_negative_price: 'Utilisez une quantité négative plutôt qu’un prix négatif', e_negative_total: 'Le total est inférieur à zéro. Faites plutôt un avoir.', e_used: 'Vous avez déjà utilisé ce numéro', e_missing_lines: 'Ajoutez au moins une ligne', e_same: 'Le vendeur et le client ont le même SIREN',
-    e_mismatch: 'Votre fichier indique {stated}, mais le total de ces lignes est de {calculated}. Corrigez les lignes ou acceptez le nouveau total.', e_accept: 'Le nouveau total est correct', e_suggest: 'Utiliser {value}',
+    e_accept: 'Les nouveaux montants sont corrects', e_suggest: 'Utiliser {value}',
   },
   es: {
     e_nav: 'Crear facturas', e_upload: 'Subir una factura', e_blank: 'Escribirla aquí',
-    e_intro: 'Suba una factura que quiera enviar, en PDF, Word o Excel. La leemos, le preguntamos lo que no esté claro y creamos un archivo de factura electrónica según las normas francesas. Todavía no es posible enviarla desde aquí.',
+    e_intro: 'Suba una factura que quiera enviar, en PDF, Word o Excel. La leemos, le preguntamos lo que no esté claro y creamos un archivo de factura electrónica según las normas francesas. Su propia página se conserva siempre que es posible. Todavía no es posible enviarla desde aquí.',
     e_empty: 'Todavía no hay facturas electrónicas. Suba una factura para crear la primera.',
     e_status_draft: 'Por completar', e_status_ready: 'Lista', e_customer: 'Cliente', e_back: 'Todas las facturas',
     e_to_answer: 'Complete estos puntos', e_none: 'No falta nada. Compare los datos con su factura y cree el archivo.',
@@ -73,6 +91,15 @@ const E_INVOICE_TEXT = {
     e_make: 'Crear la factura electrónica', e_save: 'Guardar para más tarde', e_download: 'Descargar la factura electrónica', e_original: 'Abrir el archivo subido', e_change: 'Modificar', e_delete: 'Eliminar',
     e_change_sure: '¿Modificar esta factura? El archivo se elimina y habrá que crearlo de nuevo. Si ya la envió a su cliente, haga una factura rectificativa.',
     e_delete_sure: '¿Eliminar esta factura electrónica y sus archivos? No se puede deshacer.',
+    e_type_deposit: 'Factura de anticipo', e_person: 'Este cliente es un particular, no una empresa',
+    e_person_note: 'Un particular recibe esta factura como un PDF normal. No pasa por la red de facturación electrónica. Estas ventas deben declararse a la administración de otra forma (e-reporting), algo que esta aplicación todavía no hace.',
+    e_has_deposit: 'Ya se pagó un anticipo de esta factura', e_dep_amount: 'Anticipo pagado, IVA incluido', e_dep_number: 'Número de su factura de anticipo, si hizo una', e_dep_date: 'Fecha del anticipo',
+    e_prepaid: 'Ya pagado', e_due: 'Pendiente de pago', e_above: 'El anticipo es mayor que el total', e_person_reverse: 'Un particular no puede pagar el IVA en su lugar. Elija otro motivo o desmarque «particular».',
+    e_mismatch_intro: 'Su archivo y estas líneas no dan los mismos importes:', e_mismatch_line: '{label}: su archivo indica {stated}, estas líneas dan {calculated}', e_mismatch_end: 'Corrija las líneas o acepte los nuevos importes.',
+    e_page: 'La página de su factura', e_page_own: 'La factura electrónica mostrará su propia página, tal como la subió.', e_page_added: 'Añadimos estas líneas debajo, porque una factura electrónica las necesita y su página no las tiene:',
+    e_page_standard: 'La factura electrónica mostrará nuestra página estándar con estos datos, no la página que subió.', e_use_standard: 'Usar la página estándar', e_use_own: 'Conservar mi página',
+    e_page_changed: 'Estos datos no son los que leímos en su página: {fields}. ¿Su página los muestra tal como están escritos aquí?', e_page_yes: 'Sí, conservar mi página', e_page_no: 'No, usar la página estándar',
+    e_page_kept: 'Muestra su propia página.', e_page_not_kept: 'No se pudo conservar su página, así que muestra nuestra página estándar.', e_paid_short: 'Pagada',
     e_main: 'Factura', e_seller: 'Su empresa', e_buyer: 'Su cliente', e_lines: 'Lo que factura', e_payment: 'Pago y textos legales',
     e_type: 'Tipo', e_type_invoice: 'Factura', e_type_credit: 'Abono', e_number: 'Número de factura', e_issueDate: 'Fecha de factura', e_dueDate: 'Vencimiento', e_deliveryDate: 'Entrega o fin del servicio, si es otro día', e_currency: 'Moneda',
     e_operation: 'Lo que vende', e_goods: 'Bienes', e_services: 'Servicios', e_mixed: 'Bienes y servicios', e_choose: 'Elegir…',
@@ -87,7 +114,7 @@ const E_INVOICE_TEXT = {
     e_iban: 'IBAN', e_latePenalty: 'Penalización por retraso', e_earlyPayment: 'Descuento por pronto pago, o su ausencia',
     e_missing: 'Falta', e_invalid: 'Este dato no parece correcto', e_unsupported: 'De momento solo es posible en euros', e_before: 'El vencimiento es anterior a la fecha de factura', e_mixed_vat: 'Una empresa sin IVA no puede cobrar IVA en otras líneas',
     e_negative_price: 'Use una cantidad negativa en lugar de un precio negativo', e_negative_total: 'El total es inferior a cero. Haga un abono.', e_used: 'Ya ha usado este número', e_missing_lines: 'Añada al menos una línea', e_same: 'El vendedor y el cliente tienen el mismo SIREN',
-    e_mismatch: 'Su archivo indica {stated}, pero estas líneas suman {calculated}. Corrija las líneas o acepte el nuevo total.', e_accept: 'El nuevo total es correcto', e_suggest: 'Usar {value}',
+    e_accept: 'Los nuevos importes son correctos', e_suggest: 'Usar {value}',
   },
 };
 for (const [lang, text] of Object.entries(E_INVOICE_TEXT)) Object.assign(DASHBOARD_TEXT[lang], text);
@@ -97,6 +124,7 @@ const UNIT_CHOICES = ['C62', 'HUR', 'DAY', 'MON', 'MTR', 'MTK', 'KGM', 'LTR', 'L
 
 let eInvoice = null; // the e-invoice on the screen, as the server last sent it
 let eDirty = false; // the customer typed something that is not saved yet
+let eCompanyNumbers = null; // the SIREN and VAT number that were on the screen before "private person" was ticked
 
 // === LIST ===
 async function loadEInvoices(page = 1) {
@@ -167,10 +195,10 @@ function eInput(path, options = {}) {
 }
 
 const eField = (path, options = {}) => `<div class="form-group${options.wide ? ' wide' : ''}">
-  <label for="${eId(path)}">${esc(tr(`e_${path.split('.').pop()}`))}</label>${eInput(path, options)}<p class="e-note" id="${eId(path)}-note"></p></div>`;
+  <label for="${eId(path)}">${esc(tr(options.label || `e_${path.split('.').pop()}`))}</label>${eInput(path, options)}<p class="e-note" id="${eId(path)}-note"></p></div>`;
 const eTick = (path, label) => `<label class="e-tick"><input type="checkbox" id="${eId(path)}" data-path="${path}" data-kind="tick"${valueAt(eInvoice.data, path) ? ' checked' : ''}> ${esc(tr(label))}</label>`;
 const eSection = (title, content) => `<fieldset class="settings-section e-section"><legend>${esc(tr(title))}</legend>${content}</fieldset>`;
-const eParty = (side) => `<div class="dash-form-grid">${eField(`${side}.name`, { wide: true })}${eField(`${side}.siren`, { max: 20 })}${eField(`${side}.vatId`, { max: 20 })}${eField(`${side}.street`, { wide: true })}${eField(`${side}.postcode`, { max: 10 })}${eField(`${side}.city`, { max: 100 })}${side === 'seller' ? eField('seller.legal', { wide: true, max: 300 }) : ''}</div>`;
+const eParty = (side, isPerson) => `<div class="dash-form-grid">${eField(`${side}.name`, { wide: true })}${isPerson ? '' : eField(`${side}.siren`, { max: 20 }) + eField(`${side}.vatId`, { max: 20 })}${eField(`${side}.street`, { wide: true })}${eField(`${side}.postcode`, { max: 10 })}${eField(`${side}.city`, { max: 100 })}${side === 'seller' ? eField('seller.legal', { wide: true, max: 300 }) : ''}</div>`;
 
 function eLine(line, i) {
   const cell = (key, options) => `<div class="e-cell e-${key}"><label for="${eId(`lines.${i}.${key}`)}">${esc(tr(`e_${key}`))}</label>${eInput(`lines.${i}.${key}`, options)}<p class="e-note" id="${eId(`lines.${i}.${key}`)}-note"></p></div>`;
@@ -189,19 +217,23 @@ function eForm() {
   const isCredit = data.type === 'credit';
   const noVat = data.lines.some((l) => l.vatRate === 0);
   return eSection('e_main', `<div class="dash-form-grid">
-      ${eField('type', { choices: [['invoice', tr('e_type_invoice')], ['credit', tr('e_type_credit')]] })}${eField('number', { max: 100 })}
+      ${eField('type', { choices: ['invoice', 'deposit', 'credit'].map((t) => [t, tr(`e_type_${t}`)]) })}${eField('number', { max: 100 })}
       ${eField('issueDate', { type: 'date' })}${eField('dueDate', { type: 'date' })}
       ${isCredit ? eField('originalNumber', { max: 100 }) + eField('originalDate', { type: 'date' }) : ''}
       ${eField('operation', { choices: [['', tr('e_choose')], ...['goods', 'services', 'mixed'].map((o) => [o, tr(`e_${o}`)])] })}${eField('deliveryDate', { type: 'date' })}
       ${data.currency === 'EUR' ? '' : eField('currency', { max: 3 })}
-    </div>${eTick('paid', 'e_paid')}`)
+    </div>${eTick('paid', 'e_paid')}
+    ${data.type === 'invoice' && !data.paid ? `<label class="e-tick"><input type="checkbox" id="e-has-deposit"${data.deposit ? ' checked' : ''}> ${esc(tr('e_has_deposit'))}</label>` : ''}
+    ${data.type === 'invoice' && !data.paid && data.deposit ? `<div class="dash-form-grid">${eField('deposit.amount', { kind: 'number', label: 'e_dep_amount' })}${eField('deposit.date', { type: 'date', label: 'e_dep_date' })}${eField('deposit.number', { wide: true, max: 100, label: 'e_dep_number' })}</div>` : ''}`)
     + eSection('e_seller', eParty('seller'))
-    + eSection('e_buyer', `${eParty('buyer')}<label class="e-tick"><input type="checkbox" id="e-delivered"${data.delivery ? ' checked' : ''}> ${esc(tr('e_delivered'))}</label>
+    + eSection('e_buyer', `${eTick('buyer.person', 'e_person')}${data.buyer.person ? `<p class="dash-note e-person">${esc(tr('e_person_note'))}</p>` : ''}
+      ${eParty('buyer', data.buyer.person)}<label class="e-tick"><input type="checkbox" id="e-delivered"${data.delivery ? ' checked' : ''}> ${esc(tr('e_delivered'))}</label>
       ${data.delivery ? `<div class="dash-form-grid">${eField('delivery.street', { wide: true })}${eField('delivery.postcode', { max: 10 })}${eField('delivery.city', { max: 100 })}</div>` : ''}`)
     + eSection('e_lines', `<div id="e-lines">${data.lines.map(eLine).join('')}</div>
       <button type="button" class="btn btn-secondary btn-sm" id="e-add">${esc(tr('e_add'))}</button>
       ${noVat ? `<div class="dash-form-grid">${eField('exemption', { wide: true, choices: [['', tr('e_choose')], ...['franchise', 'reverse', 'other'].map((x) => [x, tr(`e_ex_${x}`)])] })}${data.exemption === 'other' ? eField('exemptionText', { wide: true, max: 300 }) : ''}</div>` : ''}
-      <dl class="e-totals">${['net', 'vat', 'gross'].map((k) => `<dt>${esc(tr(`e_${k}`))}</dt><dd>${totals ? esc(money(totals[k])) : '–'}</dd>`).join('')}</dl>`)
+      <dl class="e-totals">${['net', 'vat', 'gross'].map((k) => `<dt>${esc(tr(`e_${k}`))}</dt><dd>${totals ? esc(money(totals[k])) : '–'}</dd>`).join('')}
+        ${totals && totals.due !== totals.gross ? `<dt>${esc(tr('e_prepaid'))}</dt><dd>${esc(money(totals.due - totals.gross))}</dd><dt>${esc(tr('e_due'))}</dt><dd>${esc(money(totals.due))}</dd>` : ''}</dl>`)
     + eSection('e_payment', `<div class="dash-form-grid">${eField('iban', { wide: true, max: 50 })}${eField('latePenalty', { wide: true, area: true, max: 500 })}${eField('earlyPayment', { wide: true, area: true, max: 500 })}</div>${eTick('onDebits', 'e_onDebits')}`);
 }
 
@@ -223,8 +255,16 @@ function readEForm() {
 }
 
 // === QUESTIONS ===
-function eReason({ field, reason, stated, calculated }) {
-  if (reason === 'mismatch') return eText('e_mismatch', { stated: money(stated), calculated: money(calculated) });
+const E_LABELS = { 'deposit.amount': 'e_dep_amount', 'deposit.number': 'e_dep_number', 'deposit.date': 'e_dep_date', layout: 'e_page', paid: 'e_paid_short', due: 'e_due' };
+
+function eReason({ field, reason, stated, differences, changed }) {
+  if (reason === 'mismatch') {
+    const lines = differences.map((d) => eText('e_mismatch_line', { label: tr(`e_${d.key}`), stated: money(d.stated), calculated: money(d.calculated) }));
+    return `${tr('e_mismatch_intro')} ${lines.join('; ')}. ${tr('e_mismatch_end')}`;
+  }
+  if (reason === 'changed') return eText('e_page_changed', { fields: eLabels(changed) });
+  if (reason === 'above') return tr('e_above');
+  if (reason === 'person') return tr('e_person_reverse');
   if (reason === 'differs') return eText('e_differs', { stated });
   if (reason === 'negative') return tr(field === 'total' ? 'e_negative_total' : 'e_negative_price');
   if (reason === 'mixed') return tr('e_mixed_vat');
@@ -234,9 +274,22 @@ function eReason({ field, reason, stated, calculated }) {
 }
 
 function eLabel(field) {
+  if (E_LABELS[field]) return tr(E_LABELS[field]);
   const [group, index, key] = field.split('.');
   if (group === 'lines' && key) return `${tr('e_line')} ${Number(index) + 1}, ${tr(`e_${key}`)}`;
   return index ? `${tr(`e_${group}`)}, ${tr(`e_${index}`)}` : tr(`e_${group}`);
+}
+
+/** "Your company (name, town), invoice number": several details, grouped by the part of the invoice they are in. */
+function eLabels(fields) {
+  const parts = new Map();
+  for (const field of fields) {
+    const [group, key] = field.split('.');
+    const inParty = ['seller', 'buyer'].includes(group) && key;
+    const part = inParty ? tr(`e_${group}`) : eLabel(field);
+    parts.set(part, (parts.get(part) || []).concat(inParty ? tr(`e_${key}`) : []));
+  }
+  return [...parts].map(([part, details]) => (details.length ? `${part} (${details.join(', ')})` : part)).join(', ');
 }
 
 function renderQuestions() {
@@ -246,7 +299,7 @@ function renderQuestions() {
   $('e-form').querySelectorAll('[aria-invalid]').forEach((input) => input.removeAttribute('aria-invalid'));
 
   if (status === 'ready') { box.innerHTML = `<p class="e-good">${esc(tr('e_ready'))}</p>`; return; }
-  const compare = readFrom ? `<p>${esc(tr(readFrom === 'ocr' ? 'e_compare_scan' : 'e_compare'))}</p>` : '';
+  const compare = readFrom ? `<p>${esc(tr(['ocr', 'photo'].includes(readFrom) ? 'e_compare_scan' : 'e_compare'))}</p>` : '';
   if (!questions.length) { box.innerHTML = compare + `<p class="e-good">${esc(tr('e_none'))}</p>`; return; }
 
   box.innerHTML = `${compare}<h3>${esc(tr('e_to_answer'))} (${questions.length})</h3><ul>${questions.map((q, i) => `<li>
@@ -254,6 +307,7 @@ function renderQuestions() {
     ${q.suggestion ? `<button type="button" class="btn btn-secondary btn-sm" data-suggest="${i}">${esc(eText('e_suggest', { value: q.suggestion }))}</button>` : ''}
     ${q.reason === 'differs' ? `<button type="button" class="btn btn-secondary btn-sm" data-confirm-seller>${esc(tr('e_right_company'))}</button>` : ''}
     ${q.reason === 'mismatch' ? `<button type="button" class="btn btn-secondary btn-sm" data-accept="${i}">${esc(tr('e_accept'))}</button>` : ''}
+    ${q.reason === 'changed' ? `<button type="button" class="btn btn-secondary btn-sm" data-layout="own">${esc(tr('e_page_yes'))}</button><button type="button" class="btn btn-secondary btn-sm" data-layout="standard">${esc(tr('e_page_no'))}</button>` : ''}
   </li>`).join('')}</ul>`;
 
   for (const q of questions) {
@@ -264,7 +318,8 @@ function renderQuestions() {
   }
   box.querySelectorAll('[data-go]').forEach((b) => {
     b.onclick = () => {
-      const input = $(eId(questions[b.dataset.go].field)) || $('e-lines');
+      const q = questions[b.dataset.go];
+      const input = $(eId(q.reason === 'changed' ? q.changed[0] : q.field)) || $('e-lines');
       input.scrollIntoView({ block: 'center', behavior: 'smooth' });
       input.focus({ preventScroll: true });
     };
@@ -272,10 +327,31 @@ function renderQuestions() {
   box.querySelectorAll('[data-suggest]').forEach((b) => {
     b.onclick = () => { const q = questions[b.dataset.suggest]; $(eId(q.field)).value = q.suggestion; saveEInvoice(); };
   });
+  box.querySelectorAll('[data-layout]').forEach((b) => { b.onclick = () => chooseLayout(b.dataset.layout); });
   box.querySelectorAll('[data-confirm-seller]').forEach((b) => { b.onclick = () => saveEInvoice((data) => { data.sellerConfirmed = true; }); });
   box.querySelectorAll('[data-accept]').forEach((b) => {
-    b.onclick = () => saveEInvoice((data) => { data.acceptedTotal = questions[b.dataset.accept].calculated; });
+    b.onclick = () => saveEInvoice((data) => { data.accepted = questions[b.dataset.accept].calculated; });
   });
+}
+
+/** Says which page the file shows, and lets the customer choose the other one. */
+function renderPage() {
+  const { page, status } = eInvoice;
+  const box = $('e-page');
+  box.hidden = !page.possible;
+  if (!page.possible) return;
+  if (status === 'ready') {
+    box.innerHTML = `<p>${esc(tr(page.keep ? 'e_page_kept' : page.wanted ? 'e_page_not_kept' : 'e_page_standard'))}</p>`;
+    return;
+  }
+  box.innerHTML = `<p>${esc(tr(page.keep ? 'e_page_own' : 'e_page_standard'))}
+      <button type="button" class="btn btn-secondary btn-sm" data-layout="${page.keep ? 'standard' : 'own'}">${esc(tr(page.keep ? 'e_use_standard' : 'e_use_own'))}</button></p>
+    ${page.added.length ? `<p>${esc(tr('e_page_added'))}</p><ul lang="fr">${page.added.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}`;
+}
+
+/** The customer chooses the page. A choice for their own page holds for the changes made so far. */
+function chooseLayout(layout) {
+  saveEInvoice((data) => { data.layout = layout; data.layoutFor = null; }, layout === 'own');
 }
 
 // === EDITOR ===
@@ -301,11 +377,19 @@ function renderEInvoice() {
   $('e-change').hidden = !isReady;
   $('e-original').hidden = !eInvoice.originalFilename;
   renderQuestions();
+  renderPage();
+  $('e-page').querySelectorAll('[data-layout]').forEach((b) => { b.onclick = () => chooseLayout(b.dataset.layout); });
 
   // Some answers decide which other fields are needed, so these are saved at once
-  const reload = ['type', 'exemption'].map(eId).concat([...$('e-form').querySelectorAll('[data-path$=".vatRate"]')].map((s) => s.id));
+  const reload = ['type', 'exemption', 'paid'].map(eId).concat([...$('e-form').querySelectorAll('[data-path$=".vatRate"]')].map((s) => s.id));
   reload.forEach((id) => { if ($(id)) $(id).onchange = () => saveEInvoice(); });
+  // A tick by mistake must not cost the company numbers that were read
+  $(eId('buyer.person')).onchange = () => saveEInvoice(({ buyer }) => {
+    if (buyer.person) eCompanyNumbers = { id: eInvoice.id, siren: buyer.siren, vatId: buyer.vatId };
+    else if (eCompanyNumbers?.id === eInvoice.id) Object.assign(buyer, { siren: eCompanyNumbers.siren, vatId: eCompanyNumbers.vatId });
+  });
   $('e-delivered').onchange = () => saveEInvoice((data) => { data.delivery = $('e-delivered').checked ? {} : null; });
+  if ($('e-has-deposit')) $('e-has-deposit').onchange = () => saveEInvoice((data) => { data.deposit = $('e-has-deposit').checked ? {} : null; });
   $('e-add').onclick = () => saveEInvoice((data) => { data.lines.push({ quantity: 1, vatRate: data.lines.at(-1)?.vatRate ?? null }); });
   $('e-form').querySelectorAll('[data-remove]').forEach((b) => {
     b.onclick = () => saveEInvoice((data) => { data.lines.splice(Number(b.dataset.remove), 1); });
@@ -314,12 +398,16 @@ function renderEInvoice() {
 }
 
 /** Saves what is on the screen, after an optional change to it, and shows what is still open. */
-async function saveEInvoice(change) {
+async function saveEInvoice(change, keepOwnPage = false) {
   const data = readEForm();
   if (change) change(data);
   const { id } = eInvoice;
   const focused = document.activeElement?.id;
-  const saved = await attempt(() => API.request('PUT', `/e-invoices/${id}`, data));
+  let saved = await attempt(() => API.request('PUT', `/e-invoices/${id}`, data));
+  // "Keep my page" is an answer for the details that differ from the page right now
+  if (saved && keepOwnPage && saved.page.changed.length) {
+    saved = await attempt(() => API.request('PUT', `/e-invoices/${id}`, { ...saved.data, layoutFor: saved.page.changed.join(',') }));
+  }
   if (!saved || eInvoice?.id !== id) return null;
   eInvoice = saved;
   eDirty = false;

@@ -36,7 +36,7 @@ test('reads the same amount from the same PDF every time', async () => {
 
 test('reads a photo', async () => {
   const result = await read('photo.png', invoicePng());
-  assert.equal(result.source, 'ocr');
+  assert.equal(result.source, 'photo');
   assertInvoice(result.fields);
 });
 

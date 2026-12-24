@@ -16,12 +16,12 @@ function fail(message, statusCode) {
 }
 
 /** Reads the main details, and with `withLines` also the invoice lines and addresses. */
-function readInvoice(filePath, { ownName, withLines = false } = {}) {
+function readInvoice(filePath, { ownName, withLines = false, pageDir } = {}) {
   return new Promise((resolve, reject) => {
     if (waiting.length >= MAX_WAITING) {
       return reject(fail('Many invoices are being read right now. Please try again in a minute.', 503));
     }
-    waiting.push({ filePath, ownName, withLines, resolve, reject });
+    waiting.push({ filePath, ownName, withLines, pageDir, resolve, reject });
     next();
   });
 }
@@ -29,7 +29,7 @@ function readInvoice(filePath, { ownName, withLines = false } = {}) {
 function next() {
   if (running >= MAX_RUNNING || waiting.length === 0) return;
   running++;
-  const { filePath, ownName, withLines, resolve, reject } = waiting.shift();
+  const { filePath, ownName, withLines, pageDir, resolve, reject } = waiting.shift();
 
   const child = fork(path.join(__dirname, 'worker.js'), [], {
     env: { PATH: process.env.PATH },
@@ -60,7 +60,10 @@ function next() {
   child.on('error', (err) => finish(reject, err));
   child.on('exit', () => finish(reject, fail('This file could not be read.', 422)));
 
-  child.send({ filePath: path.resolve(filePath), ownName, withLines });
+  child.send({ filePath: path.resolve(filePath), ownName, withLines, pageDir: pageDir && path.resolve(pageDir) });
 }
 
-module.exports = { readInvoice };
+/** Gets the page of an uploaded invoice ready to be kept as the visible page. See page.js. */
+const preparePage = async (filePath, pageDir) => (await readInvoice(filePath, { pageDir })).page;
+
+module.exports = { readInvoice, preparePage };

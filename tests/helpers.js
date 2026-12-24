@@ -20,7 +20,7 @@ async function startApp() {
   let n = 0;
   const addresses = new Map();
 
-  async function call(method, url, { token, key, client, json, file, fields } = {}) {
+  async function call(method, url, { token, key, client, json, file, fields, binary } = {}) {
     // Each account comes from its own address, so the request limits don't add up across tests
     const headers = { 'X-Forwarded-For': addresses.get(token) || '192.0.2.1' };
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -37,7 +37,8 @@ async function startApp() {
     }
     const res = await fetch(base + url, { method, headers, body });
     const type = res.headers.get('content-type') || '';
-    return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : await res.text() };
+    const answer = type.includes('json') ? await res.json() : binary ? Buffer.from(await res.arrayBuffer()) : await res.text();
+    return { status: res.status, headers: res.headers, body: answer };
   }
 
   async function register(companyName = 'Test Company', details = {}) {

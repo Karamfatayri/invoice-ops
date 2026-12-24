@@ -24,9 +24,15 @@ const GROSS = [
   /\b(?:grand total|total (?:incl|including|inc)\b|invoice total|amount due|total due|balance due|total amount)/i,
   /\b(?:gesamtbetrag|rechnungsbetrag|bruttobetrag|gesamtsumme|endbetrag|zahlbetrag|brutto)\b/i,
   /\b(?:total factura|importe total|total a pagar|total con iva|total iva incl)/i,
-  /\b(?:net|total|reste|montant) (?:a|a) payer\b/i,
   /^total\b(?!.*(?:\bh\.?t\b|hors|tva|vat|tax|net|excl|ust|mwst|iva|qty|quantit))/i,
 ];
+// What is still to pay. It is less than the total when a part was paid before.
+const DUE_AMOUNT = [
+  /\b(?:net|total|reste|montant|solde)(?: restant)? a (?:payer|regler)\b/i,
+  /\b(?:reste|solde|montant)(?: restant)? du\b(?=\s*(?::|\d|€|\s{2}|$))/i,
+];
+const DEPOSIT = /\b(?:acomptes?|arrhes|avances? (?:versee?|recue?)s?|deja (?:regle|paye|verse)e?s?|deposit|prepaid)\b/i;
+const NOT_PAID_YET = /\b(?:a (?:verser|regler|payer)|demandes?|sera|seront)\b/i;
 const NET = [
   /\b(?:total|montant|sous-total)(?: net)? (?:h\.?t\.?(?![a-z])|hors taxes?)/i,
   /\b(?:sub-?\s?total|sous-total|net total|total net|net amount|total (?:excl|before))/i,
@@ -69,6 +75,36 @@ function firstAmount(lines, patterns) {
     if (amount !== null) return amount;
   }
   return null;
+}
+
+/**
+ * What was paid before this invoice. Several deposits are added up. When the total and the rest
+ * to pay are known, only an amount that explains the difference counts.
+ */
+function findDeposit(lines, gross, due) {
+  const found = lines.filter((l) => DEPOSIT.test(bare(l)) && !NOT_PAID_YET.test(bare(l)) && !DUE_AMOUNT.some((p) => p.test(bare(l))))
+    .map((l) => ({ line: l, amount: Math.abs(amountsIn(l).pop() ?? 0) })).filter((d) => d.amount);
+  if (!found.length || (gross !== null && due !== null && round(gross - due) === 0)) return null;
+  const sum = round(found.reduce((total, d) => total + d.amount, 0));
+  const paid = gross !== null && due !== null ? round(gross - due) : null;
+  const one = paid !== null && sum !== paid && found.find((d) => d.amount === paid);
+  const { line } = one || found[0];
+  const number = bare(line).match(/factures?(?: d['’]acompte)?\s*(?:n\s?[°ºo]\.?)?\s*((?=\S*\d)[A-Z0-9][\w/-]*)/i)?.[1] || null;
+  return { amount: one ? one.amount : sum, number, date: datesIn(line)[0] || null };
+}
+
+/** "Payée le 22/12/2026", "Facture acquittée". */
+function findPaid(lines) {
+  const line = lines.find((l) => /\b(?:facture )?(?:payee|acquittee|reglee)\b/i.test(bare(l)) && !DEPOSIT.test(bare(l))
+    && (datesIn(l).length || /^\W*(?:facture )?(?:payee|acquittee|reglee)\W*$/i.test(bare(l))));
+  return line ? { date: datesIn(line)[0] || null } : null;
+}
+
+/** "à réception" is 0 days, "à 30 jours" is 30. The end of a month is left to the customer. */
+function findTermDays(lines) {
+  const line = lines.map(bare).find((l) => /paiement|reglement|virement|payable|echeance/i.test(l) && /reception|comptant|\b\d{1,2} jours\b/i.test(l) && !/fin de mois|penalite|retard/i.test(l));
+  if (!line) return null;
+  return Number(line.match(/\b(\d{1,2}) jours\b/i)?.[1] ?? 0);
 }
 
 function percentagesIn(line) {
@@ -129,6 +165,7 @@ function isoDate(year, month, day) {
 }
 
 const DUE = /echeance|echeance|due date|\bdue\b|date limite|a regler|payer avant|payable|fallig|zahlbar|vencimiento/i;
+const DONE = /date (?:d['’]intervention|(?:de |d['’])(?:la )?(?:livraison|prestation|execution|realisation|fin (?:de|des) \w+)|des travaux)|\blivree? le\b/i;
 const ISSUED = /date (?:de (?:la )?facture|d['’]emission|de facturation|facture)|(?:invoice|issue|billing) date|date of issue|emise? le|rechnungsdatum|fecha de (?:factura|emision)|^\s*(?:date|datum|fecha)\b/i;
 const OTHER_DATE = /livraison|prestation|periode|period|delivery|commande|order|liefer|leistung|entrega/i;
 
@@ -168,6 +205,12 @@ function findNumber(lines) {
       const value = numberAt(below[column]);
       if (value) return value;
     }
+  }
+  // "FACTURE" with "N° F-2026-031" beside it or below it
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].split(COLUMN_GAP).map((c) => bare(c).match(/^(?:numero|num\.?|n\s?[°º])\s*[:.]?\s*(\S*\d\S*)$/i)).find(Boolean);
+    const value = match && /\b(?:facture|avoir)\b/i.test(bare(`${lines[i - 1] || ''} ${lines[i]}`)) && numberAt(match[1]);
+    if (value) return value;
   }
   // "Facture FA-2026-014" or "INVOICE 2026-014"
   for (const line of lines) {
@@ -268,9 +311,13 @@ function parseText(raw, { ownName } = {}) {
 
   const vat = findVat(lines);
   const net = firstAmount(lines, NET);
-  const gross = firstAmount(lines, GROSS);
+  const due = firstAmount(lines, DUE_AMOUNT);
+  let gross = firstAmount(lines, GROSS.slice(0, -1));
+  const deposit = findDeposit(lines, gross, due);
+  if (gross === null && due !== null) gross = round(due + (deposit?.amount || 0));
+  gross ??= firstAmount(lines, GROSS.slice(-1));
   const dueDate = dateFor(lines, DUE);
-  const date = dateFor(lines.map((l) => (DUE.test(bare(l)) && !ISSUED.test(bare(l)) ? '' : l)), ISSUED)
+  const date = dateFor(lines.map((l) => ((DUE.test(bare(l)) && !ISSUED.test(bare(l))) || DONE.test(bare(l)) ? '' : l)), ISSUED)
     ?? lines.filter((l) => !DUE.test(bare(l)) && !OTHER_DATE.test(bare(l))).flatMap(datesIn)[0] ?? null;
   const buyerName = findBuyer(lines);
   const sirens = findSirens(text);
@@ -291,6 +338,7 @@ function parseText(raw, { ownName } = {}) {
       vatRate: vat.rate,
       currency: CURRENCIES.find(([pattern]) => pattern.test(text))?.[1] ?? null,
     },
+    payment: { due, deposit, paid: findPaid(lines), termDays: findTermDays(lines), deliveryDate: dateFor(lines, DONE) },
     mentions: {
       companyIds: sirens,
       vatIds: findVatIds(text),
@@ -299,4 +347,4 @@ function parseText(raw, { ownName } = {}) {
   };
 }
 
-module.exports = { parseText, bare, findSirens, findVatIds, passesLuhn, MENTIONS, BUYER };
+module.exports = { parseText, bare, datesIn, findSirens, findVatIds, passesLuhn, MENTIONS, BUYER };
