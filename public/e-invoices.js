@@ -5,6 +5,7 @@ const E_INVOICE_TEXT = {
   en: {
     e_nav: 'Create e-invoices', e_upload: 'Upload an invoice', e_blank: 'Write one here',
     e_intro: 'Upload an invoice you want to send, as a PDF, Word or Excel file. We read it, ask you about anything unclear, and make an e-invoice file that follows the French rules. Your own page stays as it is whenever it can. Sending it from here is not available yet.',
+    e_intro_linked: 'Upload an invoice you want to send, as a PDF, Word or Excel file. We read it, ask you about anything unclear, and make an e-invoice file that follows the French rules. Your own page stays as it is whenever it can. Then you send it from here.',
     e_empty: 'No e-invoices yet. Upload an invoice to make your first one.',
     e_status_draft: 'To complete', e_status_ready: 'Ready', e_customer: 'Customer', e_back: 'All e-invoices',
     e_to_answer: 'Please answer these points', e_none: 'Nothing is missing. Compare the details with your invoice, then make the file.',
@@ -54,10 +55,36 @@ const E_INVOICE_TEXT = {
     e_check_which: '{name} has {count} e-invoice addresses, and none is its SIREN alone. Ask your customer which one to use.', e_check_more: 'Only the first {shown} are shown.',
     e_check_use: 'Use this address', e_address_now: 'E-invoice address of this customer: {address}', e_electronicAddress: 'E-invoice address',
     e_check_source: 'Source: annuaire de la facturation électronique, the French tax office’s directory, read through Super PDP.',
+    e_send: 'Send to your customer', e_sending: 'Sending…',
+    e_send_sure: 'Send invoice {number} to {buyer}? Once it is sent, it can no longer be changed or deleted here. A mistake is then corrected with a credit note.',
+    e_send_sure_test: 'Test mode: invoice {number} goes to the test service of the platform and reaches no real company. Send it?',
+    e_linked: 'You can send this invoice from here: this account is linked to the registered platform Super PDP for {company} ({number}).',
+    e_linked_test: 'The link is in test mode: what you send goes to the test service of the platform and reaches no real company.',
+    e_link_broken: 'The platform no longer accepts the link with this account. Nothing can be sent from here for now.',
+    e_sent_on: 'Sent through the platform on {date}.', e_sent_test: 'Sent in test mode on {date}. It reached no real company.', e_sent_steps: 'What happened since:',
+    e_sent_unknown: 'The platform did not answer when this invoice was sent, so it is not known yet whether it has it. Check again in a few minutes. Until then the invoice stays as it is.', e_sent_check: 'Check again',
+    e_sent_rejected: 'This invoice was rejected on the way and did not reach your customer. Change it to correct the fault, make the file again and send it again.',
+    e_sent_refused: 'Your customer refused this invoice. It stays as it is and can no longer be changed here. A refusal takes the invoice out of the tax office’s VAT count, so ask your accountant how to cancel it in your books before you make a credit note or a new invoice.',
+    e_sent_reason: 'Reason given: {reason}', e_sent_more: 'Only the last {shown} steps are shown.',
+    e_send_faults: 'The platform’s checker finds these faults, so the invoice was not sent. They are given in its own words.', e_send_fault_unknown: 'The checker says that the file is not valid, without saying why.',
+    e_send_refused: 'The platform did not take this invoice. Its reason: {reason}',
+    e_send_no_address: 'The platform cannot find where this customer receives e-invoices, so it did not take the invoice. Press “Change it”, check the customer’s e-invoice address, make the file again and send it again.',
+    e_send_other_company: 'This account is linked to {company} ({number}), and this invoice is from another company. Nothing was sent.',
+    e_send_person: 'An invoice to a private person does not go through the platform. Download it and send it yourself.',
+    e_send_mandate: 'Record the billing mandate of this client first. Without it you may not send invoices in its name.',
+    e_send_down: 'The platform does not answer at the moment. The invoice was not sent. Try again later.', e_send_unlinked: 'The platform no longer accepts the link with this account. Nothing was sent.',
+    e_send_changed: 'This invoice was changed at the same time. Open it again.', e_send_busy: 'This invoice is being sent right now. Wait a moment.',
+    e_status_sent: 'Sent', e_status_unknown: 'Sending not confirmed', e_status_rejected: 'Rejected, to correct', e_test_tag: 'test',
+    e_st_api_uploaded: 'Taken by the platform', e_st_api_validated: 'Checked by the platform', e_st_api_invalid: 'Fault found by the platform: not sent',
+    e_st_api_sent: 'Sent to your customer’s platform', e_st_api_rejected: 'Rejected by your customer’s platform', e_st_api_acknowledged: 'Receipt confirmed by your customer’s platform', e_st_api_accepted: 'Accepted by your customer’s platform',
+    e_st_fr_200: 'Submitted', e_st_fr_201: 'Sent by the platform', e_st_fr_202: 'Received by your customer’s platform', e_st_fr_203: 'Made available to your customer', e_st_fr_204: 'Taken in hand by your customer',
+    e_st_fr_205: 'Approved by your customer', e_st_fr_206: 'Partly approved', e_st_fr_207: 'Disputed', e_st_fr_208: 'On hold', e_st_fr_209: 'Completed', e_st_fr_210: 'Refused by your customer',
+    e_st_fr_211: 'Payment sent by your customer', e_st_fr_212: 'Payment received', e_st_fr_213: 'Rejected', e_st_fr_501: 'Inadmissible',
   },
   fr: {
     e_nav: 'Créer des factures', e_upload: 'Ajouter une facture', e_blank: 'La saisir ici',
     e_intro: 'Ajoutez une facture à envoyer, en PDF, Word ou Excel. Nous la lisons, nous vous posons des questions sur ce qui n’est pas clair, puis nous créons un fichier de facture électronique conforme aux règles françaises. Votre propre page est conservée chaque fois que c’est possible. L’envoi depuis cette page n’est pas encore possible.',
+    e_intro_linked: 'Ajoutez une facture à envoyer, en PDF, Word ou Excel. Nous la lisons, nous vous posons des questions sur ce qui n’est pas clair, puis nous créons un fichier de facture électronique conforme aux règles françaises. Votre propre page est conservée chaque fois que c’est possible. Vous l’envoyez ensuite d’ici.',
     e_empty: 'Aucune facture électronique pour le moment. Ajoutez une facture pour créer la première.',
     e_status_draft: 'À compléter', e_status_ready: 'Prête', e_customer: 'Client', e_back: 'Toutes les factures',
     e_to_answer: 'Merci de compléter ces points', e_none: 'Il ne manque rien. Comparez avec votre facture, puis créez le fichier.',
@@ -107,10 +134,36 @@ const E_INVOICE_TEXT = {
     e_check_which: '{name} a {count} adresses de facturation électronique, et aucune n’est son SIREN seul. Demandez à votre client laquelle utiliser.', e_check_more: 'Seules les {shown} premières sont affichées.',
     e_check_use: 'Utiliser cette adresse', e_address_now: 'Adresse de facturation électronique de ce client : {address}', e_electronicAddress: 'Adresse de facturation électronique',
     e_check_source: 'Source : annuaire de la facturation électronique (DGFiP), consulté par l’intermédiaire de Super PDP.',
+    e_send: 'Envoyer à votre client', e_sending: 'Envoi en cours…',
+    e_send_sure: 'Envoyer la facture {number} à {buyer} ? Une fois envoyée, elle ne peut plus être modifiée ni supprimée ici. Une erreur se corrige alors par un avoir.',
+    e_send_sure_test: 'Mode test : la facture {number} part vers le service de test de la plateforme et n’arrive chez aucune vraie entreprise. L’envoyer ?',
+    e_linked: 'Vous pouvez envoyer cette facture d’ici : ce compte est relié à la plateforme agréée Super PDP pour {company} ({number}).',
+    e_linked_test: 'Le lien est en mode test : ce que vous envoyez part vers le service de test de la plateforme et n’arrive chez aucune vraie entreprise.',
+    e_link_broken: 'La plateforme n’accepte plus le lien avec ce compte. Rien ne peut être envoyé d’ici pour le moment.',
+    e_sent_on: 'Envoyée via la plateforme le {date}.', e_sent_test: 'Envoyée en mode test le {date}. Elle n’est arrivée chez aucune vraie entreprise.', e_sent_steps: 'Ce qui s’est passé depuis :',
+    e_sent_unknown: 'La plateforme n’a pas répondu au moment de l’envoi : on ne sait pas encore si elle a reçu cette facture. Vérifiez de nouveau dans quelques minutes. D’ici là, la facture reste telle quelle.', e_sent_check: 'Vérifier de nouveau',
+    e_sent_rejected: 'Cette facture a été rejetée en chemin et n’est pas arrivée chez votre client. Modifiez-la pour corriger l’erreur, recréez le fichier et envoyez-la de nouveau.',
+    e_sent_refused: 'Votre client a refusé cette facture. Elle reste telle quelle et ne peut plus être modifiée ici. Un refus annule le précomptage de TVA de la facture : voyez avec votre expert-comptable comment l’annuler dans vos comptes avant d’émettre un avoir ou une nouvelle facture.',
+    e_sent_reason: 'Motif indiqué : {reason}', e_sent_more: 'Seules les {shown} dernières étapes sont affichées.',
+    e_send_faults: 'Le contrôle de la plateforme relève les erreurs ci-dessous : la facture n’a pas été envoyée. Elles sont données dans ses propres termes.', e_send_fault_unknown: 'Le contrôle indique que le fichier n’est pas valide, sans préciser pourquoi.',
+    e_send_refused: 'La plateforme n’a pas pris cette facture. Son motif : {reason}',
+    e_send_no_address: 'La plateforme ne trouve pas l’adresse à laquelle ce client reçoit ses factures électroniques : elle n’a pas pris la facture. Cliquez sur « Modifier », vérifiez l’adresse de facturation électronique du client, recréez le fichier et envoyez-la de nouveau.',
+    e_send_other_company: 'Ce compte est relié à {company} ({number}), et cette facture vient d’une autre entreprise. Rien n’a été envoyé.',
+    e_send_person: 'Une facture à un particulier ne passe pas par la plateforme. Téléchargez-la et envoyez-la vous-même.',
+    e_send_mandate: 'Enregistrez d’abord le mandat de facturation de ce client. Sans lui, vous ne pouvez pas envoyer de factures en son nom.',
+    e_send_down: 'La plateforme ne répond pas pour le moment. La facture n’a pas été envoyée. Réessayez plus tard.', e_send_unlinked: 'La plateforme n’accepte plus le lien avec ce compte. Rien n’a été envoyé.',
+    e_send_changed: 'Cette facture a été modifiée au même moment. Ouvrez-la de nouveau.', e_send_busy: 'Cette facture est en cours d’envoi. Patientez un instant.',
+    e_status_sent: 'Envoyée', e_status_unknown: 'Envoi à confirmer', e_status_rejected: 'Rejetée, à corriger', e_test_tag: 'test',
+    e_st_api_uploaded: 'Prise par la plateforme', e_st_api_validated: 'Contrôlée par la plateforme', e_st_api_invalid: 'Erreur relevée par la plateforme : non envoyée',
+    e_st_api_sent: 'Envoyée à la plateforme de votre client', e_st_api_rejected: 'Rejetée par la plateforme de votre client', e_st_api_acknowledged: 'Réception confirmée par la plateforme de votre client', e_st_api_accepted: 'Acceptée par la plateforme de votre client',
+    e_st_fr_200: 'Déposée', e_st_fr_201: 'Émise par la plateforme', e_st_fr_202: 'Reçue par la plateforme de votre client', e_st_fr_203: 'Mise à disposition de votre client', e_st_fr_204: 'Prise en charge par votre client',
+    e_st_fr_205: 'Approuvée par votre client', e_st_fr_206: 'Approuvée partiellement', e_st_fr_207: 'En litige', e_st_fr_208: 'Suspendue', e_st_fr_209: 'Complétée', e_st_fr_210: 'Refusée par votre client',
+    e_st_fr_211: 'Paiement transmis par votre client', e_st_fr_212: 'Encaissée', e_st_fr_213: 'Rejetée', e_st_fr_214: 'Visée', e_st_fr_501: 'Irrecevable',
   },
   es: {
     e_nav: 'Crear facturas', e_upload: 'Subir una factura', e_blank: 'Escribirla aquí',
     e_intro: 'Suba una factura que quiera enviar, en PDF, Word o Excel. La leemos, le preguntamos lo que no esté claro y creamos un archivo de factura electrónica según las normas francesas. Su propia página se conserva siempre que es posible. Todavía no es posible enviarla desde aquí.',
+    e_intro_linked: 'Suba una factura que quiera enviar, en PDF, Word o Excel. La leemos, le preguntamos lo que no esté claro y creamos un archivo de factura electrónica según las normas francesas. Su propia página se conserva siempre que es posible. Después la envía desde aquí.',
     e_empty: 'Todavía no hay facturas electrónicas. Suba una factura para crear la primera.',
     e_status_draft: 'Por completar', e_status_ready: 'Lista', e_customer: 'Cliente', e_back: 'Todas las facturas',
     e_to_answer: 'Complete estos puntos', e_none: 'No falta nada. Compare los datos con su factura y cree el archivo.',
@@ -160,6 +213,31 @@ const E_INVOICE_TEXT = {
     e_check_which: '{name} tiene {count} direcciones de facturación electrónica, y ninguna es su SIREN solo. Pregunte a su cliente cuál debe usar.', e_check_more: 'Solo se muestran las {shown} primeras.',
     e_check_use: 'Usar esta dirección', e_address_now: 'Dirección de facturación electrónica de este cliente: {address}', e_electronicAddress: 'Dirección de facturación electrónica',
     e_check_source: 'Fuente: annuaire de la facturation électronique, el directorio de la administración tributaria francesa, consultado a través de Super PDP.',
+    e_send: 'Enviar a su cliente', e_sending: 'Enviando…',
+    e_send_sure: '¿Enviar la factura {number} a {buyer}? Una vez enviada, ya no se puede modificar ni eliminar aquí. Un error se corrige entonces con una factura rectificativa.',
+    e_send_sure_test: 'Modo de prueba: la factura {number} va al servicio de pruebas de la plataforma y no llega a ninguna empresa real. ¿Enviarla?',
+    e_linked: 'Puede enviar esta factura desde aquí: esta cuenta está vinculada a la plataforma registrada Super PDP para {company} ({number}).',
+    e_linked_test: 'El vínculo está en modo de prueba: lo que envíe va al servicio de pruebas de la plataforma y no llega a ninguna empresa real.',
+    e_link_broken: 'La plataforma ya no acepta el vínculo con esta cuenta. Por ahora no se puede enviar nada desde aquí.',
+    e_sent_on: 'Enviada a través de la plataforma el {date}.', e_sent_test: 'Enviada en modo de prueba el {date}. No ha llegado a ninguna empresa real.', e_sent_steps: 'Lo que ha pasado desde entonces:',
+    e_sent_unknown: 'La plataforma no respondió en el momento del envío, así que todavía no se sabe si tiene esta factura. Compruébelo de nuevo dentro de unos minutos. Hasta entonces la factura se queda como está.', e_sent_check: 'Comprobar de nuevo',
+    e_sent_rejected: 'Esta factura fue rechazada por el camino y no llegó a su cliente. Modifíquela para corregir el error, cree de nuevo el archivo y envíela otra vez.',
+    e_sent_refused: 'Su cliente ha rechazado esta factura. Queda como está y ya no se puede modificar aquí. Un rechazo anula el cómputo previo del IVA de la factura: consulte con su asesor contable cómo anularla en sus cuentas antes de emitir una factura rectificativa o una nueva factura.',
+    e_sent_reason: 'Motivo indicado: {reason}', e_sent_more: 'Solo se muestran los últimos {shown} pasos.',
+    e_send_faults: 'El control de la plataforma encuentra estos errores, así que la factura no se ha enviado. Se dan con sus propias palabras.', e_send_fault_unknown: 'El control indica que el archivo no es válido, sin decir por qué.',
+    e_send_refused: 'La plataforma no ha aceptado esta factura. Su motivo: {reason}',
+    e_send_no_address: 'La plataforma no encuentra la dirección en la que este cliente recibe sus facturas electrónicas, así que no ha aceptado la factura. Pulse «Modificar», compruebe la dirección de facturación electrónica del cliente, cree de nuevo el archivo y envíela otra vez.',
+    e_send_other_company: 'Esta cuenta está vinculada a {company} ({number}), y esta factura es de otra empresa. No se ha enviado nada.',
+    e_send_person: 'Una factura a un particular no pasa por la plataforma. Descárguela y envíela usted mismo.',
+    e_send_mandate: 'Registre primero el mandato de facturación de este cliente. Sin él no puede enviar facturas en su nombre.',
+    e_send_down: 'La plataforma no responde en este momento. La factura no se ha enviado. Inténtelo más tarde.', e_send_unlinked: 'La plataforma ya no acepta el vínculo con esta cuenta. No se ha enviado nada.',
+    e_send_changed: 'Esta factura se ha modificado al mismo tiempo. Ábrala de nuevo.', e_send_busy: 'Esta factura se está enviando ahora mismo. Espere un momento.',
+    e_status_sent: 'Enviada', e_status_unknown: 'Envío sin confirmar', e_status_rejected: 'Rechazada, por corregir', e_test_tag: 'prueba',
+    e_st_api_uploaded: 'Recibida por la plataforma', e_st_api_validated: 'Comprobada por la plataforma', e_st_api_invalid: 'Error detectado por la plataforma: no enviada',
+    e_st_api_sent: 'Enviada a la plataforma de su cliente', e_st_api_rejected: 'Rechazada por la plataforma de su cliente', e_st_api_acknowledged: 'Recepción confirmada por la plataforma de su cliente', e_st_api_accepted: 'Aceptada por la plataforma de su cliente',
+    e_st_fr_200: 'Depositada', e_st_fr_201: 'Emitida por la plataforma', e_st_fr_202: 'Recibida por la plataforma de su cliente', e_st_fr_203: 'Puesta a disposición de su cliente', e_st_fr_204: 'En tramitación por su cliente',
+    e_st_fr_205: 'Aprobada por su cliente', e_st_fr_206: 'Aprobada parcialmente', e_st_fr_207: 'En litigio', e_st_fr_208: 'Suspendida', e_st_fr_209: 'Completada', e_st_fr_210: 'Rechazada por su cliente',
+    e_st_fr_211: 'Pago enviado por su cliente', e_st_fr_212: 'Cobrada', e_st_fr_213: 'Rechazada por una plataforma', e_st_fr_501: 'Inadmisible',
   },
 };
 for (const [lang, text] of Object.entries(E_INVOICE_TEXT)) Object.assign(DASHBOARD_TEXT[lang], text);
@@ -172,6 +250,10 @@ let eDirty = false; // the customer typed something that is not saved yet
 let eCompanyNumbers = null; // the SIREN and VAT number that were on the screen before "private person" was ticked
 let eFinding = false; // the register of companies is being asked
 let eChecking = false; // the directory of e-invoice addresses is being asked
+let eSending = false; // the invoice on the screen is being handed over to the platform
+let eSendTrouble = ''; // why the last try to send the invoice on the screen failed, as HTML
+let eNewsAt = 0; // when the platform was last asked what became of the invoices that were sent
+let eFollowing = []; // the next looks for news of the invoice that was just sent
 
 // === LIST ===
 async function loadEInvoices(page = 1) {
@@ -179,12 +261,16 @@ async function loadEInvoices(page = 1) {
   $('e-list').hidden = false;
   $('e-editor').hidden = true;
   const result = await API.get(`/e-invoices?page=${page}`);
+  // The introduction says whether this account can send from here
+  const intro = $('e-list').querySelector('.e-intro');
+  intro.dataset.i18n = result.platform?.working ? 'e_intro_linked' : 'e_intro';
+  intro.textContent = tr(intro.dataset.i18n);
   $('e-table').innerHTML = result.items.length ? `<table><thead><tr>
       <th>${esc(tr('e_customer'))}</th><th>${esc(tr('e_number'))}</th><th>${esc(tr('th_date'))}</th><th class="amount">${esc(tr('e_gross'))}</th><th>${esc(tr('th_status'))}</th>
     </tr></thead><tbody>${result.items.map((e) => `<tr data-id="${esc(e.id)}" tabindex="0">
       <td>${esc(e.buyerName || '–')}</td><td class="mono">${esc(e.number || '–')}</td><td class="muted">${esc(day(e.issueDate) || '–')}</td>
       <td class="mono amount">${e.total === null ? '–' : esc(money(e.type === 'credit' ? -e.total : e.total, e.currency || 'EUR'))}</td>
-      <td class="status-${e.status === 'ready' ? 'processed' : 'pending'}"><span class="status-dot"></span>${esc(tr(`e_status_${e.status}`))}</td>
+      ${eStatusCell(e)}
     </tr>`).join('')}</tbody></table>` : `<p class="dash-empty">${esc(tr('e_empty'))}</p>`;
   $('e-table').querySelectorAll('tr[data-id]').forEach((row) => {
     const open = () => attempt(async () => showEInvoice(await API.get(`/e-invoices/${row.dataset.id}`)));
@@ -192,6 +278,16 @@ async function loadEInvoices(page = 1) {
     row.onkeydown = (event) => { if (event.key === 'Enter') open(); };
   });
   renderPager('e-pager', result, loadEInvoices);
+  // What the platform knows by now shows a moment later
+  if (result.items.some((e) => e.sent)) eNews(() => { if (!eInvoice && !$('e-list').hidden) loadEInvoices(page); });
+}
+
+/** Where an invoice stands, for the list: as made here, or the latest that the platform told about it. */
+function eStatusCell({ status, sent }) {
+  if (!sent) return `<td class="status-${status === 'ready' ? 'processed' : 'pending'}"><span class="status-dot"></span>${esc(tr(`e_status_${status}`))}</td>`;
+  const bad = sent.state === 'rejected' || ['fr:207', 'fr:210'].includes(sent.last);
+  const label = sent.state === 'sent' ? eEvent(sent.last, tr('e_status_sent')) : tr(`e_status_${sent.state}`);
+  return `<td class="wrap status-${sent.state === 'unknown' ? 'pending' : bad ? 'flagged' : 'processed'}"><span class="status-dot"></span>${esc(label)}${sent.test ? ` <span class="muted">(${esc(tr('e_test_tag'))})</span>` : ''}</td>`;
 }
 
 function uploadEInvoice() {
@@ -221,11 +317,12 @@ async function startEInvoice(form = new FormData()) {
 function closeEInvoice() {
   eInvoice = null;
   eDirty = false;
+  eFollowing.forEach(clearTimeout);
   attempt(() => loadEInvoices(1));
 }
 
 // === FORM ===
-const eText = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, v), tr(key));
+const eText = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, () => v), tr(key));
 const eId = (path) => `e-${path.replace(/\./g, '-')}`;
 const valueAt = (data, path) => path.split('.').reduce((o, key) => o?.[key], data);
 
@@ -509,8 +606,11 @@ async function checkBuyer() {
 function showEInvoice(record) {
   eInvoice = record;
   eDirty = false;
+  eSendTrouble = '';
+  eFollowing.forEach(clearTimeout);
   renderEInvoice();
   window.scrollTo(0, 0);
+  if (record.sent) eNews(eRefresh);
 }
 
 function renderEInvoice() {
@@ -524,11 +624,15 @@ function renderEInvoice() {
   $('e-form').querySelectorAll('input, select, textarea, button').forEach((input) => { input.disabled = isReady; });
   $('e-make').hidden = isReady;
   $('e-save').hidden = isReady;
+  // Once it is with the platform, an invoice stays as it is, unless it was rejected on the way
+  const isIssued = Boolean(eInvoice.sent) && eInvoice.sent.state !== 'rejected';
   $('e-download').hidden = !isReady;
-  $('e-change').hidden = !isReady;
+  $('e-change').hidden = !isReady || isIssued;
+  $('e-delete').hidden = isIssued;
   $('e-original').hidden = !eInvoice.originalFilename;
   renderQuestions();
   renderPage();
+  renderSent();
   $('e-page').querySelectorAll('[data-layout]').forEach((b) => { b.onclick = () => chooseLayout(b.dataset.layout); });
 
   // Some answers decide which other fields are needed, so these are saved at once
@@ -564,6 +668,7 @@ async function saveEInvoice(change, keepOwnPage = false) {
   if (!saved || eInvoice?.id !== id) return null;
   eInvoice = saved;
   eDirty = false;
+  eSendTrouble = '';
   renderEInvoice();
   if (focused && $(focused)) $(focused).focus({ preventScroll: true });
   return saved;
@@ -595,6 +700,105 @@ async function eFile(kind) {
   link.download = kind === 'pdf' ? `${eInvoice.data.number.replace(/[^\w+-]/g, '_')}.pdf` : eInvoice.originalFilename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+// === SENDING THROUGH THE PLATFORM ===
+const eMoment = (value) => { const at = new Date(value); return Number.isNaN(at.getTime()) ? '' : at.toLocaleString(LOCALES[currentLang], { dateStyle: 'medium', timeStyle: 'short' }); };
+/** What happened to an invoice, in our words where we know the event. Otherwise `other`: the platform's own words. */
+const eEvent = (code, other) => { const key = `e_st_${String(code).replace(/\W/g, '_')}`; return T[currentLang][key] || T.en[key] || other || code; };
+const E_STEPS_SHOWN = 30;
+
+/** Says whether the invoice on the screen can be sent from here, and what became of it once it was. */
+function renderSent() {
+  const { platform, sent, status, data } = eInvoice;
+  const box = $('e-sent');
+  box.hidden = status !== 'ready' || !(platform || sent);
+  if (box.hidden) return;
+
+  const say = (key, values = {}, kind = '') => `<p${kind ? ` class="${kind}"` : ''}>${esc(eText(key, values))}</p>`;
+  const button = (id, key, kind = 'secondary') => `<button type="button" class="btn btn-${kind} btn-sm" id="${id}"${eSending ? ' disabled' : ''}>${esc(tr(key))}</button>`;
+  let html;
+  if (!sent) {
+    html = !platform.working ? say('e_link_broken') : data.buyer.person ? say('e_send_person')
+      : say('e_linked', platform) + (platform.test ? say('e_linked_test') : '') + `<p class="e-act">${button('e-send', eSending ? 'e_sending' : 'e_send', 'primary')}</p>`;
+  } else if (sent.state === 'unknown') {
+    html = `<p>${esc(tr('e_sent_unknown'))} ${button('e-send-check', eSending ? 'e_sending' : 'e_sent_check')}</p>`;
+  } else {
+    const steps = sent.events.slice(-E_STEPS_SHOWN);
+    html = say(sent.test ? 'e_sent_test' : 'e_sent_on', { date: eMoment(sent.at) }, sent.state === 'sent' ? 'e-good' : '')
+      + (sent.state === 'rejected' ? say('e_sent_rejected', {}, 'e-bad') : sent.events.some((event) => event.code === 'fr:210') ? say('e_sent_refused', {}, 'e-bad') : '')
+      + (steps.length ? `${say('e_sent_steps')}<ol class="e-events">${steps.map((event) => `<li><time>${esc(eMoment(event.at))}</time> ${esc(eEvent(event.code, event.label))}
+          ${event.reason ? `<span class="e-reason">${esc(eText('e_sent_reason', { reason: event.reason }))}</span>` : ''}</li>`).join('')}</ol>` : '')
+      + (sent.events.length > steps.length ? say('e_sent_more', { shown: steps.length }) : '')
+      + (sent.state === 'rejected' ? `<p class="e-act">${button('e-send-change', 'e_change')}</p>` : '');
+  }
+  box.innerHTML = html + (eSendTrouble ? `<div class="e-trouble" role="alert">${eSendTrouble}</div>` : '');
+  for (const id of ['e-send', 'e-send-check']) if ($(id)) $(id).onclick = () => sendEInvoice();
+  if ($('e-send-change')) $('e-send-change').onclick = changeEInvoice;
+}
+
+/** Why the invoice was not sent, in the customer's language where the server gives a reason that we know. */
+function eSendProblem(e) {
+  if (e.code === 'faults') {
+    const faults = (e.faults || []).map((fault) => [fault.rule, fault.message].filter(Boolean).join(': ')).filter(Boolean);
+    return `<p>${esc(tr('e_send_faults'))}</p><ul>${(faults.length ? faults : [tr('e_send_fault_unknown')]).map((fault) => `<li>${esc(fault)}</li>`).join('')}</ul>`;
+  }
+  if (e.code === 'platform_refused') {
+    return `<p>${esc(/receiver address does not exist/i.test(e.reason || '') ? tr('e_send_no_address') : eText('e_send_refused', { reason: e.reason || '' }))}</p>`;
+  }
+  const known = {
+    other_company: 'e_send_other_company', private_person: 'e_send_person', no_mandate: 'e_send_mandate', platform_unlinked: 'e_send_unlinked', not_linked: 'e_send_unlinked',
+    changed: 'e_send_changed', sending: 'e_send_busy', unknown: 'e_sent_unknown', platform_unavailable: e.unknown ? 'e_sent_unknown' : 'e_send_down',
+  }[e.code];
+  return `<p>${esc(known ? eText(known, { company: e.company || '', number: e.number || '' }) : e.error || tr('d_failed'))}</p>`;
+}
+
+/** Hands the invoice on the screen over to the platform, or looks again whether an earlier try got there. */
+async function sendEInvoice() {
+  const { id, data, platform, sent } = eInvoice;
+  if (eSending) return;
+  if (!sent && !window.confirm(eText(platform.test ? 'e_send_sure_test' : 'e_send_sure', { number: data.number, buyer: data.buyer.name }))) return;
+  eSending = true;
+  eSendTrouble = '';
+  renderSent();
+  let result = null;
+  let problem = null;
+  try {
+    result = await API.post(`/e-invoices/${id}/send`);
+  } catch (e) {
+    if (e.stale) return;
+    problem = e;
+    // Whatever went wrong, the server knows where the invoice stands now
+    result = await API.get(`/e-invoices/${id}`).catch(() => null);
+  } finally {
+    eSending = false;
+  }
+  if (eInvoice?.id !== id) return;
+  if (result) eInvoice = result;
+  // When it is not known whether the platform has the invoice, the screen says so by itself
+  eSendTrouble = problem && eInvoice.sent?.state !== 'unknown' ? eSendProblem(problem) : '';
+  renderEInvoice();
+  $('e-sent').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  // The first news comes within seconds, the rest when the customer's side acts
+  if (!problem && eInvoice.sent) eFollowing = [3, 10, 30, 90].map((seconds) => setTimeout(() => eNews(eRefresh), seconds * 1000));
+}
+
+/** Shows the invoice on the screen as the server has it now, unless something is being typed or sent. */
+async function eRefresh() {
+  const id = eInvoice?.id;
+  if (!id || eDirty || eSending) return;
+  const fresh = await API.get(`/e-invoices/${id}`).catch(() => null);
+  if (!fresh || eInvoice?.id !== id || eDirty || eSending) return;
+  eInvoice = fresh;
+  renderEInvoice();
+}
+
+/** Has the server ask the platform what became of the invoices that were sent, and runs `then` if there is news. */
+async function eNews(then) {
+  if (Date.now() - eNewsAt < 2000) return;
+  eNewsAt = Date.now();
+  const news = await API.post('/e-invoices/news').catch(() => null);
+  if (news?.added) then();
 }
 
 function changeEInvoice() {

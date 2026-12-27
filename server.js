@@ -138,6 +138,15 @@ if (require.main === module) {
   server = app.listen(PORT, () => {
     logger.info(`Invoice Ops server running`, { port: PORT, env: process.env.NODE_ENV || 'development', version: '2.0.0' });
   });
+
+  // Every few minutes, read from the platform what became of the invoices that were sent through it
+  const { syncAll } = require('./src/services/platform/sending');
+  let reading = false;
+  setInterval(() => {
+    if (reading) return;
+    reading = true;
+    syncAll().catch((err) => logger.warn('The platform could not be asked for news', { reason: err.message })).finally(() => { reading = false; });
+  }, 5 * 60 * 1000).unref();
 }
 
 module.exports = app;

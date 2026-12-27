@@ -666,6 +666,7 @@ tbody tr:last-child td{border-bottom:none}
     </div>
     <div class="e-questions" id="e-questions" role="status"></div>
     <div class="e-questions e-page" id="e-page" hidden></div>
+    <div class="e-questions e-sent" id="e-sent" role="status" hidden></div>
     <form id="e-form" class="dash-form" autocomplete="off" onsubmit="event.preventDefault()"></form>
     <div class="e-problems" id="e-problems" role="alert"></div>
     <div class="dialog-actions">
@@ -674,7 +675,7 @@ tbody tr:last-child td{border-bottom:none}
       <button class="btn btn-secondary btn-sm" id="e-save" onclick="saveEInvoice().then((ok) => ok && toast(tr('d_saved')))" data-i18n="e_save">Save for later</button>
       <button class="btn btn-secondary btn-sm" id="e-change" onclick="changeEInvoice()" data-i18n="e_change">Change it</button>
       <button class="btn btn-secondary btn-sm" id="e-original" onclick="attempt(() => eFile('original'))" data-i18n="e_original">Open the uploaded file</button>
-      <button class="btn btn-secondary btn-sm" onclick="deleteEInvoice()" data-i18n="e_delete">Delete</button>
+      <button class="btn btn-secondary btn-sm" id="e-delete" onclick="deleteEInvoice()" data-i18n="e_delete">Delete</button>
     </div>
   </div>
 </div>

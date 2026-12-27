@@ -44,6 +44,15 @@ td.amount,th.amount{text-align:right}
 .e-questions ul,.e-problems ul{display:grid;gap:8px;padding-left:18px}
 .e-questions p{color:var(--text-secondary)}
 .e-questions .e-good{color:#6ee7b7}
+.e-questions .e-bad{color:#fca5a5}
+.e-events{display:grid;gap:8px;margin-top:8px;padding:0;list-style:none}
+.e-events time{display:inline-block;min-width:11em;color:var(--text-muted);font-size:0.88rem}
+.e-events .e-reason{display:block;color:var(--text-secondary);font-size:0.88rem;overflow-wrap:anywhere}
+.e-sent p + p{margin-top:8px}
+.e-sent .e-act{margin-top:14px}
+.e-sent p:not(.e-act) .btn{margin-left:8px;padding:4px 12px}
+.e-trouble{margin-top:16px;padding-top:14px;border-top:1px solid var(--accent-red)}
+.e-trouble p,.e-trouble li{color:#fca5a5;overflow-wrap:anywhere}
 .e-go{color:var(--accent-cyan);text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .e-questions li .btn{margin-left:8px;padding:4px 12px}
 .settings-section.e-section{max-width:960px;border:1px solid var(--border)}

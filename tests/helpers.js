@@ -10,6 +10,7 @@ async function startApp() {
   process.env.UPLOAD_DIR = path.join(dir, 'uploads');
   process.env.TRUST_PROXY = '1';
   process.env.JWT_SECRET = 'a'.repeat(64);
+  process.env.SECRETS_KEY = 'b'.repeat(64);
   const log = console.log;
   console.log = () => {};
   const app = require('../server');
