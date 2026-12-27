@@ -213,10 +213,10 @@ test('waits and asks once more when the register is busy', async () => {
   }
 
   // Who asks can be set where the app runs
-  process.env.COMPANY_REGISTER_AGENT = 'Ma Facture/2 (+https://example.test)';
+  process.env.OUTBOUND_AGENT = 'Ma Facture/2 (+https://example.test)';
   register.answer = () => garage('GARAGE NEUF');
   await search('Garage Neuf', '69003');
-  delete process.env.COMPANY_REGISTER_AGENT;
+  delete process.env.OUTBOUND_AGENT;
   assert.equal(register.agent, 'Ma Facture/2 (+https://example.test)');
 });
 

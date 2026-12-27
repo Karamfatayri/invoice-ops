@@ -3,7 +3,7 @@
 // Its rules are at https://recherche-entreprises.api.gouv.fr/docs/ : 7 requests a second from one
 // address, which is this whole server, and fewer when it is busy, so answers are kept.
 const { setTimeout: sleep } = require('node:timers/promises');
-const { name: APP, version: VERSION } = require('../../package.json');
+const { agent } = require('../utils/agent');
 
 const SERVICE = 'https://recherche-entreprises.api.gouv.fr';
 const TIMEOUT_MS = 6000; // for one request
@@ -18,9 +18,6 @@ const kept = new Map();
 
 /** The register does not answer, or not in a way that we can read. */
 class RegisterUnavailable extends Error {}
-
-// The register asks every program to say who it is
-const agent = () => process.env.COMPANY_REGISTER_AGENT || `${APP}/${VERSION}${/^https:\/\//.test(process.env.APP_URL || '') ? ` (+${process.env.APP_URL})` : ''}`;
 
 // An invoice often has the legal form of its customer or a title in the name. The register mostly has not, and
 // finds nothing when it is asked for "SARL Dupont" or "Monsieur Dupont": these words are not sent to it.
@@ -131,6 +128,7 @@ async function ask(params, until) {
     if (left <= 0) throw new RegisterUnavailable('no answer in time');
     let res;
     try {
+      // The register asks every program to say who it is
       res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': agent() }, signal: AbortSignal.timeout(Math.min(TIMEOUT_MS, left)) });
     } catch (err) {
       throw new RegisterUnavailable(err.name === 'TimeoutError' ? 'no answer in time' : 'not reachable');
