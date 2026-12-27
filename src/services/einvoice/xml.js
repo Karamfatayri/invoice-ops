@@ -1,7 +1,7 @@
 // Writes an invoice as Cross Industry Invoice XML, in the EN 16931 profile of Factur-X.
 // The numbers in the comments (BT-1, BG-4) are the names that the standard gives to each detail.
 const { BILLING_MODES, EXEMPTIONS } = require('./codes');
-const { totals, lineCents } = require('./invoice');
+const { totals, lineCents, electronicAddressOf } = require('./invoice');
 
 const TYPE_CODES = { invoice: '380', deposit: '386', credit: '381' };
 const FRENCH_DIRECTORY = '0225'; // electronic addresses in the French directory start with the SIREN
@@ -33,7 +33,7 @@ function partyXml(name, party) {
     txt('ram:Description', party.legal),
     el('ram:SpecifiedLegalOrganization', !party.person && txt('ram:ID', party.siren, ' schemeID="0002"')),
     addressXml(party),
-    el('ram:URIUniversalCommunication', !party.person && txt('ram:URIID', party.siren, ` schemeID="${FRENCH_DIRECTORY}"`)),
+    el('ram:URIUniversalCommunication', !party.person && txt('ram:URIID', electronicAddressOf(party), ` schemeID="${FRENCH_DIRECTORY}"`)),
     el('ram:SpecifiedTaxRegistration', tax || null),
   ].join(''));
 }

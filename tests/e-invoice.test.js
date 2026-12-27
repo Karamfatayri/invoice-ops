@@ -48,7 +48,7 @@ function assertRead({ data }) {
   assert.equal(data.seller.siren, '732829320');
   assert.equal(data.seller.vatId, 'FR44732829320');
   assert.deepEqual([data.seller.street, data.seller.postcode, data.seller.city], ['12 rue des Lilas', '69003', 'Lyon']);
-  assert.deepEqual(data.buyer, { name: 'Boulangerie Martin', siren: '552100554', vatId: null, street: '3 place du Marché', postcode: '75011', city: 'Paris', person: false });
+  assert.deepEqual(data.buyer, { name: 'Boulangerie Martin', siren: '552100554', vatId: null, street: '3 place du Marché', postcode: '75011', city: 'Paris', electronicAddress: null, person: false });
   assert.equal(data.latePenalty, WORDING[0]);
 }
 

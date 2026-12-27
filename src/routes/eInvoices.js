@@ -5,13 +5,14 @@ const { Tenant, Subscription, UsageLog } = require('../models');
 const EInvoice = require('../models/eInvoice');
 const os = require('os');
 const { readInvoice, preparePage } = require('../services/reader');
-const { invoiceSchema, questions, totals, amountsOf, lineCents, lineIsComplete } = require('../services/einvoice/invoice');
+const { invoiceSchema, questions, totals, amountsOf, lineCents, lineIsComplete, isSiren, isAddressOf } = require('../services/einvoice/invoice');
 const { draftFrom, printedFrom, profileFrom } = require('../services/einvoice/draft');
 const { pagePlan } = require('../services/einvoice/page');
 const { toXml } = require('../services/einvoice/xml');
 const { checkXml } = require('../services/einvoice/check');
 const { toPdf, toPdfWithPage } = require('../services/einvoice/pdf');
 const { findCompanies, RegisterUnavailable } = require('../services/companyRegister');
+const { addressesOf, DirectoryUnavailable } = require('../services/platform/directory');
 const logger = require('../utils/logger');
 const planLimits = require('../middleware/planLimits');
 const invoiceUpload = require('../middleware/invoiceUpload');
@@ -89,6 +90,20 @@ router.get('/companies', rateLimiter({ maxRequests: 20, windowMs: 60000 }), asyn
   }
 });
 
+// Whether a customer can receive e-invoices, and at which address, from the state's directory of
+// e-invoice addresses. Only when asked for: the SIREN of the customer leaves this server.
+router.get('/directory', rateLimiter({ maxRequests: 20, windowMs: 60000 }), async (req, res, next) => {
+  const siren = typeof req.query.siren === 'string' ? req.query.siren.replace(/[\s.]/g, '') : '';
+  if (!isSiren(siren)) return res.status(400).json({ error: 'Give the SIREN of the company' });
+  try {
+    res.json(await addressesOf(siren));
+  } catch (err) {
+    if (!(err instanceof DirectoryUnavailable)) return next(err);
+    logger.warn('The directory of e-invoice addresses could not be asked', { reason: err.message });
+    res.status(503).json({ error: 'The directory of e-invoice addresses does not answer at the moment', code: 'directory_unavailable' });
+  }
+});
+
 router.get('/:id', (req, res) => res.json(present(req.record)));
 
 // Start from an uploaded invoice, or from an empty one when there is no file
@@ -138,6 +153,8 @@ router.put('/:id', validate(invoiceSchema), (req, res) => {
   const { record } = req;
   const data = { ...req.body, stated: record.data.stated, statedSiren: record.data.statedSiren };
   if (data.buyer.person) Object.assign(data.buyer, { siren: null, vatId: null });
+  // An address that was chosen for another company does not follow a new SIREN
+  if (!isAddressOf(data.buyer.siren, data.buyer.electronicAddress)) data.buyer.electronicAddress = null;
   const updated = EInvoice.update(record.tenant_id, record.id, { data, status: 'draft', pdfPath: null });
   remove(record.pdf_path);
   AuditService.log(record.tenant_id, req.user.id, 'e_invoice.updated', 'e_invoice', record.id, { number: data.number }, req);
