@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Invoice Ops — The Operating System for IT Vendor Invoices</title>
+<title>Invoice Ops | Vos factures Word et Excel en factures électroniques</title>
+<meta name="description" content="Continuez à faire vos factures dans Word ou Excel. Invoice Ops les lit, vous demande ce qui manque et crée le fichier de facture électronique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <script src="/vendor/chart.js"></script>
@@ -79,15 +80,6 @@ img{max-width:100%;display:block}
 .nav-links a{font-size:0.88rem;color:var(--text-secondary);transition:color var(--transition);font-weight:500}
 .nav-links a:hover{color:var(--text-primary)}
 .nav-actions{display:flex;align-items:center;gap:12px}
-.nav-mobile-toggle{display:none;width:40px;height:40px;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border)}
-.nav-mobile-toggle span{display:block;width:20px;height:2px;background:var(--text-primary);position:relative;transition:all 0.3s}
-.nav-mobile-toggle span::before,.nav-mobile-toggle span::after{content:'';position:absolute;width:100%;height:100%;background:inherit;left:0;transition:inherit}
-.nav-mobile-toggle span::before{top:-6px}
-.nav-mobile-toggle span::after{top:6px}
-@media(max-width:768px){
-  .nav-links,.nav-actions .btn{display:none}
-  .nav-mobile-toggle{display:flex}
-}
 
 /* === LANG SWITCHER === */
 .lang-switcher{position:relative;display:inline-flex}
@@ -99,158 +91,72 @@ img{max-width:100%;display:block}
 .lang-option:hover{background:rgba(0,212,255,0.05);color:var(--text-primary)}
 .lang-option.active{color:var(--accent-cyan)}
 
-/* === HERO === */
-.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 0 80px}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(0,212,255,0.08),transparent 70%),radial-gradient(ellipse 60% 50% at 80% 60%,rgba(139,92,246,0.06),transparent 60%)}
-.hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");opacity:0.03;pointer-events:none}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(30,45,74,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(30,45,74,0.15) 1px,transparent 1px);background-size:40px 40px;animation:grid-move 20s linear infinite;mask-image:radial-gradient(ellipse at center,rgba(0,0,0,0.4),transparent 70%)}
-.hero-content{position:relative;z-index:2;text-align:center;max-width:820px;margin:0 auto}
-.hero h1{font-family:var(--font-display);font-size:clamp(2.8rem,6vw,4.5rem);line-height:1.08;font-weight:400;margin-bottom:24px;animation:fadeUp 0.7s ease both;animation-delay:0.1s;letter-spacing:-0.02em}
-.hero h1 em{font-style:italic;background:var(--gradient-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero p.hero-sub{font-size:1.15rem;color:var(--text-secondary);max-width:640px;margin:0 auto 40px;animation:fadeUp 0.7s ease both;animation-delay:0.2s;line-height:1.7}
-.hero-ctas{display:flex;align-items:center;justify-content:center;gap:16px;animation:fadeUp 0.7s ease both;animation-delay:0.3s;flex-wrap:wrap}
-
-/* === SECTIONS === */
-section{padding:100px 0;position:relative}
-.section-label{font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:16px}
-.section-title{font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin-bottom:20px;letter-spacing:-0.01em}
-.section-subtitle{font-size:1.05rem;color:var(--text-secondary);max-width:600px;line-height:1.7}
-.section-center{text-align:center}.section-center .section-subtitle{margin:0 auto}
-
-
-
-
-/* === PROBLEM SECTION === */
-.problems{background:var(--bg-surface)}
-.problems-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:48px}
-.problem-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;transition:all var(--transition);position:relative;overflow:hidden}
-.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent);opacity:0;transition:opacity var(--transition)}
-.problem-card:hover{transform:translateY(-4px);border-color:var(--border-light);box-shadow:var(--shadow-lg)}
-.problem-card:hover::before{opacity:1}
-.problem-card:nth-child(1){--card-accent:var(--accent-cyan)}
-.problem-card:nth-child(2){--card-accent:var(--accent-red)}
-.problem-card:nth-child(3){--card-accent:var(--accent-orange)}
-.problem-card:nth-child(4){--card-accent:var(--accent-green)}
-.problem-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:1.3rem}
-.problem-card:nth-child(1) .problem-icon{background:rgba(0,212,255,0.1);color:var(--accent-cyan)}
-.problem-card:nth-child(2) .problem-icon{background:rgba(239,68,68,0.1);color:var(--accent-red)}
-.problem-card:nth-child(3) .problem-icon{background:rgba(245,158,11,0.1);color:var(--accent-orange)}
-.problem-card:nth-child(4) .problem-icon{background:rgba(16,185,129,0.1);color:var(--accent-green)}
-.problem-card h3{font-size:1.15rem;font-weight:700;margin-bottom:10px}
-.problem-card p{font-size:0.9rem;color:var(--text-secondary);line-height:1.6}
-@media(max-width:768px){.problems-grid{grid-template-columns:1fr}}
-
-/* === SOLUTION === */
-.solution-content{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:48px}
-.solution-visual{position:relative;aspect-ratio:4/3;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.solution-visual::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(0,212,255,0.08),transparent 50%),radial-gradient(circle at 70% 60%,rgba(139,92,246,0.06),transparent 50%)}
-.solution-diagram{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;padding:32px;width:100%}
-.solution-flow{display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:var(--radius-sm);font-size:0.85rem;font-weight:500;transition:all var(--transition)}
-.solution-flow:hover{background:rgba(0,212,255,0.1);transform:translateX(8px)}
-.solution-flow .flow-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem}
-.solution-flow:nth-child(1) .flow-icon{background:rgba(0,212,255,0.15);color:var(--accent-cyan)}
-.solution-flow:nth-child(2) .flow-icon{background:rgba(59,130,246,0.15);color:var(--accent-blue)}
-.solution-flow:nth-child(3) .flow-icon{background:rgba(139,92,246,0.15);color:var(--accent-purple)}
-.solution-features{display:flex;flex-direction:column;gap:24px}
-.solution-feature{display:flex;gap:16px}
-.solution-feature .feat-marker{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;font-weight:700;background:rgba(0,212,255,0.1);color:var(--accent-cyan);margin-top:2px}
-.solution-feature h4{font-size:1rem;font-weight:600;margin-bottom:6px}
-.solution-feature p{font-size:0.88rem;color:var(--text-secondary);line-height:1.6}
-@media(max-width:768px){.solution-content{grid-template-columns:1fr}}
-
-/* === HOW IT WORKS === */
-.how-it-works{background:var(--bg-surface)}
-.steps-pipeline{display:flex;gap:0;margin-top:48px;position:relative}
-.steps-pipeline::before{content:'';position:absolute;top:40px;left:40px;right:40px;height:2px;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-blue),var(--accent-purple),var(--accent-green),var(--accent-orange));opacity:0.3}
-.step-card{flex:1;text-align:center;padding:0 12px;position:relative}
-.step-number{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;position:relative;z-index:2;border:2px solid var(--border);background:var(--bg-card);transition:all var(--transition)}
-.step-card:hover .step-number{border-color:var(--step-color);box-shadow:0 0 24px rgba(var(--step-rgb),0.2)}
-.step-card:nth-child(1){--step-color:var(--accent-cyan);--step-rgb:0,212,255}
-.step-card:nth-child(2){--step-color:var(--accent-blue);--step-rgb:59,130,246}
-.step-card:nth-child(3){--step-color:var(--accent-purple);--step-rgb:139,92,246}
-.step-card:nth-child(4){--step-color:var(--accent-green);--step-rgb:16,185,129}
-.step-card:nth-child(5){--step-color:var(--accent-orange);--step-rgb:245,158,11}
-.step-number .step-icon{font-size:1.5rem;color:var(--step-color)}
-.step-label{font-family:var(--font-mono);font-size:0.7rem;color:var(--step-color);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
-.step-card h3{font-size:0.95rem;font-weight:700;margin-bottom:8px}
-.step-card p{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
-@media(max-width:768px){
-  .steps-pipeline{flex-direction:column;gap:24px}
-  .steps-pipeline::before{display:none}
+/* === PUBLIC PAGE === */
+#landing-page h1,#landing-page h2{font-family:var(--font-display);font-weight:400;letter-spacing:-0.01em;text-wrap:balance}
+#landing-page h2{font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.15;margin-bottom:32px}
+#landing-page h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+#landing-page section{scroll-margin-top:64px}
+.l-hero{padding:150px 0 90px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,212,255,0.09),transparent 70%)}
+.l-hero h1{font-size:clamp(2.3rem,5.4vw,4rem);line-height:1.1;max-width:940px;margin-bottom:24px}
+.l-hero h1 em{display:block;font-style:normal;color:var(--accent-cyan)}
+.l-lead{font-size:1.1rem;line-height:1.7;color:var(--text-secondary);max-width:680px;margin-bottom:28px}
+.l-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.l-status{margin-top:20px;font-size:0.9rem;color:var(--text-secondary)}
+.l-example{margin-top:64px}
+.l-example figcaption{font-size:0.85rem;color:var(--text-secondary);margin-bottom:10px}
+.l-example ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card)}
+.l-example li{padding:24px;display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--border)}
+.l-example li:first-child{border-left:0}
+.l-example span{color:var(--text-secondary);font-size:0.95rem}
+.l-example .l-file{font-family:var(--font-mono);font-size:0.85rem;overflow-wrap:anywhere}
+.l-example .l-done strong{color:var(--accent-green)}
+.l-section{padding:88px 0}
+.l-tint{background:var(--bg-surface)}
+.l-three{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.l-three p,.l-steps p,.l-narrow details p{color:var(--text-secondary)}
+.l-three h3{color:var(--accent-cyan)}
+.l-source{margin-top:28px;font-size:0.9rem}
+.l-source a{text-decoration:underline;text-underline-offset:3px;color:var(--text-secondary)}
+.l-steps{list-style:none;counter-reset:s;border-top:1px solid var(--border)}
+.l-steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:start;padding:24px 0;border-bottom:1px solid var(--border)}
+.l-steps li::before{content:counter(s);font-family:var(--font-display);font-size:1.7rem;line-height:1;color:var(--accent-cyan)}
+.l-steps p{max-width:640px}
+.l-tag{font-size:0.8rem;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap;background:rgba(16,185,129,0.12);color:var(--accent-green)}
+.l-tag.l-soon{background:rgba(245,158,11,0.12);color:var(--accent-orange)}
+.l-two{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.l-two h2{margin-bottom:20px!important}
+.l-list{list-style:none}
+.l-list li{padding:18px 0;border-bottom:1px solid var(--border)}
+.l-list li:last-child{border-bottom:0}
+.l-narrow>*{max-width:800px}
+.l-narrow details{border-bottom:1px solid var(--border)}
+.l-narrow summary{padding:18px 0;font-weight:600;cursor:pointer}
+.l-narrow details p{padding:0 0 20px 18px}
+.l-end .cta-contact{justify-content:flex-start}
+.l-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:0.85rem;color:var(--text-secondary)}
+@media(max-width:900px){
+  .nav-links{display:none}
+  .l-example ol,.l-three,.l-two{grid-template-columns:1fr}
+  .l-example li{border-left:0;border-top:1px solid var(--border)}
+  .l-example li:first-child{border-top:0}
 }
+@media(max-width:600px){
+  .nav-try{display:none}
+  .l-foot{flex-direction:column}
+  .nav-logo,.nav-actions .btn{white-space:nowrap}
+  .nav-actions{gap:8px}
+  .nav-actions .btn-sm,.nav-actions .lang-btn{padding:8px 12px}
+  .l-hero{padding:120px 0 64px}
+  .l-section{padding:64px 0}
+  .l-steps li{grid-template-columns:32px 1fr}
+  .l-steps .l-tag{grid-column:2;justify-self:start}
+}
+@media(max-width:360px){.nav-landing .nav-logo span{display:none}}
 
-/* === ENTERPRISE FEATURES === */
-.enterprise-features{background:var(--bg-surface)}
-.enterprise-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
-.enterprise-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;transition:all var(--transition);position:relative;overflow:hidden}
-.enterprise-card::before{content:'';position:absolute;inset:0;border-radius:var(--radius-lg);padding:1px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(139,92,246,0.1),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity var(--transition);pointer-events:none}
-.enterprise-card:hover::before{opacity:1}
-.enterprise-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
-.enterprise-card .ent-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:1.2rem}
-.enterprise-card h3{font-size:1.05rem;font-weight:700;margin-bottom:10px}
-.enterprise-card p{font-size:0.85rem;color:var(--text-secondary);line-height:1.6}
-@media(max-width:768px){.enterprise-grid{grid-template-columns:1fr}}
-
-/* === PRICING === */
-.pricing-toggle-wrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px;margin-bottom:8px}
-.pricing-toggle-wrap span{font-size:0.88rem;color:var(--text-secondary);font-weight:500}
-.pricing-toggle-wrap span.active-toggle{color:var(--text-primary)}
-.pricing-toggle-pill{width:52px;height:28px;border-radius:14px;background:var(--border);position:relative;cursor:pointer;transition:background var(--transition)}
-.pricing-toggle-pill.annual{background:var(--accent-cyan)}
-.pricing-toggle-pill::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform var(--transition)}
-.pricing-toggle-pill.annual::after{transform:translateX(24px)}
-.pricing-save-badge{font-size:0.72rem;font-weight:700;color:var(--accent-green);background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:10px}
-.pricing-tracks{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
-.pricing-track h3{font-size:1.1rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
-.pricing-track .track-desc{font-size:0.85rem;color:var(--text-secondary);margin-bottom:24px}
-.pricing-cards{display:flex;flex-direction:column;gap:16px}
-.pricing-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all var(--transition);position:relative}
-.pricing-card:hover{border-color:var(--border-light);transform:translateY(-2px);box-shadow:var(--shadow)}
-.pricing-card.featured{border-color:var(--accent-cyan);background:linear-gradient(135deg,rgba(0,212,255,0.05),rgba(59,130,246,0.03))}
-.pricing-card.enterprise-highlight{border-color:var(--accent-purple);background:linear-gradient(135deg,rgba(139,92,246,0.06),rgba(59,130,246,0.03))}
-.pricing-tier{font-family:var(--font-mono);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent-cyan);margin-bottom:8px}
-.pricing-price{font-size:1.5rem;font-weight:700;margin-bottom:4px}
-.pricing-price span{font-size:0.85rem;color:var(--text-muted);font-weight:400}
-.pricing-detail{font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px}
-.pricing-card .btn{width:100%}
-.pricing-enterprise-features{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.pricing-enterprise-features .pef{font-size:0.75rem;padding:4px 10px;border-radius:12px;background:rgba(139,92,246,0.1);color:var(--accent-purple);font-weight:500}
-@media(max-width:768px){.pricing-tracks{grid-template-columns:1fr}}
-
-/* === PRICING FAQ === */
-.pricing-faq{margin-top:72px}
-.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
-.faq-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;cursor:pointer;transition:all var(--transition)}
-.faq-item:hover{border-color:var(--border-light)}
-.faq-question{font-weight:600;font-size:0.92rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.faq-question svg{flex-shrink:0;color:var(--text-muted);transition:transform var(--transition)}
-.faq-item.open .faq-question svg{transform:rotate(180deg)}
-.faq-answer{font-size:0.85rem;color:var(--text-secondary);line-height:1.7;max-height:0;overflow:hidden;transition:max-height 0.3s ease}
-.faq-item.open .faq-answer{max-height:200px}
-@media(max-width:768px){.faq-grid{grid-template-columns:1fr}}
-
-
-/* === CTA SECTION === */
-.cta-section{text-align:center;position:relative;overflow:hidden}
-.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,212,255,0.06),transparent 60%)}
-.cta-box{position:relative;z-index:1;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:64px 48px;max-width:700px;margin:0 auto}
-.cta-box h2{font-family:var(--font-display);font-size:2.2rem;margin-bottom:16px}
-.cta-box p{color:var(--text-secondary);margin-bottom:32px;font-size:1rem}
 .cta-contact{display:flex;justify-content:center;gap:32px;margin-top:24px;flex-wrap:wrap}
 .cta-contact a{display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:0.88rem;transition:color var(--transition)}
 .cta-contact a:hover{color:var(--accent-cyan)}
-
-/* === FOOTER === */
 .footer{border-top:1px solid var(--border);padding:60px 0 40px}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
-.footer-brand .footer-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;margin-bottom:12px}
-.footer-brand .footer-logo .logo-mark{width:32px;height:32px;background:var(--gradient-hero);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.75rem;color:#fff}
-.footer-brand p{font-size:0.85rem;color:var(--text-secondary);line-height:1.6;max-width:280px}
-.footer-col h4{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px}
-.footer-col a{display:block;font-size:0.85rem;color:var(--text-secondary);padding:4px 0;transition:color var(--transition)}
-.footer-col a:hover{color:var(--accent-cyan)}
-.footer-bottom{border-top:1px solid var(--border);padding-top:24px;text-align:center;font-size:0.78rem;color:var(--text-muted)}
-@media(max-width:768px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
 
 /* === AUTH PAGES === */
 .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
@@ -422,356 +328,126 @@ tbody tr:last-child td{border-bottom:none}
 
 <div id="landing-page" class="page active">
 
-<!-- NAV -->
 <nav class="nav-landing" id="nav">
 <div class="container nav-inner">
-  <a href="#" class="nav-logo" onclick="showPage('landing')">
-    <div class="logo-mark">IO</div>
+  <a href="/" class="nav-logo">
+    <div class="logo-mark" aria-hidden="true">IO</div>
     <span>Invoice Ops</span>
   </a>
   <div class="nav-links">
-    <a href="#problem" data-i18n="nav_problem">Problem</a>
-    <a href="#solution" data-i18n="nav_solution">Solution</a>
-    <a href="#how-it-works" data-i18n="nav_how">How It Works</a>
-    <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
-    <a href="/check" data-i18n="d_nav_check">Free invoice check</a>
-  </div>
-  <div class="lang-switcher" id="lang-switcher-landing">
-    <button class="lang-btn" onclick="toggleLangDropdown('landing')"><span class="lang-flag" id="lang-flag-landing">EN</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="lang-dropdown" id="lang-dropdown-landing">
-      <button class="lang-option active" data-lang="en" onclick="setLang('en')">EN English</button>
-      <button class="lang-option" data-lang="fr" onclick="setLang('fr')">FR Francais</button>
-      <button class="lang-option" data-lang="es" onclick="setLang('es')">ES Espanol</button>
-    </div>
+    <a href="#reform" data-i18n="l_nav_reform">La réforme</a>
+    <a href="#how" data-i18n="l_nav_how">Comment ça marche</a>
+    <a href="#offices" data-i18n="l_nav_offices">Cabinets comptables</a>
+    <a href="#faq" data-i18n="l_nav_faq">Questions</a>
   </div>
   <div class="nav-actions">
-    <button class="btn btn-secondary btn-sm" onclick="showPage('login')" data-i18n="nav_login">Log in</button>
-    <button class="btn btn-primary btn-sm" onclick="showPage('signup')" data-i18n="nav_trial">Start Free Trial</button>
+    <div class="lang-switcher" id="lang-switcher-landing">
+      <button class="lang-btn" onclick="toggleLangDropdown('landing')" aria-label="Langue / Language"><span class="lang-flag" id="lang-flag-landing">FR</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="lang-dropdown" id="lang-dropdown-landing">
+        <button class="lang-option active" data-lang="fr" lang="fr" onclick="chooseLang('fr')">Français</button>
+        <button class="lang-option" data-lang="en" lang="en" onclick="chooseLang('en')">English</button>
+        <button class="lang-option" data-lang="es" lang="es" onclick="chooseLang('es')">Español</button>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="showPage('login')" data-i18n="l_login">Se connecter</button>
+    <button class="btn btn-primary btn-sm nav-try" onclick="showPage('signup')" data-i18n="l_try">Essayer gratuitement</button>
   </div>
-  <button class="nav-mobile-toggle" onclick="this.classList.toggle('open')">
-    <span></span>
-  </button>
 </div>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
-<div class="hero-grid"></div>
-<div class="container hero-content">
-  <h1 data-i18n="hero_headline">The Operating System for <em>IT Vendor Invoices</em></h1>
-  <p class="hero-sub" data-i18n="hero_subtitle">See your IT vendor spend, check for duplicate invoices and track approvals in one place. E-invoicing is in development.</p>
-  <div class="hero-ctas">
-    <button class="btn btn-primary" onclick="showPage('signup')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      <span data-i18n="hero_cta_trial">Start 14-Day Free Trial</span>
-    </button>
-    <button class="btn btn-secondary" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})" data-i18n="hero_cta_demo">Book Enterprise Demo</button>
-  </div>
-</div>
-</section>
-
-<!-- PROBLEM -->
-<section class="problems" id="problem">
+<main>
+<section class="l-hero">
 <div class="container">
-  <div class="section-label" data-i18n="problem_label">The Problem</div>
-  <div class="section-title" data-i18n="problem_title">Your IT spend has a blind spot</div>
-  <div class="section-subtitle" data-i18n="problem_subtitle">Most companies track cloud costs but lose vendor invoices in email chains and spreadsheets, creating costly gaps.</div>
-  <div class="problems-grid">
-    <div class="problem-card animate-in">
-      <div class="problem-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-      </div>
-      <h3 data-i18n="problem_card1_title">IT spend that is hard to see</h3>
-      <p data-i18n="problem_card1_desc">Cloud costs are tracked, but other vendor invoices get lost in emails and spreadsheets.</p>
-    </div>
-    <div class="problem-card animate-in animate-in-delay-1">
-      <div class="problem-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      </div>
-      <h3 data-i18n="problem_card2_title">Mistakes that go unnoticed</h3>
-      <p data-i18n="problem_card2_desc">Duplicate invoices and unexpected price changes are easy to miss when nobody sees every bill.</p>
-    </div>
-    <div class="problem-card animate-in animate-in-delay-2">
-      <div class="problem-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-      <h3 data-i18n="problem_card3_title">Manual Invoice Processing</h3>
-      <p data-i18n="problem_card3_desc">Sorting emails and PDFs, coding invoices and checking VAT by hand takes time every week.</p>
-    </div>
-    <div class="problem-card animate-in animate-in-delay-3">
-      <div class="problem-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-      </div>
-      <h3 data-i18n="problem_card4_title">New e-invoicing rules</h3>
-      <p data-i18n="problem_card4_desc">Germany, France and other EU countries are making e-invoices mandatory between businesses, each with its own rules and dates.</p>
-    </div>
+  <h1><span data-i18n="l_h1a">Continuez à faire vos factures dans Word ou Excel.</span> <em data-i18n="l_h1b">Nous en faisons des factures électroniques.</em></h1>
+  <p class="l-lead" data-i18n="l_lead">À partir du 1er septembre 2027, les petites entreprises devront envoyer des factures électroniques à leurs clients professionnels. Ajoutez votre facture habituelle : Invoice Ops la lit, vous demande ce qui manque et crée le fichier de facture électronique.</p>
+  <div class="l-ctas">
+    <a class="btn btn-primary" href="/check" data-i18n="l_check">Vérifier une facture gratuitement</a>
+    <button class="btn btn-secondary" onclick="showPage('signup')" data-i18n="l_account">Créer un compte</button>
   </div>
+  <p class="l-status" data-i18n="l_status">Vous pouvez créer le fichier dès aujourd’hui. L’envoi par une plateforme agréée n’est pas encore disponible.</p>
+
+  <figure class="l-example">
+    <figcaption data-i18n="l_ex">Exemple</figcaption>
+    <ol>
+      <li><strong data-i18n="l_ex1">Votre facture habituelle</strong><span class="l-file" data-i18n="l_ex1_file">facture-2027-014.docx</span></li>
+      <li><strong data-i18n="l_ex2">Une question</strong><span data-i18n="l_ex2_q">Quel est le numéro SIREN de votre client ?</span></li>
+      <li class="l-done"><strong data-i18n="l_ex3">Le fichier de facture électronique</strong><span data-i18n="l_ex3_a">Factur-X, contrôlé selon les règles françaises et européennes</span></li>
+    </ol>
+  </figure>
 </div>
 </section>
 
-<!-- SOLUTION -->
-<section id="solution">
+<section class="l-section l-tint" id="reform">
 <div class="container">
-  <div class="section-label" data-i18n="solution_label">The Solution</div>
-  <div class="section-title" data-i18n="solution_title">One place for your vendor invoices</div>
-  <div class="section-subtitle" data-i18n="solution_subtitle">Invoice Ops brings vendor costs, duplicate checks and approvals together. E-invoicing is in development.</div>
-  <div class="solution-content">
-    <div class="solution-visual">
-      <div class="solution-diagram">
-        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div> <span data-i18n="solution_flow1">Invoice Upload</span></div>
-        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div> <span data-i18n="solution_flow2">Classification &amp; Cost Allocation</span></div>
-        <div class="solution-flow"><div class="flow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></div> <span data-i18n="solution_flow3">Checks &amp; Approvals</span></div>
-      </div>
-    </div>
-    <div class="solution-features">
-      <div class="solution-feature"><div class="feat-marker">1</div><div><h4 data-i18n="solution_feat1_title">Unified Vendor Dashboard</h4><p data-i18n="solution_feat1_desc">See all IT vendor costs in one view. Cloud, SaaS, hardware, consulting &#8212; every invoice accounted for.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">2</div><div><h4 data-i18n="solution_feat2_title">Automatic Reading (in development)</h4><p data-i18n="solution_feat2_desc">Reading invoice details from PDFs and images is not available yet.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">3</div><div><h4 data-i18n="solution_feat3_title">Auto-Classification</h4><p data-i18n="solution_feat3_desc">Known IT vendors are sorted into categories and cost centers.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">4</div><div><h4 data-i18n="solution_feat4_title">Duplicate &amp; Unusual Amount Checks</h4><p data-i18n="solution_feat4_desc">Flags invoices with the same vendor, amount and similar date, and amounts far above a vendor's average.</p></div></div>
-      <div class="solution-feature"><div class="feat-marker">5</div><div><h4 data-i18n="solution_feat5_title">E-Invoicing (in development)</h4><p data-i18n="solution_feat5_desc">Creating, sending and receiving e-invoices is planned and not available yet.</p></div></div>
-    </div>
+  <h2 data-i18n="l_reform_title">Ce qui change pour vous</h2>
+  <div class="l-three">
+    <div><h3 data-i18n="l_r1_when">Depuis le 1er septembre 2026</h3><p data-i18n="l_r1">Toutes les entreprises doivent pouvoir recevoir des factures électroniques, par une plateforme agréée.</p></div>
+    <div><h3 data-i18n="l_r2_when">À partir du 1er septembre 2027</h3><p data-i18n="l_r2">Les petites entreprises devront aussi envoyer ainsi leurs factures à d’autres entreprises, même si elles ne facturent pas la TVA.</p></div>
+    <div><h3 data-i18n="l_r3_when">Ce qui ne suffira plus</h3><p data-i18n="l_r3">Pour ces ventes, un simple PDF envoyé par e‑mail ne suffira plus. La facture doit contenir des données qu’un logiciel peut lire.</p></div>
   </div>
+  <p class="l-source"><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F39785" target="_blank" rel="noopener" data-i18n="l_source">Lire la page officielle</a></p>
 </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="how-it-works" id="how-it-works">
+<section class="l-section" id="how">
 <div class="container">
-  <div class="section-label" data-i18n="how_label">How It Works</div>
-  <div class="section-title" data-i18n="how_title">From invoice to approval in 5 steps</div>
-  <div class="section-subtitle" data-i18n="how_subtitle">What happens to an invoice in Invoice Ops.</div>
-  <div class="steps-pipeline">
-    <div class="step-card animate-in">
-      <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span></div>
-      <div class="step-label" data-i18n="how_step1_label">Step 1</div>
-      <h3 data-i18n="how_step1_title">Add</h3>
-      <p data-i18n="how_step1_desc">Upload a PDF or image, or add an invoice through the API</p>
-    </div>
-    <div class="step-card animate-in animate-in-delay-1">
-      <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5"/></svg></span></div>
-      <div class="step-label" data-i18n="how_step2_label">Step 2</div>
-      <h3 data-i18n="how_step2_title">Check</h3>
-      <p data-i18n="how_step2_desc">Check the vendor, amount and date. Automatic reading is in development</p>
-    </div>
-    <div class="step-card animate-in animate-in-delay-2">
-      <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span></div>
-      <div class="step-label" data-i18n="how_step3_label">Step 3</div>
-      <h3 data-i18n="how_step3_title">Classify</h3>
-      <p data-i18n="how_step3_desc">Auto-categorize by cost driver &#8212; project, team, environment, category</p>
-    </div>
-    <div class="step-card animate-in animate-in-delay-3">
-      <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
-      <div class="step-label" data-i18n="how_step4_label">Step 4</div>
-      <h3 data-i18n="how_step4_title">Allocate</h3>
-      <p data-i18n="how_step4_desc">Tag for chargeback, cost center, and business unit attribution</p>
-    </div>
-    <div class="step-card animate-in animate-in-delay-4">
-      <div class="step-number"><span class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></span></div>
-      <div class="step-label" data-i18n="how_step5_label">Step 5</div>
-      <h3 data-i18n="how_step5_title">Review &amp; Approve</h3>
-      <p data-i18n="how_step5_desc">Review flagged duplicates, then approve or reject</p>
-    </div>
-  </div>
+  <h2 data-i18n="l_how_title">Vous gardez vos habitudes. Le fichier est créé pour vous.</h2>
+  <ol class="l-steps">
+    <li><div><h3 data-i18n="l_s1">Ajoutez votre facture</h3><p data-i18n="l_s1_d">Un fichier Word, Excel ou PDF, comme vous le faites aujourd’hui. Une photo convient aussi, mais demande plus de vérifications.</p></div><span class="l-tag" data-i18n="l_now">Disponible</span></li>
+    <li><div><h3 data-i18n="l_s2">Répondez aux questions</h3><p data-i18n="l_s2_d">Uniquement sur ce qui manque ou n’est pas clair, comme le numéro SIREN de votre client.</p></div><span class="l-tag" data-i18n="l_now">Disponible</span></li>
+    <li><div><h3 data-i18n="l_s3">Téléchargez la facture électronique</h3><p data-i18n="l_s3_d">Nous contrôlons le fichier selon les règles françaises et européennes avant le téléchargement.</p></div><span class="l-tag" data-i18n="l_now">Disponible</span></li>
+    <li><div><h3 data-i18n="l_s4">Envoyez-la</h3><p data-i18n="l_s4_d">Par une plateforme agréée, depuis le même écran. Nous préparons cette étape.</p></div><span class="l-tag l-soon" data-i18n="l_soon">Pas encore disponible</span></li>
+  </ol>
 </div>
 </section>
 
-<!-- ENTERPRISE FEATURES -->
-<section class="enterprise-features" id="enterprise">
-<div class="container section-center">
-  <div class="section-label" data-i18n="ent_label">Features</div>
-  <div class="section-title" data-i18n="ent_title">Built for teams</div>
-  <div class="section-subtitle" style="margin:0 auto" data-i18n="ent_subtitle">Tools to control who sees, changes and approves invoices.</div>
-  <div class="enterprise-grid">
-    <div class="enterprise-card animate-in">
-      <div class="ent-icon" style="background:rgba(0,212,255,0.1);color:var(--accent-cyan)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 12 15 16 10"/></svg></div>
-      <h3 data-i18n="ent_feat1_title">Audit Log</h3>
-      <p data-i18n="ent_feat1_desc">Invoice changes are recorded with the user and time.</p>
-    </div>
-    <div class="enterprise-card animate-in animate-in-delay-1">
-      <div class="ent-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
-      <h3 data-i18n="ent_feat2_title">API and Webhooks</h3>
-      <p data-i18n="ent_feat2_desc">REST API with key management and customer webhooks for your own integrations.</p>
-    </div>
-    <div class="enterprise-card animate-in animate-in-delay-2">
-      <div class="ent-icon" style="background:rgba(139,92,246,0.1);color:var(--accent-purple)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <h3 data-i18n="ent_feat3_title">Invoice Approval</h3>
-      <p data-i18n="ent_feat3_desc">Approve or reject invoices by hand. Automatic approval rules are in development.</p>
-    </div>
-    <div class="enterprise-card animate-in animate-in-delay-3">
-      <div class="ent-icon" style="background:rgba(16,185,129,0.1);color:var(--accent-green)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-      <h3 data-i18n="ent_feat4_title">ERP Integrations (planned)</h3>
-      <p data-i18n="ent_feat4_desc">Ready-made connectors are not available yet. You can connect through the API.</p>
-    </div>
-    <div class="enterprise-card animate-in animate-in-delay-4">
-      <div class="ent-icon" style="background:rgba(245,158,11,0.1);color:var(--accent-orange)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <h3 data-i18n="ent_feat5_title">Separate Company Accounts</h3>
-      <p data-i18n="ent_feat5_desc">Each company's invoices and users are kept in their own account.</p>
-    </div>
-    <div class="enterprise-card animate-in animate-in-delay-5">
-      <div class="ent-icon" style="background:rgba(239,68,68,0.1);color:var(--accent-red)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
-      <h3 data-i18n="ent_feat6_title">Spend Reports</h3>
-      <p data-i18n="ent_feat6_desc">See spend over time, by vendor and by category.</p>
-    </div>
+<section class="l-section l-tint" id="offices">
+<div class="container l-two">
+  <div>
+    <h2 data-i18n="l_off_title">Pour les cabinets comptables</h2>
+    <p class="l-lead" data-i18n="l_off_lead">Certains de vos clients ne changeront pas de logiciel. Créez leurs factures électroniques à partir des fichiers qu’ils vous envoient déjà.</p>
+    <button class="btn btn-secondary" onclick="signupOffice()" data-i18n="l_off_cta">Créer un compte cabinet</button>
   </div>
+  <ul class="l-list">
+    <li data-i18n="l_off1">Ajoutez vos clients en collant une liste depuis Excel.</li>
+    <li data-i18n="l_off2">Voyez tous vos clients et leurs factures sur un seul écran.</li>
+    <li data-i18n="l_off3">Vos clients peuvent vous donner accès, et le retirer à tout moment.</li>
+  </ul>
 </div>
 </section>
 
-<!-- PRICING -->
-<section id="pricing">
-<div class="container section-center">
-  <div class="section-label" data-i18n="pricing_label">Pricing</div>
-  <div class="section-title" data-i18n="pricing_title">Two tracks, one platform</div>
-  <div class="section-subtitle" style="margin:0 auto" data-i18n="pricing_subtitle">Vendor cost tracking is available today. E-invoicing is in development.</div>
-  <div class="pricing-toggle-wrap">
-    <span class="active-toggle" id="pricing-monthly-label" data-i18n="pricing_monthly">Monthly</span>
-    <div class="pricing-toggle-pill" id="pricing-toggle" onclick="togglePricingPeriod()"></div>
-    <span id="pricing-annual-label" data-i18n="pricing_annual">Annual</span>
-    <span class="pricing-save-badge" data-i18n="pricing_save">Save 20%</span>
-  </div>
-  <div class="pricing-tracks">
-    <div class="pricing-track">
-      <h3><span style="color:var(--accent-cyan)">&#9679;</span> <span data-i18n="pricing_finops_track">FinOps Track</span></h3>
-      <div class="track-desc" data-i18n="pricing_finops_desc">Vendor Cost Visibility</div>
-      <div class="pricing-cards">
-        <div class="pricing-card">
-          <div class="pricing-tier" data-i18n="pricing_starter">Starter</div>
-          <div class="pricing-price"><span class="price-amount" data-monthly="0" data-annual="0">&#8364;0</span><span data-i18n="pricing_mo_base">/mo base</span></div>
-          <div class="pricing-detail" data-i18n="pricing_finops_starter_detail">+ &#8364;0.05 per invoice &middot; Up to 5,000 invoices/mo &middot; &#8364;250/mo usage</div>
-          <button class="btn btn-secondary btn-sm" onclick="showPage('signup')" data-i18n="pricing_get_started">Get Started Free</button>
-        </div>
-        <div class="pricing-card featured">
-          <div class="pricing-tier" data-i18n="pricing_growth">Growth</div>
-          <div class="pricing-price"><span class="price-amount" data-monthly="500" data-annual="400">&#8364;500</span><span data-i18n="pricing_mo">/mo</span></div>
-          <div class="pricing-detail" data-i18n="pricing_finops_growth_detail">+ &#8364;0.03 per invoice &middot; 10k&#8211;20k invoices/mo &middot; &#8364;800&#8211;&#8364;1,100/mo</div>
-          <button class="btn btn-primary btn-sm" onclick="showPage('signup')" data-i18n="pricing_start_trial">Start Free Trial</button>
-        </div>
-        <div class="pricing-card enterprise-highlight">
-          <div class="pricing-tier" style="color:var(--accent-purple)" data-i18n="pricing_enterprise">Enterprise</div>
-          <div class="pricing-price" data-i18n="pricing_custom">Custom</div>
-          <div class="pricing-enterprise-features">
-            <span class="pef" data-i18n="pef_infra">Dedicated infrastructure</span>
-            <span class="pef" data-i18n="pef_sla">Custom SLA</span>
-            <span class="pef" data-i18n="pef_csm">Dedicated CSM</span>
-            <span class="pef" data-i18n="pef_onprem">On-premise option</span>
-          </div>
-          <button class="btn btn-secondary btn-sm" data-i18n="pricing_contact">Contact Sales</button>
-        </div>
-      </div>
-    </div>
-    <div class="pricing-track">
-      <h3><span style="color:var(--accent-green)">&#9679;</span> <span data-i18n="pricing_compliance_track">E-Invoicing Track (in development)</span></h3>
-      <div class="track-desc" data-i18n="pricing_compliance_desc">Not available yet. Prices may change.</div>
-      <div class="pricing-cards">
-        <div class="pricing-card">
-          <div class="pricing-tier" data-i18n="pricing_starter2">Starter</div>
-          <div class="pricing-price"><span class="price-amount" data-monthly="100" data-annual="80">&#8364;100</span><span data-i18n="pricing_mo3">/mo</span></div>
-          <div class="pricing-detail" data-i18n="pricing_comp_starter_detail">+ €0.02 per invoice</div>
-        </div>
-        <div class="pricing-card featured">
-          <div class="pricing-tier" data-i18n="pricing_growth2">Growth</div>
-          <div class="pricing-price"><span class="price-amount" data-monthly="800" data-annual="640">&#8364;800</span><span data-i18n="pricing_mo4">/mo</span></div>
-          <div class="pricing-detail" data-i18n="pricing_comp_growth_detail">+ &#8364;0.015 per invoice &middot; &#8364;1,050&#8211;&#8364;1,950/mo</div>
-        </div>
-        <div class="pricing-card enterprise-highlight">
-          <div class="pricing-tier" style="color:var(--accent-purple)" data-i18n="pricing_enterprise2">Enterprise</div>
-          <div class="pricing-price" data-i18n="pricing_custom2">Custom</div>
-          <div class="pricing-enterprise-features">
-            <span class="pef" data-i18n="pef_infra">Dedicated infrastructure</span>
-            <span class="pef" data-i18n="pef_sla">Custom SLA</span>
-            <span class="pef" data-i18n="pef_csm">Dedicated CSM</span>
-            <span class="pef" data-i18n="pef_onprem">On-premise option</span>
-          </div>
-          <button class="btn btn-secondary btn-sm" data-i18n="pricing_contact2">Contact Sales</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRICING FAQ -->
-  <div class="pricing-faq">
-    <div class="section-title" style="font-size:1.8rem" data-i18n="faq_title">Frequently Asked Questions</div>
-    <div class="faq-grid">
-      <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-question"><span data-i18n="faq1_q">How does the 14-day trial work?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
-        <div class="faq-answer" data-i18n="faq1_a">You get full access to all features for 14 days with no credit card required. At the end of the trial, choose a plan that fits your needs or your account will be paused -- no charges, no data loss.</div>
-      </div>
-      <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-question"><span data-i18n="faq2_q">Can I switch plans anytime?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
-        <div class="faq-answer" data-i18n="faq2_a">Yes. Upgrade or downgrade at any time. When you upgrade, the new rate applies immediately with prorated billing. Downgrades take effect at the next billing cycle.</div>
-      </div>
-      <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-question"><span data-i18n="faq3_q">How is my data protected?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
-        <div class="faq-answer" data-i18n="faq3_a">Each company's data is kept in a separate account, passwords are stored hashed, and invoice changes are recorded in an audit log. We do not hold SOC 2 or ISO 27001 certification.</div>
-      </div>
-      <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-question"><span data-i18n="faq4_q">Do you offer on-premise deployment?</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
-        <div class="faq-answer" data-i18n="faq4_a">Yes. Our Enterprise plan includes the option for on-premise or private cloud deployment. Contact our sales team for architecture details and pricing tailored to your infrastructure requirements.</div>
-      </div>
-    </div>
-  </div>
+<section class="l-section" id="faq">
+<div class="container l-narrow">
+  <h2 data-i18n="l_faq_title">Vos questions</h2>
+  <details open><summary data-i18n="l_q1">Dois-je changer de logiciel ?</summary><p data-i18n="l_a1">Non. Vous continuez avec Word, Excel ou tout outil qui enregistre un PDF, puis vous ajoutez le fichier ici.</p></details>
+  <details><summary data-i18n="l_q2">Ma facture gardera-t-elle sa présentation ?</summary><p data-i18n="l_a2">Pas encore. Le fichier créé a sa propre présentation, simple et sans votre logo. Vérifiez-le avant de l’utiliser.</p></details>
+  <details><summary data-i18n="l_q3">Pourquoi ne pas utiliser une application gratuite ?</summary><p data-i18n="l_a3">Si vous acceptez de refaire chaque facture dans une nouvelle application, une offre gratuite peut suffire. Invoice Ops s’adresse à ceux qui veulent continuer avec leurs propres fichiers.</p></details>
+  <details><summary data-i18n="l_q4">Quelles factures fonctionnent aujourd’hui ?</summary><p data-i18n="l_a4">Les factures en euros entre entreprises en France. Les factures avec un acompte déjà payé, les exportations et les ventes aux particuliers ne sont pas encore prises en charge.</p></details>
+  <details><summary data-i18n="l_q5">Combien ça coûte ?</summary><p data-i18n="l_a5">La vérification est gratuite et sans compte. Un compte est gratuit pendant 14 jours, sans carte bancaire. Nous annoncerons le prix avant l’ouverture de l’envoi.</p></details>
+  <details><summary data-i18n="l_q6">Que deviennent mes fichiers ?</summary><p data-i18n="l_a6">Avec la vérification gratuite, votre fichier est lu sur notre serveur, puis supprimé. Avec un compte, vos factures sont conservées pour que vous puissiez les retrouver, séparées de celles des autres entreprises.</p></details>
 </div>
 </section>
 
-<!-- CTA -->
-<section class="cta-section">
-<div class="container">
-  <div class="cta-box">
-    <div class="section-label" style="text-align:center" data-i18n="cta_label">Get Started</div>
-    <h2 data-i18n="cta_title">Ready to see where your IT budget goes?</h2>
-    <p data-i18n="cta_subtitle">Try Invoice Ops free for 14 days. No credit card required.</p>
-    <div class="hero-ctas">
-      <button class="btn btn-primary" onclick="showPage('signup')" data-i18n="cta_trial">Start Your Free Trial</button>
-      <button class="btn btn-secondary" data-i18n="cta_demo">Book a Demo</button>
-    </div>
+<section class="l-section l-tint l-end">
+<div class="container l-narrow">
+  <h2 data-i18n="l_end_title">Commencez par une facture déjà envoyée</h2>
+  <p class="l-lead" data-i18n="l_end">En quelques instants, vous verrez ce qui lui manque pour 2027. Sans compte.</p>
+  <div class="l-ctas"><a class="btn btn-primary" href="/check" data-i18n="l_check">Vérifier une facture gratuitement</a></div>
     <div class="cta-contact">
       <a href="mailto:fattayri@gmail.com"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> fattayri@gmail.com</a>
       <a href="tel:+33767812018"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> +33 7 67 81 20 18</a>
     </div>
-  </div>
 </div>
 </section>
+</main>
 
-<!-- FOOTER -->
 <footer class="footer">
-<div class="container">
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <div class="footer-logo"><div class="logo-mark">IO</div> <span>Invoice Ops</span></div>
-      <p data-i18n="footer_desc">Vendor invoices, duplicate checks and approvals in one place.</p>
-    </div>
-    <div class="footer-col">
-      <h4 data-i18n="footer_product">Product</h4>
-      <a href="#solution" data-i18n="footer_features">Features</a>
-      <a href="#pricing" data-i18n="footer_pricing">Pricing</a>
-      <a href="#enterprise" data-i18n="footer_integrations">Integrations</a>
-      <a href="#" data-i18n="footer_api_docs">API Docs</a>
-      <a href="#" data-i18n="footer_changelog">Changelog</a>
-    </div>
-    <div class="footer-col">
-      <h4 data-i18n="footer_company">Company</h4>
-      <a href="#" data-i18n="footer_about">About</a>
-      <a href="#" data-i18n="footer_careers">Careers</a>
-      <a href="#" data-i18n="footer_blog">Blog</a>
-      <a href="#" data-i18n="footer_press">Press</a>
-    </div>
-    <div class="footer-col">
-      <h4 data-i18n="footer_resources">Resources</h4>
-      <a href="#" data-i18n="footer_documentation">Documentation</a>
-      <a href="#" data-i18n="footer_help">Help Center</a>
-      <a href="#" data-i18n="footer_status">Status</a>
-      <a href="#" data-i18n="footer_community">Community</a>
-    </div>
-    <div class="footer-col">
-      <h4 data-i18n="footer_legal">Legal</h4>
-      <a href="#" data-i18n="footer_privacy">Privacy Policy</a>
-      <a href="#" data-i18n="footer_terms">Terms of Service</a>
-      <a href="#" data-i18n="footer_dpa">DPA</a>
-      <a href="#" data-i18n="footer_cookies">Cookie Policy</a>
-    </div>
-  </div>
-  <div class="footer-bottom" data-i18n="footer_text">© 2026 Invoice Ops. All rights reserved.</div>
+<div class="container l-foot">
+  <span data-i18n="l_foot">Vos factures Word et Excel en factures électroniques.</span>
+  <span data-i18n="l_rights">© 2026 Invoice Ops</span>
 </div>
 </footer>
+
 </div>
 
 <!-- LOGIN PAGE -->
@@ -782,9 +458,9 @@ tbody tr:last-child td{border-bottom:none}
     <div class="lang-switcher" id="lang-switcher-login">
       <button class="lang-btn" onclick="toggleLangDropdown('login')"><span class="lang-flag" id="lang-flag-login">EN</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="lang-dropdown" id="lang-dropdown-login">
-        <button class="lang-option active" data-lang="en" onclick="setLang('en')">EN English</button>
-        <button class="lang-option" data-lang="fr" onclick="setLang('fr')">FR Francais</button>
-        <button class="lang-option" data-lang="es" onclick="setLang('es')">ES Espanol</button>
+        <button class="lang-option active" data-lang="en" onclick="chooseLang('en')">EN English</button>
+        <button class="lang-option" data-lang="fr" onclick="chooseLang('fr')">FR Francais</button>
+        <button class="lang-option" data-lang="es" onclick="chooseLang('es')">ES Espanol</button>
       </div>
     </div>
   </div>
@@ -809,9 +485,9 @@ tbody tr:last-child td{border-bottom:none}
     <div class="lang-switcher" id="lang-switcher-signup">
       <button class="lang-btn" onclick="toggleLangDropdown('signup')"><span class="lang-flag" id="lang-flag-signup">EN</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="lang-dropdown" id="lang-dropdown-signup">
-        <button class="lang-option active" data-lang="en" onclick="setLang('en')">EN English</button>
-        <button class="lang-option" data-lang="fr" onclick="setLang('fr')">FR Francais</button>
-        <button class="lang-option" data-lang="es" onclick="setLang('es')">ES Espanol</button>
+        <button class="lang-option active" data-lang="en" onclick="chooseLang('en')">EN English</button>
+        <button class="lang-option" data-lang="fr" onclick="chooseLang('fr')">FR Francais</button>
+        <button class="lang-option" data-lang="es" onclick="chooseLang('es')">ES Espanol</button>
       </div>
     </div>
   </div>
@@ -898,9 +574,9 @@ tbody tr:last-child td{border-bottom:none}
     <div class="lang-switcher" id="lang-switcher-dashboard">
       <button class="lang-btn" onclick="toggleLangDropdown('dashboard')"><span class="lang-flag" id="lang-flag-dashboard">EN</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="lang-dropdown" id="lang-dropdown-dashboard">
-        <button class="lang-option active" data-lang="en" onclick="setLang('en')">EN English</button>
-        <button class="lang-option" data-lang="fr" onclick="setLang('fr')">FR Francais</button>
-        <button class="lang-option" data-lang="es" onclick="setLang('es')">ES Espanol</button>
+        <button class="lang-option active" data-lang="en" onclick="chooseLang('en')">EN English</button>
+        <button class="lang-option" data-lang="fr" onclick="chooseLang('fr')">FR Francais</button>
+        <button class="lang-option" data-lang="es" onclick="chooseLang('es')">ES Espanol</button>
       </div>
     </div>
     <div class="avatar"></div>
@@ -1115,6 +791,7 @@ tbody tr:last-child td{border-bottom:none}
 </div>
 </div>
 
+<script src="/landing.js"></script>
 <script src="/dashboard.js"></script>
 <script src="/e-invoices.js"></script>
 <script src="/clients.js"></script>
@@ -1122,91 +799,10 @@ tbody tr:last-child td{border-bottom:none}
 // === I18N TRANSLATIONS ===
 const T = {
 en: {
-  nav_problem:'Problem', nav_solution:'Solution', nav_how:'How It Works', nav_pricing:'Pricing',
-  nav_login:'Log in', nav_trial:'Start Free Trial',
-  hero_headline:'The Operating System for <em>IT Vendor Invoices</em>',
-  hero_subtitle:'See your IT vendor spend, check for duplicate invoices and track approvals in one place. E-invoicing is in development.',
-  hero_cta_trial:'Start 14-Day Free Trial', hero_cta_demo:'Book Enterprise Demo',
-  problem_label:'The Problem', problem_title:'Your IT spend has a blind spot',
-  problem_subtitle:'Most companies track cloud costs but lose vendor invoices in email chains and spreadsheets, creating costly gaps.',
-  problem_card1_title:'IT spend that is hard to see',
-  problem_card1_desc:'Cloud costs are tracked, but other vendor invoices get lost in emails and spreadsheets.',
-  problem_card2_title:'Mistakes that go unnoticed',
-  problem_card2_desc:'Duplicate invoices and unexpected price changes are easy to miss when nobody sees every bill.',
-  problem_card3_title:'Manual Invoice Processing',
-  problem_card3_desc:'Sorting emails and PDFs, coding invoices and checking VAT by hand takes time every week.',
-  problem_card4_title:'New e-invoicing rules',
-  problem_card4_desc:'Germany, France and other EU countries are making e-invoices mandatory between businesses, each with its own rules and dates.',
-  solution_label:'The Solution',
-  solution_title:'One place for your vendor invoices',
-  solution_subtitle:'Invoice Ops brings vendor costs, duplicate checks and approvals together. E-invoicing is in development.',
-  solution_flow1:'Invoice Upload',
-  solution_flow2:'Classification & Cost Allocation',
-  solution_flow3:'Checks & Approvals',
-  solution_feat1_title:'Unified Vendor Dashboard',
-  solution_feat1_desc:'See all IT vendor costs in one view. Cloud, SaaS, hardware, consulting \u2014 every invoice accounted for.',
-  solution_feat2_title:'Automatic Reading (in development)',
-  solution_feat2_desc:'Reading invoice details from PDFs and images is not available yet.',
-  solution_feat3_title:'Auto-Classification',
-  solution_feat3_desc:'Known IT vendors are sorted into categories and cost centers.',
-  solution_feat4_title:'Duplicate & Unusual Amount Checks',
-  solution_feat4_desc:'Flags invoices with the same vendor, amount and similar date, and amounts far above a vendor\'s average.',
-  solution_feat5_title:'E-Invoicing (in development)',
-  solution_feat5_desc:'Creating, sending and receiving e-invoices is planned and not available yet.',
-  how_label:'How It Works', how_title:'From invoice to approval in 5 steps',
-  how_subtitle:'What happens to an invoice in Invoice Ops.',
-  how_step1_label:'Step 1', how_step1_title:'Add', how_step1_desc:'Upload a PDF or image, or add an invoice through the API',
-  how_step2_label:'Step 2', how_step2_title:'Check', how_step2_desc:'Check the vendor, amount and date. Automatic reading is in development',
-  how_step3_label:'Step 3', how_step3_title:'Classify', how_step3_desc:'Auto-categorize by cost driver \u2014 project, team, environment, category',
-  how_step4_label:'Step 4', how_step4_title:'Allocate', how_step4_desc:'Tag for chargeback, cost center, and business unit attribution',
-  how_step5_label:'Step 5', how_step5_title:'Review & Approve', how_step5_desc:'Review flagged duplicates, then approve or reject',
-  ent_label:'Features', ent_title:'Built for teams',
-  ent_subtitle:'Tools to control who sees, changes and approves invoices.',
-  ent_feat1_title:'Audit Log', ent_feat1_desc:'Invoice changes are recorded with the user and time.',
-  ent_feat2_title:'API and Webhooks', ent_feat2_desc:'REST API with key management and customer webhooks for your own integrations.',
-  ent_feat3_title:'Invoice Approval', ent_feat3_desc:'Approve or reject invoices by hand. Automatic approval rules are in development.',
-  ent_feat4_title:'ERP Integrations (planned)', ent_feat4_desc:'Ready-made connectors are not available yet. You can connect through the API.',
-  ent_feat5_title:'Separate Company Accounts', ent_feat5_desc:'Each company\'s invoices and users are kept in their own account.',
-  ent_feat6_title:'Spend Reports', ent_feat6_desc:'See spend over time, by vendor and by category.',
-  pricing_label:'Pricing', pricing_title:'Two tracks, one platform',
-  pricing_subtitle:'Vendor cost tracking is available today. E-invoicing is in development.',
-  pricing_monthly:'Monthly', pricing_annual:'Annual', pricing_save:'Save 20%',
-  pricing_finops_track:'FinOps Track', pricing_finops_desc:'Vendor Cost Visibility',
-  pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
-  pricing_mo_base:'/mo base', pricing_mo:'/mo', pricing_mo3:'/mo', pricing_mo4:'/mo',
-  pricing_custom:'Custom', pricing_custom2:'Custom',
-  pricing_finops_starter_detail:'+ \u20AC0.05 per invoice \u00B7 Up to 5,000 invoices/mo \u00B7 \u20AC250/mo usage',
-  pricing_finops_growth_detail:'+ \u20AC0.03 per invoice \u00B7 10k\u201320k invoices/mo \u00B7 \u20AC800\u2013\u20AC1,100/mo',
-  pricing_get_started:'Get Started Free', pricing_start_trial:'Start Free Trial', pricing_contact:'Contact Sales',
-  pricing_compliance_track:'E-Invoicing Track (in development)', pricing_compliance_desc:'Not available yet. Prices may change.',
-  pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ €0.02 per invoice',
-  pricing_comp_growth_detail:'+ \u20AC0.015 per invoice \u00B7 \u20AC1,050\u2013\u20AC1,950/mo', pricing_contact2:'Contact Sales',
-  pef_infra:'Dedicated infrastructure', pef_sla:'Custom SLA', pef_csm:'Dedicated CSM', pef_onprem:'On-premise option',
-  faq_title:'Frequently Asked Questions',
-  faq1_q:'How does the 14-day trial work?',
-  faq1_a:'You get full access to all features for 14 days with no credit card required. At the end of the trial, choose a plan that fits your needs or your account will be paused -- no charges, no data loss.',
-  faq2_q:'Can I switch plans anytime?',
-  faq2_a:'Yes. Upgrade or downgrade at any time. When you upgrade, the new rate applies immediately with prorated billing. Downgrades take effect at the next billing cycle.',
-  faq3_q:'How is my data protected?',
-  faq3_a:'Each company\'s data is kept in a separate account, passwords are stored hashed, and invoice changes are recorded in an audit log. We do not hold SOC 2 or ISO 27001 certification.',
-  faq4_q:'Do you offer on-premise deployment?',
-  faq4_a:'Yes. Our Enterprise plan includes the option for on-premise or private cloud deployment. Contact our sales team for architecture details and pricing tailored to your infrastructure requirements.',
-  cta_label:'Get Started', cta_title:'Ready to see where your IT budget goes?',
-  cta_subtitle:'Try Invoice Ops free for 14 days. No credit card required.',
-  cta_trial:'Start Your Free Trial', cta_demo:'Book a Demo',
-  footer_desc:'Vendor invoices, duplicate checks and approvals in one place.',
-  footer_product:'Product', footer_features:'Features', footer_pricing:'Pricing', footer_integrations:'Integrations',
-  footer_api_docs:'API Docs', footer_changelog:'Changelog',
-  footer_company:'Company', footer_about:'About', footer_careers:'Careers', footer_blog:'Blog', footer_press:'Press',
-  footer_resources:'Resources', footer_documentation:'Documentation', footer_help:'Help Center', footer_status:'Status', footer_community:'Community',
-  footer_legal:'Legal', footer_privacy:'Privacy Policy', footer_terms:'Terms of Service', footer_dpa:'DPA', footer_cookies:'Cookie Policy',
-  footer_text:'© 2026 Invoice Ops. All rights reserved.',
   login_title:'Welcome back', login_subtitle:'Log in to your account',
   login_email_label:'Email', login_email_placeholder:'you@company.com',
   login_password_label:'Password', login_password_placeholder:'Enter your password',
   login_btn:'Log In', login_footer_text:"Don't have an account?", login_footer_link:'Sign up',
-  signup_title:'Start your free trial', signup_subtitle:'14 days free. No credit card required.',
   signup_name_label:'Full Name', signup_name_placeholder:'Jane Smith',
   signup_email_label:'Work Email', signup_email_placeholder:'jane@company.com',
   signup_company_label:'Company', signup_company_placeholder:'Acme Corp',
@@ -1291,96 +887,15 @@ en: {
   int_connected:'Connected', int_available:'Available'
 },
 fr: {
-  nav_problem:'Probleme', nav_solution:'Solution', nav_how:'Comment ca marche', nav_pricing:'Tarifs',
-  nav_login:'Connexion', nav_trial:'Essai gratuit',
-  hero_headline:'Le systeme d\'exploitation pour les <em>factures fournisseurs IT</em>',
-  hero_subtitle:'Suivez vos dépenses fournisseurs IT, repérez les factures en double et gérez les validations au même endroit. La facturation électronique est en cours de développement.',
-  hero_cta_trial:'Essai gratuit 14 jours', hero_cta_demo:'Reserver une demo Enterprise',
-  problem_label:'Le Probleme', problem_title:'Vos depenses IT ont un angle mort',
-  problem_subtitle:'La plupart des entreprises suivent les couts cloud mais perdent les factures fournisseurs dans les emails et tableurs.',
-  problem_card1_title:'Des dépenses IT difficiles à suivre',
-  problem_card1_desc:'Les coûts cloud sont suivis, mais les autres factures se perdent dans les e-mails et les tableurs.',
-  problem_card2_title:'Des erreurs qui passent inaperçues',
-  problem_card2_desc:'Les doublons et les hausses de prix imprévues sont faciles à manquer quand personne ne voit toutes les factures.',
-  problem_card3_title:'Traitement manuel des factures',
-  problem_card3_desc:'Trier les e-mails et les PDF, coder les factures et vérifier la TVA à la main prend du temps chaque semaine.',
-  problem_card4_title:'De nouvelles règles de facturation électronique',
-  problem_card4_desc:'L\'Allemagne, la France et d\'autres pays de l\'UE rendent la facture électronique obligatoire entre entreprises, chacun avec ses règles et ses dates.',
-  solution_label:'La Solution',
-  solution_title:'Un seul endroit pour vos factures fournisseurs',
-  solution_subtitle:'Invoice Ops réunit coûts fournisseurs, contrôle des doublons et validations. La facturation électronique est en cours de développement.',
-  solution_flow1:'Import des factures',
-  solution_flow2:'Classification et allocation des couts',
-  solution_flow3:'Contrôles et validations',
-  solution_feat1_title:'Tableau de bord fournisseurs unifie',
-  solution_feat1_desc:'Visualisez tous les couts fournisseurs IT en un coup d\'oeil.',
-  solution_feat2_title:'Lecture automatique (en développement)',
-  solution_feat2_desc:'La lecture des données à partir de PDF et d\'images n\'est pas encore disponible.',
-  solution_feat3_title:'Classification automatique',
-  solution_feat3_desc:'Les fournisseurs IT connus sont classés par catégorie et centre de coûts.',
-  solution_feat4_title:'Contrôle des doublons et des montants inhabituels',
-  solution_feat4_desc:'Signale les factures de même fournisseur, même montant et date proche, et les montants très au-dessus de la moyenne.',
-  solution_feat5_title:'Facturation électronique (en développement)',
-  solution_feat5_desc:'La création, l\'envoi et la réception de factures électroniques sont prévus, mais pas encore disponibles.',
-  how_label:'Comment ca marche', how_title:'De la facture à la validation en 5 étapes',
-  how_subtitle:'Le parcours d\'une facture dans Invoice Ops.',
-  how_step1_label:'Etape 1', how_step1_title:'Ajouter', how_step1_desc:'Importez un PDF ou une image, ou ajoutez une facture par l\'API',
-  how_step2_label:'Etape 2', how_step2_title:'Vérifier', how_step2_desc:'Vérifiez le fournisseur, le montant et la date. La lecture automatique est en développement',
-  how_step3_label:'Etape 3', how_step3_title:'Classification', how_step3_desc:'Classification auto par inducteur de cout',
-  how_step4_label:'Etape 4', how_step4_title:'Allocation', how_step4_desc:'Etiquetage pour refacturation et centre de couts',
-  how_step5_label:'Etape 5', how_step5_title:'Contrôler et valider', how_step5_desc:'Examinez les doublons signalés, puis validez ou refusez',
-  ent_label:'Fonctionnalités', ent_title:'Conçu pour les équipes',
-  ent_subtitle:'Des outils pour contrôler qui consulte, modifie et valide les factures.',
-  ent_feat1_title:'Journal d\'audit', ent_feat1_desc:'Les modifications de factures sont enregistrées avec l\'utilisateur et l\'heure.',
-  ent_feat2_title:'API et webhooks', ent_feat2_desc:'API REST avec gestion des clés et webhooks pour vos propres intégrations.',
-  ent_feat3_title:'Validation des factures', ent_feat3_desc:'Validez ou refusez les factures à la main. Les règles de validation automatiques sont en développement.',
-  ent_feat4_title:'Intégrations ERP (prévues)', ent_feat4_desc:'Les connecteurs prêts à l\'emploi ne sont pas encore disponibles. Vous pouvez utiliser l\'API.',
-  ent_feat5_title:'Comptes d\'entreprise séparés', ent_feat5_desc:'Les factures et les utilisateurs de chaque entreprise restent dans son propre compte.',
-  ent_feat6_title:'Rapports de dépenses', ent_feat6_desc:'Consultez les dépenses dans le temps, par fournisseur et par catégorie.',
-  pricing_label:'Tarifs', pricing_title:'Deux pistes, une plateforme',
-  pricing_subtitle:'Le suivi des coûts fournisseurs est disponible. La facturation électronique est en développement.',
-  pricing_monthly:'Mensuel', pricing_annual:'Annuel', pricing_save:'Economisez 20%',
-  pricing_finops_track:'Piste FinOps', pricing_finops_desc:'Visibilite des couts fournisseurs',
-  pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
-  pricing_mo_base:'/mois base', pricing_mo:'/mois', pricing_mo3:'/mois', pricing_mo4:'/mois',
-  pricing_custom:'Sur mesure', pricing_custom2:'Sur mesure',
-  pricing_finops_starter_detail:'+ \u20AC0,05 par facture \u00B7 Jusqu\'a 5 000 factures/mois',
-  pricing_finops_growth_detail:'+ \u20AC0,03 par facture \u00B7 10k\u201320k factures/mois',
-  pricing_get_started:'Commencer gratuitement', pricing_start_trial:'Essai gratuit', pricing_contact:'Contacter les ventes',
-  pricing_compliance_track:'Offre facturation électronique (en développement)', pricing_compliance_desc:'Pas encore disponible. Les prix peuvent changer.',
-  pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ 0,02 € par facture',
-  pricing_comp_growth_detail:'+ \u20AC0,015 par facture', pricing_contact2:'Contacter les ventes',
-  pef_infra:'Infrastructure dediee', pef_sla:'SLA personnalise', pef_csm:'CSM dedie', pef_onprem:'Option on-premise',
-  faq_title:'Questions frequentes',
-  faq1_q:'Comment fonctionne l\'essai de 14 jours ?',
-  faq1_a:'Acces complet a toutes les fonctionnalites pendant 14 jours sans carte de credit.',
-  faq2_q:'Puis-je changer de plan a tout moment ?',
-  faq2_a:'Oui. Mettez a niveau ou retrogradez a tout moment.',
-  faq3_q:'Comment mes données sont-elles protégées ?',
-  faq3_a:'Les données de chaque entreprise sont conservées dans un compte séparé, les mots de passe sont hachés et les modifications de factures sont enregistrées dans un journal d\'audit. Nous n\'avons pas de certification SOC 2 ou ISO 27001.',
-  faq4_q:'Proposez-vous un deploiement on-premise ?',
-  faq4_a:'Oui. Notre plan Enterprise inclut l\'option de deploiement on-premise.',
-  cta_label:'Commencer', cta_title:'Prêt à voir où va votre budget IT ?',
-  cta_subtitle:'Essayez Invoice Ops gratuitement pendant 14 jours. Sans carte bancaire.',
-  cta_trial:'Commencer votre essai gratuit', cta_demo:'Reserver une demo',
-  footer_desc:'Factures fournisseurs, contrôle des doublons et validations au même endroit.',
-  footer_product:'Produit', footer_features:'Fonctionnalites', footer_pricing:'Tarifs', footer_integrations:'Integrations',
-  footer_api_docs:'Docs API', footer_changelog:'Changelog',
-  footer_company:'Entreprise', footer_about:'A propos', footer_careers:'Carrieres', footer_blog:'Blog', footer_press:'Presse',
-  footer_resources:'Ressources', footer_documentation:'Documentation', footer_help:'Centre d\'aide', footer_status:'Statut', footer_community:'Communaute',
-  footer_legal:'Legal', footer_privacy:'Politique de confidentialite', footer_terms:'CGV', footer_dpa:'DPA', footer_cookies:'Cookies',
-  footer_text:'© 2026 Invoice Ops. Tous droits réservés.',
-  login_title:'Bon retour', login_subtitle:'Connectez-vous a votre compte',
+  login_title:'Bon retour', login_subtitle:'Connectez-vous à votre compte',
   login_email_label:'Email', login_email_placeholder:'vous@entreprise.com',
   login_password_label:'Mot de passe', login_password_placeholder:'Entrez votre mot de passe',
   login_btn:'Se connecter', login_footer_text:'Pas encore de compte ?', login_footer_link:'S\'inscrire',
-  signup_title:'Commencez votre essai gratuit', signup_subtitle:'14 jours gratuits. Pas de carte de credit.',
   signup_name_label:'Nom complet', signup_name_placeholder:'Jean Dupont',
   signup_email_label:'Email professionnel', signup_email_placeholder:'jean@entreprise.com',
   signup_company_label:'Entreprise', signup_company_placeholder:'Acme Corp',
-  signup_password_label:'Mot de passe', signup_password_placeholder:'Creez un mot de passe',
-  signup_btn:'Creer un compte', signup_footer_text:'Vous avez deja un compte ?', signup_footer_link:'Se connecter',
+  signup_password_label:'Mot de passe', signup_password_placeholder:'Créez un mot de passe',
+  signup_btn:'Créer un compte', signup_footer_text:'Vous avez déjà un compte ?', signup_footer_link:'Se connecter',
   sidebar_dashboard:'Tableau de bord', sidebar_invoices:'Factures', sidebar_vendors:'Fournisseurs',
   sidebar_analytics:'Analytique', sidebar_compliance:'Conformite', sidebar_approvals:'Approbations',
   sidebar_settings:'Parametres', sidebar_audit:'Journal d\'audit', sidebar_apikeys:'Cles API',
@@ -1460,91 +975,10 @@ fr: {
   int_connected:'Connecte', int_available:'Disponible'
 },
 es: {
-  nav_problem:'Problema', nav_solution:'Solucion', nav_how:'Como funciona', nav_pricing:'Precios',
-  nav_login:'Iniciar sesion', nav_trial:'Prueba gratuita',
-  hero_headline:'El sistema operativo para <em>facturas de proveedores TI</em>',
-  hero_subtitle:'Vea su gasto en proveedores TI, detecte facturas duplicadas y gestione aprobaciones en un solo lugar. La factura electrónica está en desarrollo.',
-  hero_cta_trial:'Prueba gratuita 14 dias', hero_cta_demo:'Reservar demo Enterprise',
-  problem_label:'El Problema', problem_title:'Su gasto en TI tiene un punto ciego',
-  problem_subtitle:'La mayoria de las empresas rastrean costos en la nube pero pierden facturas de proveedores.',
-  problem_card1_title:'Gasto TI difícil de ver',
-  problem_card1_desc:'Los costos cloud se controlan, pero otras facturas se pierden en correos y hojas de cálculo.',
-  problem_card2_title:'Errores que pasan desapercibidos',
-  problem_card2_desc:'Los duplicados y los cambios de precio inesperados son fáciles de pasar por alto si nadie ve todas las facturas.',
-  problem_card3_title:'Procesamiento manual de facturas',
-  problem_card3_desc:'Clasificar correos y PDF, codificar facturas y revisar el IVA a mano lleva tiempo cada semana.',
-  problem_card4_title:'Nuevas reglas de factura electrónica',
-  problem_card4_desc:'Alemania, Francia y otros países de la UE están haciendo obligatoria la factura electrónica entre empresas, cada uno con sus reglas y fechas.',
-  solution_label:'La Solucion',
-  solution_title:'Un solo lugar para sus facturas de proveedores',
-  solution_subtitle:'Invoice Ops reúne costos de proveedores, control de duplicados y aprobaciones. La factura electrónica está en desarrollo.',
-  solution_flow1:'Carga de facturas',
-  solution_flow2:'Clasificacion y asignacion de costos',
-  solution_flow3:'Controles y aprobaciones',
-  solution_feat1_title:'Panel de proveedores unificado',
-  solution_feat1_desc:'Vea todos los costos de proveedores TI en una vista.',
-  solution_feat2_title:'Lectura automática (en desarrollo)',
-  solution_feat2_desc:'La lectura de datos desde PDF e imágenes aún no está disponible.',
-  solution_feat3_title:'Clasificacion automatica',
-  solution_feat3_desc:'Los proveedores TI conocidos se clasifican por categoría y centro de costos.',
-  solution_feat4_title:'Control de duplicados e importes inusuales',
-  solution_feat4_desc:'Señala facturas del mismo proveedor, importe y fecha similar, e importes muy superiores a la media.',
-  solution_feat5_title:'Factura electrónica (en desarrollo)',
-  solution_feat5_desc:'La creación, el envío y la recepción de facturas electrónicas están previstos, pero aún no disponibles.',
-  how_label:'Como funciona', how_title:'De la factura a la aprobación en 5 pasos',
-  how_subtitle:'El recorrido de una factura en Invoice Ops.',
-  how_step1_label:'Paso 1', how_step1_title:'Añadir', how_step1_desc:'Suba un PDF o una imagen, o añada una factura por la API',
-  how_step2_label:'Paso 2', how_step2_title:'Revisar', how_step2_desc:'Revise el proveedor, el importe y la fecha. La lectura automática está en desarrollo',
-  how_step3_label:'Paso 3', how_step3_title:'Clasificar', how_step3_desc:'Categorizacion auto por inductor de costo',
-  how_step4_label:'Paso 4', how_step4_title:'Asignar', how_step4_desc:'Etiquetado para cargo interno y centro de costos',
-  how_step5_label:'Paso 5', how_step5_title:'Revisar y aprobar', how_step5_desc:'Revise los duplicados señalados y apruebe o rechace',
-  ent_label:'Funciones', ent_title:'Creado para equipos',
-  ent_subtitle:'Herramientas para controlar quién ve, modifica y aprueba facturas.',
-  ent_feat1_title:'Registro de auditoría', ent_feat1_desc:'Los cambios en las facturas se registran con el usuario y la hora.',
-  ent_feat2_title:'API y webhooks', ent_feat2_desc:'API REST con gestión de claves y webhooks para sus propias integraciones.',
-  ent_feat3_title:'Aprobación de facturas', ent_feat3_desc:'Apruebe o rechace facturas manualmente. Las reglas de aprobación automáticas están en desarrollo.',
-  ent_feat4_title:'Integraciones ERP (previstas)', ent_feat4_desc:'Los conectores listos para usar aún no están disponibles. Puede conectarse por la API.',
-  ent_feat5_title:'Cuentas de empresa separadas', ent_feat5_desc:'Las facturas y los usuarios de cada empresa se mantienen en su propia cuenta.',
-  ent_feat6_title:'Informes de gasto', ent_feat6_desc:'Vea el gasto a lo largo del tiempo, por proveedor y por categoría.',
-  pricing_label:'Precios', pricing_title:'Dos pistas, una plataforma',
-  pricing_subtitle:'El control de costos de proveedores está disponible. La factura electrónica está en desarrollo.',
-  pricing_monthly:'Mensual', pricing_annual:'Anual', pricing_save:'Ahorre 20%',
-  pricing_finops_track:'Pista FinOps', pricing_finops_desc:'Visibilidad de costos de proveedores',
-  pricing_starter:'Starter', pricing_growth:'Growth', pricing_enterprise:'Enterprise',
-  pricing_mo_base:'/mes base', pricing_mo:'/mes', pricing_mo3:'/mes', pricing_mo4:'/mes',
-  pricing_custom:'A medida', pricing_custom2:'A medida',
-  pricing_finops_starter_detail:'+ \u20AC0,05 por factura \u00B7 Hasta 5.000 facturas/mes',
-  pricing_finops_growth_detail:'+ \u20AC0,03 por factura \u00B7 10k\u201320k facturas/mes',
-  pricing_get_started:'Comenzar gratis', pricing_start_trial:'Prueba gratuita', pricing_contact:'Contactar ventas',
-  pricing_compliance_track:'Plan de factura electrónica (en desarrollo)', pricing_compliance_desc:'Aún no disponible. Los precios pueden cambiar.',
-  pricing_starter2:'Starter', pricing_growth2:'Growth', pricing_enterprise2:'Enterprise',
-  pricing_comp_starter_detail:'+ 0,02 € por factura',
-  pricing_comp_growth_detail:'+ \u20AC0,015 por factura', pricing_contact2:'Contactar ventas',
-  pef_infra:'Infraestructura dedicada', pef_sla:'SLA personalizado', pef_csm:'CSM dedicado', pef_onprem:'Opcion on-premise',
-  faq_title:'Preguntas frecuentes',
-  faq1_q:'Como funciona la prueba de 14 dias?',
-  faq1_a:'Acceso completo a todas las funciones durante 14 dias sin tarjeta de credito.',
-  faq2_q:'Puedo cambiar de plan en cualquier momento?',
-  faq2_a:'Si. Actualice o degrade en cualquier momento.',
-  faq3_q:'¿Cómo se protegen mis datos?',
-  faq3_a:'Los datos de cada empresa se guardan en una cuenta separada, las contraseñas se almacenan con hash y los cambios en las facturas se registran. No tenemos certificación SOC 2 ni ISO 27001.',
-  faq4_q:'Ofrecen despliegue on-premise?',
-  faq4_a:'Si. Nuestro plan Enterprise incluye la opcion de despliegue on-premise.',
-  cta_label:'Comenzar', cta_title:'¿Listo para ver a dónde va su presupuesto TI?',
-  cta_subtitle:'Pruebe Invoice Ops gratis durante 14 días. Sin tarjeta de crédito.',
-  cta_trial:'Inicie su prueba gratuita', cta_demo:'Reservar una demo',
-  footer_desc:'Facturas de proveedores, control de duplicados y aprobaciones en un solo lugar.',
-  footer_product:'Producto', footer_features:'Funciones', footer_pricing:'Precios', footer_integrations:'Integraciones',
-  footer_api_docs:'Docs API', footer_changelog:'Changelog',
-  footer_company:'Empresa', footer_about:'Acerca de', footer_careers:'Carreras', footer_blog:'Blog', footer_press:'Prensa',
-  footer_resources:'Recursos', footer_documentation:'Documentacion', footer_help:'Centro de ayuda', footer_status:'Estado', footer_community:'Comunidad',
-  footer_legal:'Legal', footer_privacy:'Privacidad', footer_terms:'Terminos', footer_dpa:'DPA', footer_cookies:'Cookies',
-  footer_text:'© 2026 Invoice Ops. Todos los derechos reservados.',
   login_title:'Bienvenido de nuevo', login_subtitle:'Inicie sesion en su cuenta',
   login_email_label:'Correo', login_email_placeholder:'usted@empresa.com',
   login_password_label:'Contrasena', login_password_placeholder:'Ingrese su contrasena',
   login_btn:'Iniciar sesion', login_footer_text:'No tiene cuenta?', login_footer_link:'Registrarse',
-  signup_title:'Comience su prueba gratuita', signup_subtitle:'14 dias gratis. No se requiere tarjeta.',
   signup_name_label:'Nombre completo', signup_name_placeholder:'Juan Garcia',
   signup_email_label:'Correo laboral', signup_email_placeholder:'juan@empresa.com',
   signup_company_label:'Empresa', signup_company_placeholder:'Acme Corp',
@@ -1630,25 +1064,34 @@ es: {
 }
 };
 
-for (const lang in DASHBOARD_TEXT) Object.assign(T[lang], DASHBOARD_TEXT[lang]);
+for (const lang in DASHBOARD_TEXT) Object.assign(T[lang], DASHBOARD_TEXT[lang], LANDING_TEXT[lang]);
 
 // === LANGUAGE SYSTEM ===
-let currentLang = localStorage.getItem('invoice-ops-lang') || 'en';
+let currentLang = startLang();
+
+// French, unless the visitor chose a language or their browser asks for one we have
+function startLang() {
+  const saved = localStorage.getItem('invoice-ops-lang');
+  if (T[saved]) return saved;
+  const wanted = (navigator.languages || []).map(l => l.slice(0, 2).toLowerCase());
+  return wanted.find(l => T[l]) || 'fr';
+}
+
+function chooseLang(lang) {
+  localStorage.setItem('invoice-ops-lang', lang);
+  setLang(lang);
+}
 
 function setLang(lang) {
   currentLang = lang;
-  localStorage.setItem('invoice-ops-lang', lang);
   document.documentElement.lang = lang;
   const t = T[lang];
   if (!t) return;
+  document.title = t.l_title;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (t[key] !== undefined) {
-      if (key === 'hero_headline') {
-        el.innerHTML = t[key];
-      } else {
-        el.textContent = t[key];
-      }
+      el.textContent = t[key];
     }
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
@@ -1695,24 +1138,6 @@ document.addEventListener('click', function(e) {
     document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('open'));
   }
 });
-
-// === ROI CALCULATOR ===
-
-// === PRICING TOGGLE ===
-let isAnnual = false;
-function togglePricingPeriod() {
-  isAnnual = !isAnnual;
-  const pill = document.getElementById('pricing-toggle');
-  pill.classList.toggle('annual', isAnnual);
-  document.getElementById('pricing-monthly-label').classList.toggle('active-toggle', !isAnnual);
-  document.getElementById('pricing-annual-label').classList.toggle('active-toggle', isAnnual);
-  document.querySelectorAll('.price-amount').forEach(el => {
-    const monthly = parseInt(el.getAttribute('data-monthly'));
-    const annual = parseInt(el.getAttribute('data-annual'));
-    const val = isAnnual ? annual : monthly;
-    el.textContent = '\u20AC' + val.toLocaleString();
-  });
-}
 
 // === API CLIENT ===
 const API = {
@@ -1779,6 +1204,12 @@ async function handleSignup() {
   } catch (e) {
     errEl.textContent = e.error || 'Signup failed';
   }
+}
+
+// Opens the sign-up page with the accounting office box ticked
+function signupOffice() {
+  document.getElementById('signup-office').checked = true;
+  showPage('signup');
 }
 
 // === PAGE ROUTING ===
