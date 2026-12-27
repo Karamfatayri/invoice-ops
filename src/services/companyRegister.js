@@ -59,7 +59,13 @@ function streetOf(place) {
   const address = text(place.adresse);
   const postcode = text(place.code_postal);
   const end = address && postcode ? address.lastIndexOf(postcode) : -1;
-  return end > 0 ? address.slice(0, end).trim() || null : null;
+  const street = end > 0 ? address.slice(0, end).trim() || null : null;
+  // A building with several numbers is written "22-30 22 AVENUE DE WAGRAM" there: its numbers, then
+  // the first of them once more. An address has it once: "22-30 AVENUE DE WAGRAM".
+  const numbers = text(place.complement_adresse);
+  const number = text(place.numero_voie);
+  const twice = numbers && number && /^\d+ ?[-/] ?\d+$/.test(numbers) && numbers.split(/ ?[-/] ?/).includes(number) ? `${numbers} ${number} ` : null;
+  return street && twice && street.startsWith(twice) ? `${numbers} ${street.slice(twice.length)}` : street;
 }
 
 /** Every name the register has for a company: its own, its short name and those of its shops. */

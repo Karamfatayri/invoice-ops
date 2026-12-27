@@ -124,6 +124,21 @@ test('does not show a company in a postcode that it has left', async () => {
   assert.deepEqual([dead.near, dead.companies.map((c) => [c.name, c.postcode, c.closed])], ['postcode', [['TRANSPORTS LOUISE EST', '93200', true]]]);
 });
 
+test('writes the numbers of a building once in the address', async () => {
+  // The register gives the numbers of a building and then the first of them again
+  const at = (numbers, number, street) => place(`${street} 75008 PARIS`, '75008', 'PARIS', { complement_adresse: numbers, numero_voie: number });
+  register.answer = () => [
+    company('900000025', 'ATELIER WAGRAM UN', at('22-30', '22', '22-30 22 AVENUE DE WAGRAM')),
+    company('900000033', 'ATELIER WAGRAM DEUX', at('49/51', '51', '49/51 51 RUE DE PONTHIEU')),
+    company('900000041', 'ATELIER WAGRAM TROIS', at('BATIMENT B', '22', 'BATIMENT B 22 AVENUE DE WAGRAM')), // not numbers
+    company('900000058', 'ATELIER WAGRAM QUATRE', at('22-30', '7', '22-30 7 AVENUE DE WAGRAM')), // not one of these numbers
+    company('900000066', 'ATELIER WAGRAM CINQ', at(null, '22', '22 AVENUE DE WAGRAM')),
+  ];
+  const { companies } = await search('Atelier Wagram', '75008');
+  assert.deepEqual(companies.map((c) => c.street),
+    ['22-30 AVENUE DE WAGRAM', '49/51 RUE DE PONTHIEU', 'BATIMENT B 22 AVENUE DE WAGRAM', '22-30 7 AVENUE DE WAGRAM', '22 AVENUE DE WAGRAM']);
+});
+
 test('asks the register for the name without the legal form or the title, which it mostly does not have', async () => {
   // Seen with the real register: a name with "SARL" or "Monsieur" in front found nothing, the name alone found the company
   register.answer = ({ q }) => (/sarl|madame|s\.a\.s|ets|eurl/i.test(q) ? [] : [company('900000082', q.replace('-', ' ').toUpperCase(), place('1 RUE X 75001 PARIS', '75001', 'PARIS'))]);
