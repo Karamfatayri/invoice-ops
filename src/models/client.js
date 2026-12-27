@@ -12,7 +12,7 @@ const count = (table, status) => `(SELECT COUNT(*) FROM ${table} x WHERE x.tenan
 // One row for each client, with what it needs: its own details first, then invoices to finish
 const OVERVIEW = `
   SELECT c.*, CASE WHEN NOT c.complete THEN 'setup' WHEN c.drafts + c.toConfirm > 0 THEN 'todo' ELSE 'ok' END AS state FROM (
-    SELECT t.id, t.name, l.managed, ${detail('siren')} AS siren,
+    SELECT t.id, t.name, l.managed, l.mandate, ${detail('siren')} AS siren,
       (${['name', 'siren', 'street', 'postcode', 'city'].map((k) => `COALESCE(${detail(k)}, '') != ''`).join(' AND ')}) AS complete,
       ${count('e_invoices', "= 'draft'")} AS drafts,
       ${count('e_invoices', "= 'ready'")} AS ready,
@@ -24,7 +24,9 @@ const OVERVIEW = `
   ) c`;
 const ORDER = "ORDER BY CASE state WHEN 'todo' THEN 0 WHEN 'setup' THEN 1 ELSE 2 END, name COLLATE NOCASE, id";
 
-const present = (row) => ({ ...row, managed: Boolean(row.managed), complete: Boolean(row.complete) });
+// Of a billing mandate, others only need to know its date and who recorded it: the client in its own account, or the office
+const mandateOf = (json) => { const m = json && JSON.parse(json); return m ? { date: m.date, by: m.by } : null; };
+const present = (row) => ({ ...row, managed: Boolean(row.managed), complete: Boolean(row.complete), mandate: mandateOf(row.mandate) });
 const likePattern = (text) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
 /** The companies that an accounting office works for. */
@@ -92,8 +94,16 @@ const Client = {
 
   /** The offices that a company gave access to. */
   findOffices(clientId) {
-    return db.prepare(`SELECT t.id, t.name, l.created_at AS since FROM office_clients l JOIN tenants t ON t.id = l.office_id
-      WHERE l.client_id = ? ORDER BY l.created_at`).all(clientId);
+    return db.prepare(`SELECT t.id, t.name, l.created_at AS since, l.mandate FROM office_clients l JOIN tenants t ON t.id = l.office_id
+      WHERE l.client_id = ? ORDER BY l.created_at`).all(clientId).map((row) => ({ ...row, mandate: mandateOf(row.mandate) }));
+  },
+  /**
+   * The billing mandate of a client: the office may make out invoices in its name. `mandate` holds
+   * its date, who recorded it here and when, or is null when the mandate has ended.
+   */
+  setMandate(officeId, clientId, mandate) {
+    return db.prepare('UPDATE office_clients SET mandate = ? WHERE office_id = ? AND client_id = ?')
+      .run(mandate ? JSON.stringify(mandate) : null, officeId, clientId).changes > 0;
   },
   findOfficeByCode(code) {
     return db.prepare('SELECT id, name FROM tenants WHERE is_office = 1 AND office_code = ?').get(code.toUpperCase().replace(/[^A-Z0-9]/g, ''));

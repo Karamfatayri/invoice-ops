@@ -39,6 +39,21 @@ const E_INVOICE_TEXT = {
     e_missing: 'Missing', e_invalid: 'This does not look right', e_unsupported: 'Only euros are possible for now', e_before: 'The due date is before the invoice date', e_mixed_vat: 'A business without VAT cannot charge VAT on other lines',
     e_negative_price: 'Use a negative quantity instead of a negative price', e_negative_total: 'The total is below zero. Make a credit note instead.', e_used: 'You already used this number', e_missing_lines: 'Add at least one line', e_same: 'Seller and customer have the same SIREN',
     e_accept: 'The new amounts are right', e_suggest: 'Use {value}',
+    e_find: 'Find this customer’s SIREN', e_find_note: 'We look in the French state’s register of companies. The name and the postcode of your customer are sent to it.',
+    e_find_name: 'Enter the name of your customer first.', e_find_wait: 'Searching…',
+    e_find_failed: 'The register of companies does not answer at the moment. Try again later, or enter the SIREN yourself.',
+    e_found_none: 'No company with this name was found. Check the name and the postcode, or ask your customer for its SIREN.',
+    e_found_pick: 'Which one is your customer?', e_found_elsewhere: 'No company with this name was found with the postcode {postcode}. Is your customer one of these?',
+    e_found_use: 'This one', e_found_closed: 'closed', e_found_dormant: 'no open establishment', e_found_source: 'Source: Annuaire des Entreprises, the French state’s register of companies.',
+    e_check: 'Check that this customer can receive e-invoices', e_check_note: 'We ask the French state’s directory of e-invoice addresses, through the registered platform Super PDP. The SIREN of your customer is sent to it.',
+    e_check_siren: 'Enter the 9-digit SIREN of your customer first.', e_check_wait: 'Asking the directory…', e_check_failed: 'The directory does not answer at the moment. Try again later.',
+    e_check_unlisted: 'The directory has no company with the SIREN {siren}, so an e-invoice cannot be delivered to it. Check the number with your customer. A company that has closed, or an organisation that is not subject to VAT, is not in the directory.',
+    e_check_no_address: '{name} is in the directory but has not chosen a platform to receive its e-invoices yet. An e-invoice cannot be delivered to it for now.',
+    e_check_siren_ok: '{name} receives its e-invoices at its SIREN. That is the address in this invoice.', e_check_one: '{name} receives its e-invoices at the address {address}. It is now in this invoice.',
+    e_check_several: '{name} has {count} e-invoice addresses. The first one, its SIREN, is the usual one. Choose another only if your customer gave it to you.',
+    e_check_which: '{name} has {count} e-invoice addresses, and none is its SIREN alone. Ask your customer which one to use.', e_check_more: 'Only the first {shown} are shown.',
+    e_check_use: 'Use this address', e_address_now: 'E-invoice address of this customer: {address}', e_electronicAddress: 'E-invoice address',
+    e_check_source: 'Source: annuaire de la facturation électronique, the French tax office’s directory, read through Super PDP.',
   },
   fr: {
     e_nav: 'Créer des factures', e_upload: 'Ajouter une facture', e_blank: 'La saisir ici',
@@ -77,6 +92,21 @@ const E_INVOICE_TEXT = {
     e_missing: 'À compléter', e_invalid: 'Cette information semble incorrecte', e_unsupported: 'Seul l’euro est possible pour le moment', e_before: 'L’échéance est avant la date de facture', e_mixed_vat: 'En franchise de TVA, aucune ligne ne peut avoir de TVA',
     e_negative_price: 'Utilisez une quantité négative plutôt qu’un prix négatif', e_negative_total: 'Le total est inférieur à zéro. Faites plutôt un avoir.', e_used: 'Vous avez déjà utilisé ce numéro', e_missing_lines: 'Ajoutez au moins une ligne', e_same: 'Le vendeur et le client ont le même SIREN',
     e_accept: 'Les nouveaux montants sont corrects', e_suggest: 'Utiliser {value}',
+    e_find: 'Trouver le SIREN de ce client', e_find_note: 'Nous cherchons dans l’annuaire des entreprises de l’État. Le nom et le code postal de votre client lui sont transmis.',
+    e_find_name: 'Indiquez d’abord le nom de votre client.', e_find_wait: 'Recherche en cours…',
+    e_find_failed: 'L’annuaire des entreprises ne répond pas pour le moment. Réessayez plus tard ou saisissez le SIREN vous-même.',
+    e_found_none: 'Aucune entreprise de ce nom n’a été trouvée. Vérifiez le nom et le code postal, ou demandez son SIREN à votre client.',
+    e_found_pick: 'Laquelle est votre client ?', e_found_elsewhere: 'Aucune entreprise de ce nom n’a été trouvée avec le code postal {postcode}. Votre client est-il l’une de celles-ci ?',
+    e_found_use: 'Celle-ci', e_found_closed: 'fermée', e_found_dormant: 'aucun établissement ouvert', e_found_source: 'Source : Annuaire des Entreprises, le service de l’État.',
+    e_check: 'Vérifier que ce client peut recevoir des factures électroniques', e_check_note: 'Nous interrogeons l’annuaire de la facturation électronique de l’État, par l’intermédiaire de la plateforme agréée Super PDP. Le SIREN de votre client lui est transmis.',
+    e_check_siren: 'Indiquez d’abord le SIREN à 9 chiffres de votre client.', e_check_wait: 'Consultation de l’annuaire…', e_check_failed: 'L’annuaire ne répond pas pour le moment. Réessayez plus tard.',
+    e_check_unlisted: 'L’annuaire ne connaît aucune entreprise avec le SIREN {siren} : une facture électronique ne peut donc pas lui être remise. Vérifiez le numéro auprès de votre client. Une entreprise fermée ou un organisme non assujetti à la TVA ne figure pas dans l’annuaire.',
+    e_check_no_address: '{name} figure dans l’annuaire mais n’a pas encore choisi de plateforme pour recevoir ses factures électroniques. Une facture électronique ne peut pas lui être remise pour le moment.',
+    e_check_siren_ok: '{name} reçoit ses factures électroniques à son SIREN. C’est l’adresse inscrite dans cette facture.', e_check_one: '{name} reçoit ses factures électroniques à l’adresse {address}. Elle est maintenant inscrite dans cette facture.',
+    e_check_several: '{name} a {count} adresses de facturation électronique. La première, son SIREN, est l’adresse habituelle. N’en choisissez une autre que si votre client vous l’a indiquée.',
+    e_check_which: '{name} a {count} adresses de facturation électronique, et aucune n’est son SIREN seul. Demandez à votre client laquelle utiliser.', e_check_more: 'Seules les {shown} premières sont affichées.',
+    e_check_use: 'Utiliser cette adresse', e_address_now: 'Adresse de facturation électronique de ce client : {address}', e_electronicAddress: 'Adresse de facturation électronique',
+    e_check_source: 'Source : annuaire de la facturation électronique (DGFiP), consulté par l’intermédiaire de Super PDP.',
   },
   es: {
     e_nav: 'Crear facturas', e_upload: 'Subir una factura', e_blank: 'Escribirla aquí',
@@ -115,6 +145,21 @@ const E_INVOICE_TEXT = {
     e_missing: 'Falta', e_invalid: 'Este dato no parece correcto', e_unsupported: 'De momento solo es posible en euros', e_before: 'El vencimiento es anterior a la fecha de factura', e_mixed_vat: 'Una empresa sin IVA no puede cobrar IVA en otras líneas',
     e_negative_price: 'Use una cantidad negativa en lugar de un precio negativo', e_negative_total: 'El total es inferior a cero. Haga un abono.', e_used: 'Ya ha usado este número', e_missing_lines: 'Añada al menos una línea', e_same: 'El vendedor y el cliente tienen el mismo SIREN',
     e_accept: 'Los nuevos importes son correctos', e_suggest: 'Usar {value}',
+    e_find: 'Buscar el SIREN de este cliente', e_find_note: 'Buscamos en el registro de empresas del Estado francés. Se le envían el nombre y el código postal de su cliente.',
+    e_find_name: 'Indique primero el nombre de su cliente.', e_find_wait: 'Buscando…',
+    e_find_failed: 'El registro de empresas no responde en este momento. Inténtelo más tarde o escriba el SIREN usted mismo.',
+    e_found_none: 'No se ha encontrado ninguna empresa con este nombre. Compruebe el nombre y el código postal, o pida el SIREN a su cliente.',
+    e_found_pick: '¿Cuál es su cliente?', e_found_elsewhere: 'No se ha encontrado ninguna empresa con este nombre con el código postal {postcode}. ¿Su cliente es una de estas?',
+    e_found_use: 'Esta', e_found_closed: 'cerrada', e_found_dormant: 'sin establecimiento abierto', e_found_source: 'Fuente: Annuaire des Entreprises, el registro de empresas del Estado francés.',
+    e_check: 'Comprobar que este cliente puede recibir facturas electrónicas', e_check_note: 'Consultamos el directorio de facturación electrónica del Estado francés, a través de la plataforma registrada Super PDP. Se le envía el SIREN de su cliente.',
+    e_check_siren: 'Indique primero el SIREN de 9 cifras de su cliente.', e_check_wait: 'Consultando el directorio…', e_check_failed: 'El directorio no responde en este momento. Inténtelo más tarde.',
+    e_check_unlisted: 'El directorio no tiene ninguna empresa con el SIREN {siren}, por lo que no se le puede entregar una factura electrónica. Compruebe el número con su cliente. Una empresa cerrada o un organismo no sujeto al IVA no figura en el directorio.',
+    e_check_no_address: '{name} figura en el directorio, pero aún no ha elegido una plataforma para recibir sus facturas electrónicas. Por ahora no se le puede entregar una factura electrónica.',
+    e_check_siren_ok: '{name} recibe sus facturas electrónicas en su SIREN. Es la dirección que figura en esta factura.', e_check_one: '{name} recibe sus facturas electrónicas en la dirección {address}. Ya figura en esta factura.',
+    e_check_several: '{name} tiene {count} direcciones de facturación electrónica. La primera, su SIREN, es la habitual. Elija otra solo si su cliente se la ha indicado.',
+    e_check_which: '{name} tiene {count} direcciones de facturación electrónica, y ninguna es su SIREN solo. Pregunte a su cliente cuál debe usar.', e_check_more: 'Solo se muestran las {shown} primeras.',
+    e_check_use: 'Usar esta dirección', e_address_now: 'Dirección de facturación electrónica de este cliente: {address}', e_electronicAddress: 'Dirección de facturación electrónica',
+    e_check_source: 'Fuente: annuaire de la facturation électronique, el directorio de la administración tributaria francesa, consultado a través de Super PDP.',
   },
 };
 for (const [lang, text] of Object.entries(E_INVOICE_TEXT)) Object.assign(DASHBOARD_TEXT[lang], text);
@@ -125,6 +170,8 @@ const UNIT_CHOICES = ['C62', 'HUR', 'DAY', 'MON', 'MTR', 'MTK', 'KGM', 'LTR', 'L
 let eInvoice = null; // the e-invoice on the screen, as the server last sent it
 let eDirty = false; // the customer typed something that is not saved yet
 let eCompanyNumbers = null; // the SIREN and VAT number that were on the screen before "private person" was ticked
+let eFinding = false; // the register of companies is being asked
+let eChecking = false; // the directory of e-invoice addresses is being asked
 
 // === LIST ===
 async function loadEInvoices(page = 1) {
@@ -227,7 +274,10 @@ function eForm() {
     ${data.type === 'invoice' && !data.paid && data.deposit ? `<div class="dash-form-grid">${eField('deposit.amount', { kind: 'number', label: 'e_dep_amount' })}${eField('deposit.date', { type: 'date', label: 'e_dep_date' })}${eField('deposit.number', { wide: true, max: 100, label: 'e_dep_number' })}</div>` : ''}`)
     + eSection('e_seller', eParty('seller'))
     + eSection('e_buyer', `${eTick('buyer.person', 'e_person')}${data.buyer.person ? `<p class="dash-note e-person">${esc(tr('e_person_note'))}</p>` : ''}
-      ${eParty('buyer', data.buyer.person)}<label class="e-tick"><input type="checkbox" id="e-delivered"${data.delivery ? ' checked' : ''}> ${esc(tr('e_delivered'))}</label>
+      ${eParty('buyer', data.buyer.person)}${data.buyer.person ? '' : `<p class="e-find"><button type="button" class="btn btn-secondary btn-sm" id="e-find">${esc(tr('e_find'))}</button> <span>${esc(tr('e_find_note'))}</span></p>
+      <div class="e-found" id="e-found" role="status"></div>
+      <p class="e-find"><button type="button" class="btn btn-secondary btn-sm" id="e-check">${esc(tr('e_check'))}</button> <span>${esc(tr('e_check_note'))}</span></p>
+      <div class="e-found" id="e-checked" role="status">${data.buyer.electronicAddress ? `<p>${esc(eText('e_address_now', { address: data.buyer.electronicAddress }))}</p>` : ''}</div>`}<label class="e-tick"><input type="checkbox" id="e-delivered"${data.delivery ? ' checked' : ''}> ${esc(tr('e_delivered'))}</label>
       ${data.delivery ? `<div class="dash-form-grid">${eField('delivery.street', { wide: true })}${eField('delivery.postcode', { max: 10 })}${eField('delivery.city', { max: 100 })}</div>` : ''}`)
     + eSection('e_lines', `<div id="e-lines">${data.lines.map(eLine).join('')}</div>
       <button type="button" class="btn btn-secondary btn-sm" id="e-add">${esc(tr('e_add'))}</button>
@@ -305,6 +355,7 @@ function renderQuestions() {
   box.innerHTML = `${compare}<h3>${esc(tr('e_to_answer'))} (${questions.length})</h3><ul>${questions.map((q, i) => `<li>
     <button type="button" class="e-go" data-go="${i}">${esc(eLabel(q.field))}</button> <span>${esc(eReason(q))}</span>
     ${q.suggestion ? `<button type="button" class="btn btn-secondary btn-sm" data-suggest="${i}">${esc(eText('e_suggest', { value: q.suggestion }))}</button>` : ''}
+    ${q.field === 'buyer.siren' && q.reason === 'missing' ? `<button type="button" class="btn btn-secondary btn-sm" data-find>${esc(tr('e_find'))}</button>` : ''}
     ${q.reason === 'differs' ? `<button type="button" class="btn btn-secondary btn-sm" data-confirm-seller>${esc(tr('e_right_company'))}</button>` : ''}
     ${q.reason === 'mismatch' ? `<button type="button" class="btn btn-secondary btn-sm" data-accept="${i}">${esc(tr('e_accept'))}</button>` : ''}
     ${q.reason === 'changed' ? `<button type="button" class="btn btn-secondary btn-sm" data-layout="own">${esc(tr('e_page_yes'))}</button><button type="button" class="btn btn-secondary btn-sm" data-layout="standard">${esc(tr('e_page_no'))}</button>` : ''}
@@ -328,6 +379,9 @@ function renderQuestions() {
     b.onclick = () => { const q = questions[b.dataset.suggest]; $(eId(q.field)).value = q.suggestion; saveEInvoice(); };
   });
   box.querySelectorAll('[data-layout]').forEach((b) => { b.onclick = () => chooseLayout(b.dataset.layout); });
+  box.querySelectorAll('[data-find]').forEach((b) => {
+    b.onclick = () => { $('e-find').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('e-find').focus({ preventScroll: true }); findBuyer(); };
+  });
   box.querySelectorAll('[data-confirm-seller]').forEach((b) => { b.onclick = () => saveEInvoice((data) => { data.sellerConfirmed = true; }); });
   box.querySelectorAll('[data-accept]').forEach((b) => {
     b.onclick = () => saveEInvoice((data) => { data.accepted = questions[b.dataset.accept].calculated; });
@@ -352,6 +406,103 @@ function renderPage() {
 /** The customer chooses the page. A choice for their own page holds for the changes made so far. */
 function chooseLayout(layout) {
   saveEInvoice((data) => { data.layout = layout; data.layoutFor = null; }, layout === 'own');
+}
+
+// === REGISTER OF COMPANIES ===
+const plainText = (value) => (value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Takes the SIREN of a company, and the parts of its address that the invoice lacks if the rest is the same place. */
+function useCompany(buyer, company) {
+  buyer.siren = company.siren;
+  const samePlace = buyer.postcode ? buyer.postcode === company.postcode : !buyer.city || plainText(company.city).startsWith(plainText(buyer.city));
+  if (samePlace) for (const key of ['street', 'postcode', 'city']) buyer[key] ??= company[key];
+}
+
+/** Looks the customer up in the state's register of companies. The right company is for the user to choose. */
+async function findBuyer() {
+  const { name, postcode } = readEForm().buyer;
+  if (!name || name.length < 3) {
+    $('e-found').textContent = tr('e_find_name');
+    return $(eId('buyer.name')).focus();
+  }
+  if (eFinding) return;
+  const { id } = eInvoice;
+  eFinding = true;
+  $('e-found').textContent = tr('e_find_wait');
+  let found = null;
+  try {
+    found = await API.get(`/e-invoices/companies?${new URLSearchParams({ name, postcode: postcode || '' })}`);
+  } catch (e) {
+    if (e.stale) return;
+  } finally {
+    eFinding = false;
+  }
+  const box = $('e-found');
+  if (eInvoice?.id !== id || !box) return; // another invoice was opened in the meantime
+  if (!found?.companies.length) { box.textContent = tr(found ? 'e_found_none' : 'e_find_failed'); return; }
+
+  const address = (c) => [c.street, [c.postcode, c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const elsewhere = found.near !== 'postcode' && /^\d{5}$/.test(postcode || '');
+  box.innerHTML = `<p>${esc(elsewhere ? eText('e_found_elsewhere', { postcode }) : tr('e_found_pick'))}</p>
+    <ul>${found.companies.map((c, i) => `<li><button type="button" class="btn btn-secondary btn-sm" data-company="${i}">${esc(tr('e_found_use'))}</button>
+      <span><strong>${esc(c.name || '–')}</strong>${c.sign ? ` · ${esc(c.sign)}` : ''}${c.closed || c.dormant ? ` <em>(${esc(tr(c.closed ? 'e_found_closed' : 'e_found_dormant'))})</em>` : ''}<br>SIREN ${esc(c.siren.replace(/(\d{3})(?=\d)/g, '$1 '))}${address(c) ? ` · ${esc(address(c))}` : ''}</span></li>`).join('')}</ul>
+    <p class="e-source">${esc(tr('e_found_source'))}</p>`;
+  box.querySelectorAll('[data-company]').forEach((b) => {
+    b.onclick = () => saveEInvoice(({ buyer }) => useCompany(buyer, found.companies[b.dataset.company]));
+  });
+}
+
+// === DIRECTORY OF E-INVOICE ADDRESSES ===
+/**
+ * Asks the state's directory whether the customer can receive e-invoices, and at which address.
+ * The address goes into the invoice: at once when there is only one, else when the user has chosen.
+ */
+async function checkBuyer() {
+  const buyer = readEForm().buyer;
+  const siren = (buyer.siren || '').replace(/[\s.]/g, '');
+  if (!/^\d{9}$/.test(siren)) {
+    $('e-checked').textContent = tr('e_check_siren');
+    return $(eId('buyer.siren')).focus();
+  }
+  if (eChecking) return;
+  const { id } = eInvoice;
+  eChecking = true;
+  $('e-checked').textContent = tr('e_check_wait');
+  let found = null;
+  let refused = false;
+  try {
+    found = await API.get(`/e-invoices/directory?${new URLSearchParams({ siren })}`);
+  } catch (e) {
+    if (e.stale) return;
+    refused = e.status === 400;
+  } finally {
+    eChecking = false;
+  }
+  if (eInvoice?.id !== id || !$('e-checked')) return; // another invoice was opened in the meantime
+  if (!found) { $('e-checked').textContent = tr(refused ? 'e_check_siren' : 'e_check_failed'); return; }
+
+  const who = { name: found.name || buyer.name || siren, siren: siren.replace(/(\d{3})(?=\d)/g, '$1 ') };
+  const source = `<p class="e-source">${esc(tr('e_check_source'))}</p>`;
+  // The screen is drawn again after each save, so the place of the answer is looked up each time
+  const say = (key, values) => { if (eInvoice?.id === id && $('e-checked')) $('e-checked').innerHTML = `<p>${esc(eText(key, { ...who, ...values }))}</p>${source}`; };
+  /** Writes the address in the invoice. The SIREN alone is the address of an invoice that names no other. */
+  const use = async (address) => {
+    const wanted = address === siren ? null : address;
+    if ((buyer.electronicAddress || null) !== wanted && !await saveEInvoice((data) => { data.buyer.electronicAddress = wanted; })) return;
+    say(wanted ? 'e_check_one' : 'e_check_siren_ok', { address });
+  };
+
+  if (!found.listed) return say('e_check_unlisted');
+  if (!found.addresses.length) return say('e_check_no_address');
+  if (found.addresses.length === 1) return use(found.addresses[0]);
+
+  // Several addresses: the one in the invoice is shown, else the SIREN alone. Without either, nothing is chosen for the user.
+  const usual = found.addresses[0] === siren;
+  const now = found.addresses.includes(buyer.electronicAddress) ? buyer.electronicAddress : usual ? siren : '';
+  $('e-checked').innerHTML = `<p>${esc(eText(usual ? 'e_check_several' : 'e_check_which', { ...who, count: found.addresses.length + found.more }))}${found.more ? ` ${esc(eText('e_check_more', { shown: found.addresses.length }))}` : ''}</p>
+    <p class="e-find"><select id="e-address" aria-label="${esc(tr('e_electronicAddress'))}">${now ? '' : `<option value="">${esc(tr('e_choose'))}</option>`}${found.addresses.map((a) => `<option value="${esc(a)}"${a === now ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <button type="button" class="btn btn-secondary btn-sm" id="e-address-use">${esc(tr('e_check_use'))}</button></p>${source}`;
+  $('e-address-use').onclick = () => ($('e-address').value ? use($('e-address').value) : $('e-address').focus());
 }
 
 // === EDITOR ===
@@ -388,6 +539,8 @@ function renderEInvoice() {
     if (buyer.person) eCompanyNumbers = { id: eInvoice.id, siren: buyer.siren, vatId: buyer.vatId };
     else if (eCompanyNumbers?.id === eInvoice.id) Object.assign(buyer, { siren: eCompanyNumbers.siren, vatId: eCompanyNumbers.vatId });
   });
+  if ($('e-find')) $('e-find').onclick = findBuyer;
+  if ($('e-check')) $('e-check').onclick = checkBuyer;
   $('e-delivered').onchange = () => saveEInvoice((data) => { data.delivery = $('e-delivered').checked ? {} : null; });
   if ($('e-has-deposit')) $('e-has-deposit').onchange = () => saveEInvoice((data) => { data.deposit = $('e-has-deposit').checked ? {} : null; });
   $('e-add').onclick = () => saveEInvoice((data) => { data.lines.push({ quantity: 1, vatRate: data.lines.at(-1)?.vatRate ?? null }); });

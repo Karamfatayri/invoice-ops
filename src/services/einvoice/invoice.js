@@ -33,8 +33,9 @@ const invoiceSchema = z.object({
   originalNumber: text(100),
   originalDate: date,
   seller: z.strictObject({ ...party, legal: text(300) }).prefault({}),
-  // `person` is a private person, who has no company number
-  buyer: z.strictObject({ ...party, person: z.boolean().default(false) }).prefault({}),
+  // `person` is a private person, who has no company number. `electronicAddress` is where the
+  // customer receives its e-invoices, when that is not its SIREN alone.
+  buyer: z.strictObject({ ...party, electronicAddress: text(125), person: z.boolean().default(false) }).prefault({}),
   delivery: z.strictObject(address).nullable().default(null),
   lines: z.array(z.strictObject({
     description: text(1000),
@@ -101,6 +102,16 @@ const lineIsComplete = (l) => l.quantity !== null && l.unitPrice !== null && VAT
 
 // === QUESTIONS ===
 const isSiren = (s) => /^\d{9}$/.test(s) && passesLuhn(s);
+
+/**
+ * Whether this is an e-invoice address of the company with this SIREN. Such an address is the
+ * SIREN, or starts with it: 123456789_12345678900012 for one site, 123456789_ACHATS for one department.
+ */
+const isAddressOf = (siren, address) => typeof address === 'string' && typeof siren === 'string' && address.length <= 125
+  && /^[A-Za-z0-9+\-_.]+$/.test(address) && (address === siren || address.startsWith(`${siren}_`));
+
+/** Where a company receives its e-invoices: at its SIREN, unless the invoice names another of its addresses. */
+const electronicAddressOf = ({ siren, electronicAddress }) => (isAddressOf(siren, electronicAddress) ? electronicAddress : siren);
 
 /** The usual VAT number of a French company: its key is worked out from the SIREN. */
 const vatIdFor = (siren) => (isSiren(siren) ? `FR${String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, '0')}${siren}` : null);
@@ -190,4 +201,4 @@ function questions(invoice) {
   return list;
 }
 
-module.exports = { invoiceSchema, questions, totals, amountsOf, differences, lineCents, lineIsComplete, vatIdFor, isSiren };
+module.exports = { invoiceSchema, questions, totals, amountsOf, differences, lineCents, lineIsComplete, vatIdFor, isSiren, isAddressOf, electronicAddressOf };

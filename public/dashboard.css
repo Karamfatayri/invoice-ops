@@ -86,6 +86,13 @@ td.amount,th.amount{text-align:right}
 .c-code{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}
 .c-code .form-group{margin:0;flex:0 1 280px}
 .c-office{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:14px}
+.c-mandate{margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--border);font-size:0.9rem}
+.c-mandate h4{margin-bottom:6px;font-size:1rem}
+.c-mandate p{margin:10px 0;color:var(--text-secondary)}
+.c-mandate .c-code{margin:0 0 6px}
+.c-mandate-line{margin-top:-6px;font-size:0.9rem;color:var(--text-secondary)}
+#client-mandate[hidden]{display:none}
+#client-mandate{color:#fcd34d}
 .dash-form-grid .wide{grid-column:1/-1}
 .invoice-dialog.c-add{width:min(760px,calc(100vw - 32px))}
 .c-add textarea{width:100%;padding:12px 14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:0.82rem;color:var(--text-primary);white-space:pre;overflow-x:auto}
@@ -108,3 +115,13 @@ td.amount,th.amount{text-align:right}
 .e-page p .btn{margin-left:8px;padding:4px 12px}
 .e-page ul{margin-top:8px;color:var(--text-secondary);font-size:0.88rem}
 .e-person{margin:0 0 14px;max-width:70ch}
+.e-find{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;font-size:0.82rem;color:var(--text-secondary)}
+.e-find span{flex:1 1 320px;max-width:70ch}
+.e-found{margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary)}
+.e-found:empty{display:none}
+.e-found ul{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none}
+.e-found li{display:flex;gap:14px;align-items:flex-start}
+.e-found li .btn{flex-shrink:0;padding:4px 12px}
+.e-found strong{color:var(--text-primary);overflow-wrap:anywhere}
+.e-found em{font-style:normal;color:var(--accent-orange)}
+.e-source{font-size:0.78rem}
