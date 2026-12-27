@@ -44,7 +44,7 @@ const E_INVOICE_TEXT = {
     e_find_failed: 'The register of companies does not answer at the moment. Try again later, or enter the SIREN yourself.',
     e_found_none: 'No company with this name was found. Check the name and the postcode, or ask your customer for its SIREN.',
     e_found_pick: 'Which one is your customer?', e_found_elsewhere: 'No company with this name was found with the postcode {postcode}. Is your customer one of these?',
-    e_found_use: 'This one', e_found_closed: 'closed', e_found_source: 'Source: Annuaire des Entreprises, the French state’s register of companies.',
+    e_found_use: 'This one', e_found_closed: 'closed', e_found_dormant: 'no open establishment', e_found_source: 'Source: Annuaire des Entreprises, the French state’s register of companies.',
   },
   fr: {
     e_nav: 'Créer des factures', e_upload: 'Ajouter une facture', e_blank: 'La saisir ici',
@@ -88,7 +88,7 @@ const E_INVOICE_TEXT = {
     e_find_failed: 'L’annuaire des entreprises ne répond pas pour le moment. Réessayez plus tard ou saisissez le SIREN vous-même.',
     e_found_none: 'Aucune entreprise de ce nom n’a été trouvée. Vérifiez le nom et le code postal, ou demandez son SIREN à votre client.',
     e_found_pick: 'Laquelle est votre client ?', e_found_elsewhere: 'Aucune entreprise de ce nom n’a été trouvée avec le code postal {postcode}. Votre client est-il l’une de celles-ci ?',
-    e_found_use: 'Celle-ci', e_found_closed: 'fermée', e_found_source: 'Source : Annuaire des Entreprises, le service de l’État.',
+    e_found_use: 'Celle-ci', e_found_closed: 'fermée', e_found_dormant: 'aucun établissement ouvert', e_found_source: 'Source : Annuaire des Entreprises, le service de l’État.',
   },
   es: {
     e_nav: 'Crear facturas', e_upload: 'Subir una factura', e_blank: 'Escribirla aquí',
@@ -132,7 +132,7 @@ const E_INVOICE_TEXT = {
     e_find_failed: 'El registro de empresas no responde en este momento. Inténtelo más tarde o escriba el SIREN usted mismo.',
     e_found_none: 'No se ha encontrado ninguna empresa con este nombre. Compruebe el nombre y el código postal, o pida el SIREN a su cliente.',
     e_found_pick: '¿Cuál es su cliente?', e_found_elsewhere: 'No se ha encontrado ninguna empresa con este nombre con el código postal {postcode}. ¿Su cliente es una de estas?',
-    e_found_use: 'Esta', e_found_closed: 'cerrada', e_found_source: 'Fuente: Annuaire des Entreprises, el registro de empresas del Estado francés.',
+    e_found_use: 'Esta', e_found_closed: 'cerrada', e_found_dormant: 'sin establecimiento abierto', e_found_source: 'Fuente: Annuaire des Entreprises, el registro de empresas del Estado francés.',
   },
 };
 for (const [lang, text] of Object.entries(E_INVOICE_TEXT)) Object.assign(DASHBOARD_TEXT[lang], text);
@@ -415,7 +415,7 @@ async function findBuyer() {
   const elsewhere = found.near !== 'postcode' && /^\d{5}$/.test(postcode || '');
   box.innerHTML = `<p>${esc(elsewhere ? eText('e_found_elsewhere', { postcode }) : tr('e_found_pick'))}</p>
     <ul>${found.companies.map((c, i) => `<li><button type="button" class="btn btn-secondary btn-sm" data-company="${i}">${esc(tr('e_found_use'))}</button>
-      <span><strong>${esc(c.name || '–')}</strong>${c.sign ? ` · ${esc(c.sign)}` : ''}${c.closed ? ` <em>(${esc(tr('e_found_closed'))})</em>` : ''}<br>SIREN ${esc(c.siren.replace(/(\d{3})(?=\d)/g, '$1 '))}${address(c) ? ` · ${esc(address(c))}` : ''}</span></li>`).join('')}</ul>
+      <span><strong>${esc(c.name || '–')}</strong>${c.sign ? ` · ${esc(c.sign)}` : ''}${c.closed || c.dormant ? ` <em>(${esc(tr(c.closed ? 'e_found_closed' : 'e_found_dormant'))})</em>` : ''}<br>SIREN ${esc(c.siren.replace(/(\d{3})(?=\d)/g, '$1 '))}${address(c) ? ` · ${esc(address(c))}` : ''}</span></li>`).join('')}</ul>
     <p class="e-source">${esc(tr('e_found_source'))}</p>`;
   box.querySelectorAll('[data-company]').forEach((b) => {
     b.onclick = () => saveEInvoice(({ buyer }) => useCompany(buyer, found.companies[b.dataset.company]));
