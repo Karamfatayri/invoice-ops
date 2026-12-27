@@ -13,6 +13,9 @@ const { checkXml } = require('../services/einvoice/check');
 const { toPdf, toPdfWithPage } = require('../services/einvoice/pdf');
 const { findCompanies, RegisterUnavailable } = require('../services/companyRegister');
 const { addressesOf, DirectoryUnavailable } = require('../services/platform/directory');
+const { send, sync, sendingsOf, sendingOf, shownLink, CannotSend, PlatformRefused, PlatformUnlinked, PlatformUnavailable } = require('../services/platform/sending');
+const Platform = require('../models/platform');
+const Client = require('../models/client');
 const logger = require('../utils/logger');
 const planLimits = require('../middleware/planLimits');
 const invoiceUpload = require('../middleware/invoiceUpload');
@@ -35,11 +38,19 @@ function openQuestions(record) {
   return list;
 }
 
-function summary({ id, status, data, created_at: createdAt }) {
+// An invoice that was handed over to the platform is issued: it is corrected with a credit note,
+// not changed or deleted. This also holds while it is not known whether the platform took it.
+// Only one that was rejected on its way, and so did not get to the customer, can be corrected and handed over again.
+const isIssued = (sent) => Boolean(sent) && sent.state !== 'rejected';
+const HANDED_OVER = { error: 'This invoice was handed over to the platform and can no longer be changed or deleted. Correct it with a credit note.', code: 'sent' };
+
+function summary({ id, status, data, created_at: createdAt }, sent = null) {
   const complete = data.lines.length > 0 && data.lines.every(lineIsComplete);
   return {
     id, status, createdAt, type: data.type, number: data.number, issueDate: data.issueDate, buyerName: data.buyer.name,
     currency: data.currency, total: complete ? totals(data).gross / 100 : null,
+    // `last` is the latest news of the invoice itself: 'ppf:' events are about the files that go to the tax office
+    sent: sent && { state: sent.state, at: sent.at, test: sent.test, last: sent.events.findLast((event) => !event.code.startsWith('ppf:'))?.code || null },
   };
 }
 
@@ -50,6 +61,9 @@ function present(record) {
   const { possible, keep, changed, added } = pagePlan(record);
   return {
     ...summary(record),
+    // Whether the company can send through a platform, and what became of this invoice there
+    platform: shownLink(Platform.findLink(record.tenant_id)),
+    sent: sendingOf(record.tenant_id, record.id),
     data,
     readFrom: record.read_from,
     originalFilename: record.original_filename,
@@ -72,7 +86,27 @@ router.get('/', (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
   const result = EInvoice.findAll(req.user.tenantId, { page, limit });
-  res.json({ ...result, items: result.items.map(summary) });
+  const sent = sendingsOf(req.user.tenantId, result.items.map((record) => record.id));
+  res.json({ ...result, items: result.items.map((record) => summary(record, sent.get(record.id))), platform: shownLink(Platform.findLink(req.user.tenantId)) });
+});
+
+// Reads from the platform what happened to the invoices of the company since the last time.
+// The screen asks after it has shown what is known. The platform is asked every few seconds at most.
+const NEWS_EVERY_MS = 5000;
+const newsAskedAt = new Map();
+router.post('/news', rateLimiter({ maxRequests: 12, windowMs: 60000 }), async (req, res, next) => {
+  const { tenantId } = req.user;
+  if (Date.now() - (newsAskedAt.get(tenantId) || 0) < NEWS_EVERY_MS) return res.json({ linked: Boolean(Platform.findLink(tenantId)), added: 0 });
+  if (newsAskedAt.size >= 5000) newsAskedAt.clear();
+  newsAskedAt.set(tenantId, Date.now());
+  try {
+    res.json(await sync(tenantId));
+  } catch (err) {
+    if (err instanceof PlatformUnlinked) return res.status(409).json({ error: 'The platform no longer accepts the link with this company', code: 'platform_unlinked' });
+    if (!(err instanceof PlatformUnavailable) && !(err instanceof PlatformRefused)) return next(err);
+    logger.warn('The platform could not be asked for news', { reason: err.message });
+    res.status(503).json({ error: 'The platform does not answer at the moment', code: 'platform_unavailable' });
+  }
 });
 
 // Companies that have a customer's name, from the state's register, so that nobody has to look a
@@ -151,6 +185,10 @@ async function withOwnPage(record, xml) {
 // Save the answers. An e-invoice that was already made goes back to a draft, because its file no longer fits.
 router.put('/:id', validate(invoiceSchema), (req, res) => {
   const { record } = req;
+  const sent = sendingOf(record.tenant_id, record.id);
+  if (isIssued(sent)) return res.status(409).json(HANDED_OVER);
+  // It did not get to the customer: the corrected invoice is handed over as a new one
+  if (sent) Platform.forgetSending(record.tenant_id, record.id);
   const data = { ...req.body, stated: record.data.stated, statedSiren: record.data.statedSiren };
   if (data.buyer.person) Object.assign(data.buyer, { siren: null, vatId: null });
   // An address that was chosen for another company does not follow a new SIREN
@@ -193,6 +231,41 @@ router.post('/:id/issue', async (req, res, next) => {
   }
 });
 
+// Hand the legal file over to the platform of the company, which sends it to the customer.
+// The answer says that the platform took the file. What becomes of the invoice follows as events.
+const NOT_SENT = {
+  not_linked: 'This company is not linked to a platform',
+  other_company: 'The seller of this invoice is not the company that is linked to the platform',
+  faults: 'The platform finds faults in this invoice',
+  changed: 'This invoice was changed at the same time. Please open it again.',
+  sending: 'This invoice is being handed over. Try again in a moment.',
+  unknown: 'It is not known yet whether the platform took this invoice. Try again in a few minutes.',
+};
+router.post('/:id/send', rateLimiter({ maxRequests: 30, windowMs: 60000 }), async (req, res, next) => {
+  const { record } = req;
+  if (record.status !== 'ready') return res.status(409).json({ error: 'The e-invoice file has not been made yet', code: 'not_ready' });
+  if (record.data.buyer.person) return res.status(409).json({ error: 'An invoice to a private person is not sent through the platform yet', code: 'private_person' });
+  // An accounting office sends in the name of a client only with its billing mandate (CGI art. 289 I-2)
+  if (req.user.billingTenantId && !Client.find(req.user.billingTenantId, record.tenant_id)?.mandate) {
+    return res.status(409).json({ error: 'Record the billing mandate of this client before sending in its name', code: 'no_mandate' });
+  }
+  try {
+    const before = Platform.findSending(record.tenant_id, record.id)?.platform_id;
+    const sending = await send(record);
+    if (!before) AuditService.log(record.tenant_id, req.user.id, 'e_invoice.sent', 'e_invoice', record.id, { number: record.data.number, platformId: sending.platform_id, test: Boolean(sending.test) }, req);
+    res.json(present(record));
+  } catch (err) {
+    if (err instanceof CannotSend) return res.status(err.code === 'faults' ? 422 : 409).json({ error: NOT_SENT[err.code], code: err.code, company: err.company, number: err.number, faults: err.faults });
+    if (err instanceof PlatformRefused) return res.status(422).json({ error: 'The platform refused this invoice', code: 'platform_refused', reason: err.message });
+    if (err instanceof PlatformUnlinked) return res.status(409).json({ error: 'The platform no longer accepts the link with this company', code: 'platform_unlinked' });
+    if (!(err instanceof PlatformUnavailable)) return next(err);
+    logger.warn('The platform did not answer when an invoice was handed over', { reason: err.message, taken: err.untouched ? 'no' : 'not known' });
+    res.status(503).json(err.untouched
+      ? { error: 'The platform does not answer at the moment. The invoice was not handed over.', code: 'platform_unavailable' }
+      : { error: 'The platform does not answer at the moment. It is not known yet whether it took the invoice.', code: 'platform_unavailable', unknown: true });
+  }
+});
+
 router.get('/:id/pdf', (req, res, next) => {
   const { record } = req;
   if (record.status !== 'ready') return res.status(409).json({ error: 'The e-invoice file has not been made yet' });
@@ -209,6 +282,7 @@ router.get('/:id/original', (req, res, next) => {
 
 router.delete('/:id', (req, res) => {
   const { record } = req;
+  if (isIssued(sendingOf(record.tenant_id, record.id))) return res.status(409).json(HANDED_OVER);
   EInvoice.delete(record.tenant_id, record.id);
   remove(record.pdf_path);
   remove(record.original_path);
