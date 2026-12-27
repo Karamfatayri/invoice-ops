@@ -1,15 +1,19 @@
 const { randomUUID } = require('crypto');
 const db = require('../config/database');
 
-const parse = (row) => row && { ...row, data: JSON.parse(row.data) };
-const COLUMNS = { status: 'status', data: 'data', pdfPath: 'pdf_path' };
+const parse = (row) => row && { ...row, data: JSON.parse(row.data), printed: row.printed ? JSON.parse(row.printed) : null };
+const COLUMNS = { status: 'status', data: 'data', pdfPath: 'pdf_path', pageKind: 'page_kind' };
+
+// Names are compared without capitals, accents, signs and legal form: "S.A.R.L. Hôtel du Parc" is "Hotel du Parc SARL"
+const nameKey = (name) => (name || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\./g, '')
+  .replace(/\b(?:sarl|sas|sasu|eurl|sa|sci|snc|scop|ei|societe|ste|ets|etablissements?)\b/g, '').replace(/[^a-z0-9]/g, '');
 
 /** Invoices that customers send. Those they receive are in `Invoice`. */
 const EInvoice = {
-  create({ tenantId, data, readFrom, originalFilename, originalPath }) {
+  create({ tenantId, data, printed, readFrom, originalFilename, originalPath }) {
     const id = randomUUID();
-    db.prepare('INSERT INTO e_invoices (id, tenant_id, data, read_from, original_filename, original_path) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(id, tenantId, JSON.stringify(data), readFrom || null, originalFilename || null, originalPath || null);
+    db.prepare('INSERT INTO e_invoices (id, tenant_id, data, printed, read_from, original_filename, original_path) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(id, tenantId, JSON.stringify(data), printed ? JSON.stringify(printed) : null, readFrom || null, originalFilename || null, originalPath || null);
     return this.findById(tenantId, id);
   },
   findById(tenantId, id) {
@@ -36,12 +40,16 @@ const EInvoice = {
     return Boolean(db.prepare(`SELECT 1 FROM e_invoices WHERE tenant_id = ? AND id != ? AND status = 'ready'
       AND json_extract(data, '$.number') = ? AND json_extract(data, '$.seller.siren') = ?`).get(tenantId, id, number, seller.siren));
   },
-  /** The details of a customer from the last e-invoice that was made for them. */
-  findBuyer(tenantId, { name, siren }) {
-    const row = db.prepare(`SELECT json_extract(data, '$.buyer') AS buyer FROM e_invoices WHERE tenant_id = ? AND status = 'ready'
-      AND (json_extract(data, '$.buyer.siren') = ? OR (? IS NULL AND json_extract(data, '$.buyer.name') = ? COLLATE NOCASE))
-      ORDER BY updated_at DESC, rowid DESC LIMIT 1`).get(tenantId, siren, siren, name);
-    return row ? JSON.parse(row.buyer) : null;
+  /**
+   * The details of a customer from the last e-invoice that was made for them, found by SIREN or
+   * by name. Two companies can share a name, so a name in another postcode is not the same customer.
+   */
+  findBuyer(tenantId, { name, siren, postcode }) {
+    const rows = db.prepare(`SELECT json_extract(data, '$.buyer') AS buyer FROM e_invoices WHERE tenant_id = ? AND status = 'ready'
+      ORDER BY updated_at DESC, rowid DESC LIMIT 500`).all(tenantId).map((row) => JSON.parse(row.buyer));
+    const key = nameKey(name);
+    const sameTown = (b) => !postcode || !b.postcode || b.postcode === postcode;
+    return rows.find((b) => siren && b.siren === siren) || (!siren && key && rows.find((b) => nameKey(b.name) === key && sameTown(b))) || null;
   },
   getProfile(tenantId) {
     const row = db.prepare('SELECT e_invoice_profile AS profile FROM tenants WHERE id = ?').get(tenantId);

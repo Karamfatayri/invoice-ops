@@ -1,5 +1,5 @@
 const path = require('path');
-const { rowsToText } = require('./rows');
+const { rowsToText, piecesToRows } = require('./rows');
 
 const MAX_PAGES = 10;
 const MAX_OCR_PAGES = 3;
@@ -7,9 +7,9 @@ const MIN_TEXT = 40; // fewer characters than this means the pages are pictures
 
 const assets = path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), '/');
 
-async function readPdf(data) {
+async function openPdf(data) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({
+  return pdfjs.getDocument({
     data: new Uint8Array(data),
     verbosity: 0,
     standardFontDataUrl: path.join(assets, 'standard_fonts/'),
@@ -18,6 +18,10 @@ async function readPdf(data) {
     wasmUrl: path.join(assets, 'wasm/'),
     maxImageSize: 50e6,
   }).promise;
+}
+
+async function readPdf(data) {
+  const doc = await openPdf(data);
 
   const rows = [];
   for (let n = 1; n <= Math.min(doc.numPages, MAX_PAGES); n++) {
@@ -34,35 +38,11 @@ async function readPdf(data) {
   };
 }
 
-// Puts the pieces of text back into rows of cells. A wide gap starts a new cell.
+/** The pieces of text on a page. PDF counts the height from the bottom, so it is turned around. */
 function toRows(items) {
-  const pieces = items
+  return piecesToRows(items
     .filter((i) => i.str && i.str.trim())
-    .map((i) => ({ text: i.str, x: i.transform[4], y: i.transform[5], width: i.width, size: Math.abs(i.height) || 10 }))
-    .sort((a, b) => b.y - a.y || a.x - b.x);
-
-  const lines = [];
-  for (const piece of pieces) {
-    const line = lines[lines.length - 1];
-    if (line && Math.abs(line.y - piece.y) < piece.size * 0.5) line.pieces.push(piece);
-    else lines.push({ y: piece.y, pieces: [piece] });
-  }
-
-  return lines.map(({ pieces: row }) => {
-    row.sort((a, b) => a.x - b.x);
-    const cells = [];
-    for (const p of row) {
-      const last = cells[cells.length - 1];
-      const gap = last ? p.x - last.x1 : Infinity;
-      if (gap > p.size) {
-        cells.push({ text: p.text, x0: p.x, x1: p.x + p.width });
-      } else {
-        last.text += (gap > p.size * 0.12 ? ' ' : '') + p.text;
-        last.x1 = p.x + p.width;
-      }
-    }
-    return cells.map((c) => ({ ...c, text: c.text.trim() }));
-  });
+    .map((i) => ({ text: i.str, x0: i.transform[4], x1: i.transform[4] + i.width, y: -i.transform[5], size: Math.abs(i.height) || 10 })));
 }
 
 async function findInvoiceXml(doc) {
@@ -94,4 +74,4 @@ async function renderPages(doc) {
   return images;
 }
 
-module.exports = { readPdf };
+module.exports = { readPdf, openPdf };

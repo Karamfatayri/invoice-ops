@@ -12,11 +12,14 @@ const date = z.iso.date().or(z.literal('').transform(() => null)).nullable().def
 const quantity = (limit) => z.number().min(-limit).max(limit).nullable().default(null);
 const choice = (values) => z.enum(values).nullable().default(null);
 
+const amount = z.number().nullable().default(null);
+const amounts = z.strictObject({ net: amount, vat: amount, gross: amount, due: amount }).nullable().default(null);
+
 const address = { street: text(200), postcode: digits(10), city: text(100) };
 const party = { name: text(200), siren: digits(20), vatId: digits(20), ...address };
 
-const invoiceSchema = z.strictObject({
-  type: z.enum(['invoice', 'credit']).default('invoice'),
+const invoiceSchema = z.object({
+  type: z.enum(['invoice', 'deposit', 'credit']).default('invoice'),
   number: text(100),
   issueDate: date,
   dueDate: date,
@@ -25,10 +28,13 @@ const invoiceSchema = z.strictObject({
   operation: choice(Object.keys(BILLING_MODES)),
   paid: z.boolean().default(false),
   onDebits: z.boolean().default(false),
+  // What was paid before this invoice, for which the seller made a deposit invoice
+  deposit: z.strictObject({ amount: quantity(1e8), number: text(100), date }).nullable().default(null),
   originalNumber: text(100),
   originalDate: date,
   seller: z.strictObject({ ...party, legal: text(300) }).prefault({}),
-  buyer: z.strictObject(party).prefault({}),
+  // `person` is a private person, who has no company number
+  buyer: z.strictObject({ ...party, person: z.boolean().default(false) }).prefault({}),
   delivery: z.strictObject(address).nullable().default(null),
   lines: z.array(z.strictObject({
     description: text(1000),
@@ -42,12 +48,15 @@ const invoiceSchema = z.strictObject({
   iban: digits(50),
   latePenalty: text(500),
   earlyPayment: text(500),
-  // The total printed on the file that was uploaded, and the total the customer accepted instead
-  statedTotal: z.number().nullable().default(null),
+  // The totals printed on the uploaded file, and the ones of these lines if the customer accepted them instead
+  stated: amounts,
+  accepted: amounts,
   // The seller's SIREN on that file. A different one can mean that it was added to the wrong company.
   statedSiren: digits(20),
   sellerConfirmed: z.boolean().default(false),
-  acceptedTotal: z.number().nullable().default(null),
+  // Which page the file shows: the one that was uploaded or ours. `layoutFor` says for which changes that was chosen.
+  layout: choice(['own', 'standard']),
+  layoutFor: text(5000),
 });
 
 // === TOTALS ===
@@ -69,7 +78,23 @@ function totals(invoice) {
   }));
   const net = vat.reduce((sum, v) => sum + v.base, 0);
   const vatTotal = vat.reduce((sum, v) => sum + v.amount, 0);
-  return { vat, net, vatTotal, gross: net + vatTotal };
+  const gross = net + vatTotal;
+  const prepaid = invoice.paid ? gross : Math.round((invoice.deposit?.amount || 0) * 100);
+  return { vat, net, vatTotal, gross, prepaid, due: gross - prepaid };
+}
+
+/** The totals as the customer sees them, in euros. */
+function amountsOf(invoice) {
+  const { net, vatTotal, gross, due } = totals(invoice);
+  return { net: net / 100, vat: vatTotal / 100, gross: gross / 100, due: due / 100 };
+}
+
+/** The totals on the uploaded file that are not those of the lines, as { key, stated, calculated }. */
+function differences({ stated, ...invoice }) {
+  if (!stated || !invoice.lines.length || !invoice.lines.every(lineIsComplete)) return [];
+  const calculated = amountsOf(invoice);
+  return Object.keys(calculated).filter((key) => stated[key] !== null && Math.round(stated[key] * 100) !== Math.round(calculated[key] * 100))
+    .map((key) => ({ key, stated: stated[key], calculated: calculated[key] }));
 }
 
 const lineIsComplete = (l) => l.quantity !== null && l.unitPrice !== null && VAT_RATES.includes(l.vatRate);
@@ -88,7 +113,7 @@ function isIban(iban) {
 
 /**
  * What the customer still has to answer, as { field, reason }. An empty list means that the
- * e-invoice can be made. Reasons: missing, invalid, unsupported, before, mixed, negative, mismatch, differs.
+ * e-invoice can be made. Reasons: missing, invalid, unsupported, before, mixed, negative, above, mismatch, differs, person.
  */
 function questions(invoice) {
   const list = [];
@@ -116,15 +141,21 @@ function questions(invoice) {
   for (const side of ['seller', 'buyer']) {
     const { name, siren, vatId, street, postcode, city } = invoice[side];
     need(`${side}.name`, name);
-    if (need(`${side}.siren`, siren) && !isSiren(siren)) ask(`${side}.siren`, 'invalid');
+    if (invoice[side].person ? siren !== null && !isSiren(siren) : need(`${side}.siren`, siren) && !isSiren(siren)) ask(`${side}.siren`, 'invalid');
     need(`${side}.street`, street);
     if (need(`${side}.postcode`, postcode) && !/^\d{5}$/.test(postcode)) ask(`${side}.postcode`, 'invalid');
     need(`${side}.city`, city);
+    if (invoice[side].person) continue;
     const needsVatId = invoice.exemption === 'reverse' || (side === 'seller' && chargesVat);
     if (vatId && !(/^FR[0-9A-Z]{2}\d{9}$/.test(vatId) && vatId.endsWith(siren))) ask(`${side}.vatId`, 'invalid', { suggestion: vatIdFor(siren) });
     else if (!vatId && needsVatId) ask(`${side}.vatId`, 'missing', { suggestion: vatIdFor(siren) });
   }
   if (invoice.seller.siren && invoice.seller.siren === invoice.buyer.siren) ask('buyer.siren', 'invalid');
+  if (invoice.exemption === 'reverse' && invoice.buyer.person) ask('exemption', 'person');
+  if (invoice.deposit) {
+    if (need('deposit.amount', invoice.deposit.amount) && invoice.deposit.amount <= 0) ask('deposit.amount', 'invalid');
+    if (invoice.deposit.date && !/^20/.test(invoice.deposit.date)) ask('deposit.date', 'invalid');
+  }
   if (invoice.delivery) {
     need('delivery.street', invoice.delivery.street);
     if (need('delivery.postcode', invoice.delivery.postcode) && !/^\d{5}$/.test(invoice.delivery.postcode)) ask('delivery.postcode', 'invalid');
@@ -148,14 +179,15 @@ function questions(invoice) {
   need('earlyPayment', invoice.earlyPayment);
 
   if (invoice.lines.length && invoice.lines.every(lineIsComplete)) {
-    const { gross } = totals(invoice);
-    const stated = invoice.statedTotal === null ? null : Math.round(invoice.statedTotal * 100);
+    const { gross, due } = totals(invoice);
+    const different = differences(invoice);
     if (gross < 0) ask('total', 'negative');
-    else if (stated !== null && stated !== gross && Math.round((invoice.acceptedTotal ?? NaN) * 100) !== gross) {
-      ask('total', 'mismatch', { stated: stated / 100, calculated: gross / 100 });
+    else if (due < 0) ask('deposit.amount', 'above');
+    else if (different.length && JSON.stringify(invoice.accepted) !== JSON.stringify(amountsOf(invoice))) {
+      ask('total', 'mismatch', { differences: different, calculated: amountsOf(invoice) });
     }
   }
   return list;
 }
 
-module.exports = { invoiceSchema, questions, totals, lineCents, lineIsComplete, vatIdFor, isSiren };
+module.exports = { invoiceSchema, questions, totals, amountsOf, differences, lineCents, lineIsComplete, vatIdFor, isSiren };

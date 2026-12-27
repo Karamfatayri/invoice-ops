@@ -3,10 +3,13 @@ const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
 const fontkit = require('@pdf-lib/fontkit');
-const { PDFDocument, PDFName, PDFHexString, PDFString, AFRelationship, rgb } = require('pdf-lib');
+const {
+  PDFDocument, PDFName, PDFHexString, PDFString, AFRelationship, rgb,
+  pushGraphicsState, popGraphicsState, setTextRenderingMode, TextRenderingMode,
+} = require('pdf-lib');
 const { UNITS } = require('./codes');
 const { totals, lineCents } = require('./invoice');
-const { notes, vatCategory } = require('./xml');
+const { notes, vatCategory, OPERATIONS } = require('./xml');
 
 const PRODUCER = 'Invoice Ops';
 const asset = (name) => fs.readFileSync(path.join(__dirname, 'assets', name));
@@ -27,10 +30,10 @@ const spaced = (value, size) => value.replace(new RegExp(`(.{${size}})(?=.)`, 'g
 
 /** Writes text down the page and starts a new page when one is full. */
 class Writer {
-  constructor(pdf, fonts) {
+  constructor(pdf, fonts, startPage = true) {
     Object.assign(this, { pdf, ...fonts });
-    this.known = new Set(fonts.regular.getCharacterSet());
-    this.newPage();
+    this.known = new Set(fonts.regular ? fonts.regular.getCharacterSet() : []);
+    if (startPage) this.newPage();
   }
 
   newPage() {
@@ -66,11 +69,12 @@ class Writer {
     return [...lines, line].filter(Boolean);
   }
 
-  rule(y) {
-    this.page.drawLine({ start: { x: MARGIN, y }, end: { x: RIGHT, y }, thickness: 0.6, color: LINE });
+  rule(y, right = RIGHT) {
+    this.page.drawLine({ start: { x: MARGIN, y }, end: { x: right, y }, thickness: 0.6, color: LINE });
   }
 }
 
+const TITLES = { invoice: 'Facture', deposit: 'Facture d’acompte', credit: 'Avoir' };
 const COLUMNS = { quantity: 345, price: 420, vat: 470, total: RIGHT };
 
 function drawHeadings(w) {
@@ -89,7 +93,7 @@ function drawParty(w, title, party, x, width, extra = []) {
   w.text(title, x, y, { size: 8, bold: true, color: GREY });
   y -= 14;
   for (const line of w.wrap(party.name, width, 10.5, w.bold)) { w.text(line, x, y, { size: 10.5, bold: true }); y -= 14; }
-  const details = [party.street, `${party.postcode} ${party.city}`, party.legal, `SIREN ${spaced(party.siren, 3)}`, party.vatId && `N° TVA ${party.vatId}`, ...extra];
+  const details = [party.street, `${party.postcode} ${party.city}`, party.legal, party.siren && `SIREN ${spaced(party.siren, 3)}`, party.vatId && `N° TVA ${party.vatId}`, ...extra];
   for (const detail of details.filter(Boolean)) {
     for (const line of w.wrap(detail, width)) { w.text(line, x, y); y -= 12; }
   }
@@ -97,10 +101,11 @@ function drawParty(w, title, party, x, width, extra = []) {
 }
 
 function draw(w, invoice) {
-  const { vat, net, vatTotal, gross } = totals(invoice);
+  const { vat, net, vatTotal, gross, prepaid, due } = totals(invoice);
   const isCredit = invoice.type === 'credit';
+  const { deposit } = invoice;
 
-  w.text(isCredit ? 'Avoir' : 'Facture', MARGIN, w.y - 14, { size: 22, bold: true });
+  w.text(TITLES[invoice.type], MARGIN, w.y - 14, { size: 22, bold: true });
   const facts = [
     ['Numéro', invoice.number], ['Date', day(invoice.issueDate)],
     [invoice.paid ? 'Payée le' : 'Échéance', day(invoice.dueDate)],
@@ -145,7 +150,8 @@ function draw(w, invoice) {
     ...(vat.length > 1 ? [['Total TVA', money(vatTotal)]] : []),
     ['Total TTC', money(gross), true],
     ...(invoice.paid ? [['Déjà payé', money(gross)]] : []),
-    [isCredit ? 'Net à rembourser' : 'Net à payer', money(invoice.paid ? 0 : gross), true],
+    ...(!invoice.paid && prepaid ? [[`Acompte versé${deposit.date ? ` le ${day(deposit.date)}` : ''}${deposit.number ? `, facture ${deposit.number}` : ''}`, money(-prepaid)]] : []),
+    [isCredit ? 'Net à rembourser' : prepaid && !invoice.paid ? 'Reste à payer' : 'Net à payer', money(due), true],
   ];
   if (w.y - amounts.length * 15 < BOTTOM) w.newPage();
   w.y -= 8;
@@ -155,13 +161,15 @@ function draw(w, invoice) {
     w.y -= 15;
   }
 
-  const operation = { goods: 'livraison de biens', services: 'prestation de services', mixed: 'livraison de biens et prestation de services' };
   const exempt = vat.some((v) => v.rate === 0) ? vatCategory(invoice, 0).text : null;
+  // The customer's own sentence on late payment often names the 40 € fee already
+  const saysFee = /recouvrement/i.test(`${invoice.latePenalty} ${invoice.earlyPayment}`);
   const small = [
-    `Nature de l’opération : ${operation[invoice.operation]}.`,
+    `Nature de l’opération : ${OPERATIONS[invoice.operation]}.`,
     exempt,
     invoice.iban && `Paiement par virement : IBAN ${spaced(invoice.iban, 4)}`,
-    ...notes(invoice).map(([, wording]) => wording),
+    // The rules on late payment are for sales between businesses
+    ...notes(invoice).filter(([code]) => (!invoice.buyer.person || code === 'AAI') && !(code === 'PMT' && saysFee)).map(([, wording]) => wording),
   ].filter(Boolean);
   w.y -= 14;
   for (const line of small.flatMap((s) => w.wrap(s, RIGHT - MARGIN, 8))) {
@@ -177,6 +185,8 @@ function draw(w, invoice) {
   });
 }
 
+// Title and author are written in the file twice, and both have to read the same
+const plain = (value) => String(value).normalize('NFC').replace(/[^\x20-\x7e\u00a0-\u024f€’–]/g, '?');
 const esc = (value) => value.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 /** Says that the file is a PDF/A-3 and a Factur-X invoice, in the words that both standards ask for. */
@@ -196,20 +206,78 @@ function metadata(title, author, date) {
 <?xpacket end="w"?>`;
 }
 
-async function toPdf(invoice, xml, now = new Date()) {
-  const pdf = await PDFDocument.create();
+async function fonts(pdf) {
   pdf.registerFontkit(fontkit);
-  const writer = new Writer(pdf, {
+  return {
     // The fonts are already small. The `subset` option of pdf-lib loses letters, so it stays off.
     regular: await pdf.embedFont(asset('NotoSans-Regular.ttf')),
     bold: await pdf.embedFont(asset('NotoSans-Bold.ttf')),
-  });
+  };
+}
+
+/** Our own page. */
+async function toPdf(invoice, xml, now = new Date()) {
+  const pdf = await PDFDocument.create();
+  const writer = new Writer(pdf, await fonts(pdf));
   draw(writer, invoice);
+  return finish(pdf, writer, invoice, xml, now);
+}
+
+/** Puts the pictures of the customer's pages into a new file, with their words behind them. */
+async function fromPictures(pictures) {
+  const pdf = await PDFDocument.create();
+  const writer = new Writer(pdf, await fonts(pdf), false);
+  for (const { file, width, height, words } of pictures) {
+    writer.page = pdf.addPage([width, height]);
+    writer.page.drawImage(await pdf.embedJpg(await fs.promises.readFile(file)), { x: 0, y: 0, width, height });
+    // Not shown: the picture already shows the words. This lets a reader search and copy them.
+    writer.page.pushOperators(pushGraphicsState(), setTextRenderingMode(TextRenderingMode.Invisible));
+    for (const word of words) writer.text(word.text, word.x, word.y, { size: Math.min(Math.max(word.size, 4), 40) });
+    writer.page.pushOperators(popGraphicsState());
+  }
+  return { pdf, writer };
+}
+
+/**
+ * The customer's own page, as `page` from the reader gives it, with `added` written under it:
+ * the lines that an e-invoice needs and the page lacks.
+ */
+async function toPdfWithPage(invoice, xml, page, added, now = new Date()) {
+  let pdf;
+  let writer;
+  if (page.pictures) ({ pdf, writer } = await fromPictures(page.pictures));
+  else {
+    pdf = await PDFDocument.load(await fs.promises.readFile(page.pdf), { updateMetadata: false });
+    writer = new Writer(pdf, added.length ? await fonts(pdf) : {}, false);
+  }
+
+  if (added.length) {
+    const last = pdf.getPages().at(-1);
+    const { width, height } = last.getSize();
+    const room = page.pictures ? page.pictures.at(-1).room : page.room;
+    const lines = added.flatMap((text) => writer.wrap(text, Math.min(width, PAGE[0]) - 2 * MARGIN, 8));
+    const needed = (lines.length + 1) * 11 + 10;
+    writer.page = last;
+    writer.y = room - 18;
+    if (needed > room - 18 - 18 || width < 400 || height < 400) { writer.newPage(); writer.y -= 10; }
+    writer.rule(writer.y + 12, Math.min(writer.page.getWidth(), PAGE[0]) - MARGIN);
+    writer.text(`Mentions complémentaires de la facture ${invoice.number}`, MARGIN, writer.y, { size: 8, bold: true, color: GREY });
+    for (const line of lines) {
+      writer.y -= 11;
+      if (writer.y < 18) writer.newPage();
+      writer.text(line, MARGIN, writer.y, { size: 8, color: GREY });
+    }
+  }
+  return finish(pdf, writer, invoice, xml, now);
+}
+
+/** Says what the file is, puts the data inside, and makes it fit for archiving (PDF/A-3). */
+async function finish(pdf, writer, invoice, xml, now) {
 
   // PDF dates have no fractions of a second, and both places must hold the same one
   const date = new Date(Math.floor(now.getTime() / 1000) * 1000);
-  const title = writer.drawable(`${invoice.type === 'credit' ? 'Avoir' : 'Facture'} ${invoice.number}`);
-  const author = writer.drawable(invoice.seller.name);
+  const title = plain(`${TITLES[invoice.type]} ${invoice.number}`);
+  const author = plain(invoice.seller.name);
   pdf.setTitle(title);
   pdf.setAuthor(author);
   pdf.setCreator(PRODUCER);
@@ -225,14 +293,17 @@ async function toPdf(invoice, xml, now = new Date()) {
   const { context, catalog } = pdf;
   const xmp = context.stream(Buffer.from(metadata(title, author, date.toISOString().replace('.000Z', 'Z'))), { Type: 'Metadata', Subtype: 'XML' });
   catalog.set(PDFName.of('Metadata'), context.register(xmp));
-  const profile = context.register(context.flateStream(asset('sRGB.icc'), { N: 3 }));
-  catalog.set(PDFName.of('OutputIntents'), context.obj([{
-    Type: 'OutputIntent', S: 'GTS_PDFA1', OutputConditionIdentifier: PDFString.of('sRGB'), Info: PDFString.of('sRGB'), DestOutputProfile: profile,
-  }]));
+  // A page that was laid out for archiving already says which colours it uses
+  if (!catalog.has(PDFName.of('OutputIntents'))) {
+    const profile = context.register(context.flateStream(asset('sRGB.icc'), { N: 3 }));
+    catalog.set(PDFName.of('OutputIntents'), context.obj([{
+      Type: 'OutputIntent', S: 'GTS_PDFA1', OutputConditionIdentifier: PDFString.of('sRGB'), Info: PDFString.of('sRGB'), DestOutputProfile: profile,
+    }]));
+  }
   const id = PDFHexString.of(createHash('sha256').update(xml).digest('hex').slice(0, 32));
   context.trailerInfo.ID = context.obj([id, id]);
 
   return Buffer.from(await pdf.save());
 }
 
-module.exports = { toPdf };
+module.exports = { toPdf, toPdfWithPage };

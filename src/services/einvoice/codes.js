@@ -6,8 +6,8 @@ const VAT_RATES = [0, 0.9, 1.05, 1.75, 2.1, 5.5, 8.5, 10, 13, 20];
 // Units of measure (UN/ECE recommendation 20), with the word printed on the invoice
 const UNITS = { C62: '', HUR: 'h', DAY: 'j', MON: 'mois', MTR: 'm', MTK: 'm²', KGM: 'kg', LTR: 'l', LS: 'forfait' };
 
-// Kind of sale, for an invoice still to pay and for one already paid (BT-23)
-const BILLING_MODES = { goods: ['B1', 'B2'], services: ['S1', 'S2'], mixed: ['M1', 'M2'] };
+// Kind of sale (BT-23): still to pay, already paid, or the final invoice after a deposit
+const BILLING_MODES = { goods: ['B1', 'B2', 'B4'], services: ['S1', 'S2', 'S4'], mixed: ['M1', 'M2', 'M4'] };
 
 // Why a line has no VAT: category, code and wording
 const EXEMPTIONS = {

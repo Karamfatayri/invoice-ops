@@ -16,15 +16,18 @@ function load(name) {
   return loaded.get(name);
 }
 
+// The electronic address of the customer (BT-49). A private person has none, and gets the invoice outside the e-invoice network.
+const NOT_FOR_PERSONS = 'BR-FR-12_BT-49';
+
 /** The rules that the invoice breaks, as { rule, message }. An empty list means that it passes. */
-function checkXml(xml) {
+function checkXml(xml, { person = false } = {}) {
   const SaxonJS = require('saxon-js'); // slow to load, so only when it is needed
   return RULES.flatMap((name) => {
     const { principalResult } = SaxonJS.transform({ stylesheetInternal: load(name), sourceText: xml, destination: 'serialized' }, 'sync');
     const report = parser.parse(principalResult)['schematron-output'];
     if (!report?.['fired-rule']) throw new Error(`The ${name} rules did not run`);
     return (report['failed-assert'] || [])
-      .filter((a) => (a.flag || a.role) !== 'warning')
+      .filter((a) => (a.flag || a.role) !== 'warning' && !(person && a.id === NOT_FOR_PERSONS))
       .map((a) => ({ rule: a.id, message: String(a.text?.['#text'] ?? a.text).replace(/\s+/g, ' ').trim() }));
   });
 }

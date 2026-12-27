@@ -4,8 +4,9 @@ const { recognize } = require('./ocr');
 const { parseXml } = require('./xml');
 const { parseText } = require('./text');
 const { readWord, readExcel, officeType } = require('./office');
-const { rowsToText, textToRows } = require('./rows');
+const { rowsToText } = require('./rows');
 const { readDocument } = require('./document');
+const { preparePage } = require('./page');
 
 function detectType(data) {
   if (data.subarray(0, 1024).includes('%PDF-')) return 'pdf';
@@ -16,20 +17,21 @@ function detectType(data) {
   throw new Error('Unknown file type');
 }
 
-async function read({ filePath, ownName, withLines }) {
+async function read({ filePath, ownName, withLines, pageDir }) {
   const data = fs.readFileSync(filePath);
   const type = detectType(data);
+  if (pageDir) return { page: await preparePage(data, type, pageDir) };
 
   // The rows are only worked out when the caller needs the lines and addresses as well
   const fromRows = (source, rows, text = rowsToText(rows)) => {
     const parsed = parseText(text, { ownName });
-    return { source, ...parsed, ...(withLines && { document: readDocument(rows, parsed) }) };
+    return { source, ...parsed, ...(withLines && { document: readDocument(rows, { ...parsed, source }) }) };
   };
 
   if (type === 'xml') return { source: 'xml', ...parseXml(data.toString('utf8')) };
   if (type === 'word') return fromRows('word', readWord(data));
   if (type === 'excel') return fromRows('excel', readExcel(data));
-  if (type === 'image') return fromPicture([data]);
+  if (type === 'image') return { ...await fromPicture([data]), source: 'photo' };
 
   const pdf = await readPdf(data);
   if (pdf.xml) {
@@ -42,8 +44,7 @@ async function read({ filePath, ownName, withLines }) {
   return fromPicture(await pdf.renderPages());
 
   async function fromPicture(images) {
-    const text = await recognize(images);
-    return fromRows('ocr', textToRows(text), text);
+    return fromRows('ocr', await recognize(images));
   }
 }
 

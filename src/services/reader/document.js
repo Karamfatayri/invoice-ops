@@ -148,15 +148,35 @@ function findParties(rows, tableStart, { vendorName, buyerName }) {
     }
   }
   const others = rows.flat().filter((c) => !block.includes(c));
-  return { seller: readParty(others, vendorName), buyer: readParty(block, name) };
+  return { seller: readParty(others, vendorName), buyer: readParty(block, name), buyerCells: block };
 }
 
 // === WORDING ===
-/** The sentence on the invoice that covers one of the notes required in France. */
-function sentence(rows, pattern) {
-  const found = rows.flat().find((c) => pattern.test(bare(c.text)));
-  return found && found.text.length > 15 ? found.text.slice(0, 500) : null;
+/** The text of the page as whole sentences. One that goes on in the next row is put together again. */
+function sentences(rows) {
+  const paragraphs = [];
+  let open = false; // the last row was one cell of text without an end
+  for (const row of rows) {
+    if (open && row.length === 1 && /^[\p{Ll}\d(]/u.test(row[0].text)) paragraphs.push(`${paragraphs.pop()} ${row[0].text}`);
+    else paragraphs.push(...row.map((c) => c.text));
+    open = row.length === 1 && !/[.!?:;]$/.test(row[0].text);
+  }
+  return paragraphs.flatMap((p) => p.split(/(?<=[.!?])\s+(?=[\p{Lu}«])/u));
 }
+
+/** The sentence on the invoice that covers one of the notes required in France. */
+function sentence(all, pattern) {
+  const found = all.find((s) => pattern.test(bare(s)) && s.length > 10);
+  return found ? found.slice(0, 500) : null;
+}
+
+/** "SARL au capital de 8 000 € – RCS Lyon 781 286 570" */
+function findLegal(rows, buyerRows) {
+  const found = rows.flat().find((c) => !buyerRows.includes(c) && /\bcapital (?:social )?de\b|\brcs\b|\brne\b/i.test(bare(c.text)));
+  return found ? found.text.slice(0, 300) : null;
+}
+
+const PERSON = /^(?:m\.?|mr\.?|mme\.?|mlle\.?|monsieur|madame|mademoiselle)\s+(?:et\s+\S+\s+)?\p{L}/iu;
 
 function findOperation(text) {
   const goods = /livraisons? de biens?|vente de biens?/i.test(text);
@@ -165,20 +185,36 @@ function findOperation(text) {
   return goods ? 'goods' : services ? 'services' : null;
 }
 
-function readDocument(rows, { fields }) {
+/** A camera can miss the comma of "35,00". The total of the lines shows which price lost it. */
+function repairPrices(lines, net) {
+  const sum = (list) => Math.round(list.reduce((t, l) => t + l.quantity * l.unitPrice * 100, 0));
+  if (net === null || lines.some((l) => l.quantity === null || l.unitPrice === null) || sum(lines) === Math.round(net * 100)) return lines;
+  const repaired = lines.map((l) => (l.unitPrice >= 100 && Number.isInteger(l.unitPrice) ? { ...l, unitPrice: l.unitPrice / 100 } : l));
+  for (let i = 0; i < lines.length; i++) {
+    const one = lines.map((l, k) => (k === i ? repaired[k] : l));
+    if (sum(one) === Math.round(net * 100)) return one;
+  }
+  return sum(repaired) === Math.round(net * 100) ? repaired : lines;
+}
+
+function readDocument(rows, { fields, source }) {
   const text = bare(rows.flat().map((c) => c.text).join('\n'));
   const exemption = /293\s?B/i.test(text) ? 'franchise' : /auto-?liquidation/i.test(text) ? 'reverse' : null;
   const { start, lines } = findLines(rows, exemption ? 0 : fields.vatRate);
+  const { seller, buyer, buyerCells } = findParties(rows, start, fields);
+  const all = sentences(rows);
   return {
+    isDeposit: /^\s*facture d['’]acompte\b/im.test(text),
     isCreditNote: /^\s*(?:facture d['’]avoir|avoir|note de credit|credit note)\b/im.test(text),
-    ...findParties(rows, start, fields),
-    lines,
+    seller: { ...seller, legal: findLegal(rows, buyerCells) },
+    buyer: { ...buyer, person: !buyer.siren && !buyer.vatId && PERSON.test(buyer.name || '') },
+    lines: source === 'ocr' ? repairPrices(lines, fields.netAmount) : lines,
     exemption,
     operation: findOperation(text),
     onDebits: /d['’]apres les debits/i.test(text),
     iban: text.match(/\bFR\d{2}(?:\s?[0-9A-Z]{4}){5}\s?[0-9A-Z]{3}\b/)?.[0].replace(/\s/g, '') || null,
-    latePenalty: sentence(rows, MENTIONS.latePenalty),
-    earlyPayment: sentence(rows, MENTIONS.earlyPayment),
+    latePenalty: sentence(all, MENTIONS.latePenalty),
+    earlyPayment: sentence(all, MENTIONS.earlyPayment),
   };
 }
 
