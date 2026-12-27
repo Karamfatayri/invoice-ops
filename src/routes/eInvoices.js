@@ -38,11 +38,11 @@ function openQuestions(record) {
   return list;
 }
 
-// An invoice that was handed over to the platform is issued: it is corrected with a credit note,
-// not changed or deleted. This also holds while it is not known whether the platform took it.
+// An invoice that was handed over to the platform is issued: it is no longer changed or deleted.
+// This also holds while it is not known whether the platform took it.
 // Only one that was rejected on its way, and so did not get to the customer, can be corrected and handed over again.
 const isIssued = (sent) => Boolean(sent) && sent.state !== 'rejected';
-const HANDED_OVER = { error: 'This invoice was handed over to the platform and can no longer be changed or deleted. Correct it with a credit note.', code: 'sent' };
+const HANDED_OVER = { error: 'This invoice was handed over to the platform and can no longer be changed or deleted.', code: 'sent' };
 
 function summary({ id, status, data, created_at: createdAt }, sent = null) {
   const complete = data.lines.length > 0 && data.lines.every(lineIsComplete);

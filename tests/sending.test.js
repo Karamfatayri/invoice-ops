@@ -419,7 +419,7 @@ test('an invoice that the customer’s platform rejects can be corrected, one th
   assert.equal(await state(rejected), 'rejected');
   assert.equal(await change(rejected, 'FA-2026-050'), 200);
 
-  // Made available to the customer, who refuses it: it was issued, so a credit note is the way
+  // Made available to the customer, who refuses it: it was issued, and stays as it is
   const refused = await ready(as, { number: 'FA-2026-051' });
   await send(as, refused);
   const second = sentBy(company).at(-1).id;
